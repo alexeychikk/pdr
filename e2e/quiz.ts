@@ -65,8 +65,12 @@ export async function chooseAnswer(page: Page, correct = true): Promise<Question
       if (correct) {
         for (let target = 0; target < question.items.length; target += 1) {
           const item = question.items[target] as Option;
-          const texts = await frame.locator('li').allTextContents();
-          const at = texts.findIndex((text) => text.includes(item.text));
+          const handles = await frame
+            .locator('li button[aria-pressed]')
+            .evaluateAll((buttons: { getAttribute: (name: string) => string | null }[]) =>
+              buttons.map((button) => button.getAttribute('aria-label')),
+            );
+          const at = handles.findIndex((label) => label?.startsWith(`${item.text}. Позиція `));
           for (let step = at; step > target; step -= 1) {
             await frame.getByRole('button', { name: `Вище: ${item.text}`, exact: true }).click();
           }
@@ -81,7 +85,7 @@ export async function chooseAnswer(page: Page, correct = true): Promise<Question
 export async function checkPractice(page: Page, correct = true): Promise<void> {
   const question = await chooseAnswer(page, correct);
   if (question.type !== 'boolean') {
-    await page.getByRole('button', { name: 'Перевірити' }).click();
+    await page.getByRole('button', { name: 'Перевірити', exact: true }).click();
   }
   await expect(
     page.getByRole('heading', { name: correct ? /Правильно!/ : /Неправильно|Майже!/ }),
