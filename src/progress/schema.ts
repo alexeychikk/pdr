@@ -56,6 +56,8 @@ export const dailyActivitySchema = z.object({
   answered: z.number().int(),
   correct: z.number().int(),
   reviews: z.number().int(),
+  /** New spaced-repetition items introduced that day (capped by `settings.newCardsPerDay`). */
+  newItems: z.number().int().optional(),
 });
 
 export const progressSchema = z.object({
@@ -72,7 +74,10 @@ export const progressSchema = z.object({
   bookmarks: z.array(z.string()),
   /** SRS key → memory state. Keys: `card:<id>`, `q:<id>`, or a catalog ref like `sign:2.1`. */
   srs: z.record(z.string(), srsStateSchema),
-  /** Question id → answer statistics across lessons, tests, exams and reviews. */
+  /**
+   * Question id → answer statistics across lessons, tests, exams and reviews. Trainer drills of a
+   * catalog entry are keyed by its ref (`sign:2.1`, `light:vehicle-red`).
+   */
   questions: z.record(z.string(), questionStatsSchema),
   /** Mistakes queue: question id → consecutive correct answers since the last mistake. */
   mistakes: z.record(z.string(), z.object({ addedAt: isoDate, streak: z.number().int() })),
