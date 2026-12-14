@@ -198,7 +198,8 @@ Everything lives in `src/content/data/` as JSON validated by the schemas in
   converter (`scripts/rules-import/convert.ts`) and re-run. Only glossary `forms` are curated: the
   importer keeps existing forms of a term id. Add only inflections that occur verbatim in
   `rules/*.json` and are used in the term's sense (a data test checks they occur). A point is `text` (before the sub-items), `items`
-  (`а)`, `б)` … with `images?`), `tail` (paragraphs after the sub-items) and `note` («Примітка»).
+  (`а)`, `б)` … with `images?` and `note?` — a note printed between sub-items), `tail` (paragraphs
+  after the sub-items) and `note` (`{ title: «Примітка» | «Примітки», text }` after the last sub-item).
   Source images that only hold text (the tables of point 22.5) are transcribed by image URL in
   `scripts/rules-import/image-texts.ts` and imported as text instead of the image.
 - Sections 33 and 34 have `kind: "signs"` / `"markings"`: their points hold the official text per
