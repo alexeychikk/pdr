@@ -29,3 +29,12 @@ declare module 'virtual:pdr-catalog-texts' {
   const texts: Readonly<Record<string, import('./schema').CatalogText>>;
   export default texts;
 }
+
+declare module 'virtual:pdr-content-index' {
+  const index: {
+    /** Ids of the cards, questions and exam questions of each module, by module id. */
+    modules: Readonly<Record<string, import('./contentIndex').ModuleItems>>;
+    glossaryTermIds: readonly string[];
+  };
+  export default index;
+}

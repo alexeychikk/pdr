@@ -4,7 +4,7 @@ import { Button, ButtonLink } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
 import { RichText } from '../../components/RichText/RichText';
 import { mediaUrl } from '../../content/load';
-import { parseRef } from '../../content/schema';
+import { parseRef } from '../../content/schema/refs';
 import { useCatalogText } from '../../content/useCatalogText';
 import { addToReview } from '../../progress/srs';
 import { useProgress, useProgressStore } from '../../progress/store';

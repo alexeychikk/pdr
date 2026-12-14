@@ -5,7 +5,8 @@ import { Icon } from '../../components/Icon/Icon';
 import { showToast } from '../../components/Toast/toastStore';
 import { loadSection, markings, signs } from '../../content/load';
 import { parseRichText } from '../../content/richText';
-import { parseRef, REF_PATTERN, type Ref, type RulePoint } from '../../content/schema';
+import type { RulePoint } from '../../content/schema';
+import { parseRef, REF_PATTERN, type Ref } from '../../content/schema/refs';
 import { useProgress, useProgressStore } from '../../progress/store';
 import styles from './reader.module.css';
 

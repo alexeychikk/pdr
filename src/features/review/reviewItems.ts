@@ -1,6 +1,5 @@
+import { glossary } from '../../content/glossary';
 import {
-  course,
-  glossary,
   markings,
   mediaUrl,
   regulator,
@@ -8,7 +7,8 @@ import {
   signs,
   trafficLights,
 } from '../../content/load';
-import type { Card, CatalogText, CourseModule, ModuleContent, Ref } from '../../content/schema';
+import type { Card, CatalogText, ModuleContent, Ref } from '../../content/schema';
+import { buildReviewIndex, type ReviewIndex } from './reviewIndex';
 
 /** One flashcard of the review: a module card or a card generated from the glossary or catalogs. */
 export interface ReviewCard {
@@ -22,17 +22,8 @@ export interface ReviewCard {
   refs: Ref[];
 }
 
-export interface Deck {
-  id: string;
-  title: string;
-  keys: string[];
-}
-
-export interface ReviewCatalog {
+export interface ReviewCatalog extends ReviewIndex {
   cards: ReadonlyMap<string, ReviewCard>;
-  decks: Deck[];
-  /** Keys a started module makes eligible as new items in the daily queue, in course order. */
-  moduleKeys: Readonly<Record<string, string[]>>;
 }
 
 const CARD_PROMPT: Record<Card['kind'], string> = {
@@ -43,15 +34,6 @@ const CARD_PROMPT: Record<Card['kind'], string> = {
   marking: 'Розмітка',
   signal: 'Сигнал',
 };
-
-export const GLOSSARY_DECK = 'glossary';
-export const SIGNS_DECK = 'signs';
-export const MARKINGS_DECK = 'markings';
-export const SIGNALS_DECK = 'signals';
-
-export function moduleDeckId(moduleId: string): string {
-  return `module-${moduleId}`;
-}
 
 function moduleCard(card: Card): ReviewCard {
   const media = card.media ? resolveMedia(card.media) : undefined;
@@ -119,22 +101,6 @@ function signalCards(): ReviewCard[] {
   ];
 }
 
-function keysCoveredBy(module: CourseModule, contents: ModuleContent | undefined): string[] {
-  const { covers } = module;
-  return [
-    ...(contents?.cards ?? []).map((card) => `card:${card.id}`),
-    ...(covers.glossary ? glossary.terms.map((term) => `term:${term.id}`) : []),
-    ...signs.signs
-      .filter((sign) => covers.signGroups.includes(sign.group))
-      .map((sign) => `sign:${sign.id}`),
-    ...markings.markings
-      .filter((marking) => covers.markingGroups.includes(marking.group))
-      .map((marking) => `mark:${marking.id}`),
-    ...(covers.trafficLights ? trafficLights.signals.map((signal) => `light:${signal.id}`) : []),
-    ...(covers.regulator ? regulator.signals.map((signal) => `reg:${signal.id}`) : []),
-  ];
-}
-
 type CatalogTexts = Readonly<Record<string, CatalogText>>;
 
 /** Builds every flashcard and deck from the course content, the catalogs and their texts. */
@@ -144,34 +110,19 @@ export function buildReviewCatalog(
 ): ReviewCatalog {
   const byModule = new Map(contents.map((content) => [content.module, content]));
   const cards = new Map<string, ReviewCard>();
-  const decks: Deck[] = [];
-  for (const module of course.modules) {
-    const moduleCards = (byModule.get(module.id)?.cards ?? []).map(moduleCard);
-    for (const card of moduleCards) cards.set(card.key, card);
-    if (moduleCards.length > 0) {
-      decks.push({
-        id: moduleDeckId(module.id),
-        title: module.title,
-        keys: moduleCards.map((card) => card.key),
-      });
-    }
+  for (const content of contents) {
+    for (const card of content.cards.map(moduleCard)) cards.set(card.key, card);
   }
-  const generated: [string, string, ReviewCard[]][] = [
-    [GLOSSARY_DECK, 'Терміни', glossaryCards()],
-    [SIGNS_DECK, 'Дорожні знаки', signs.signs.map((sign) => catalogCard('sign', sign, texts))],
-    [
-      MARKINGS_DECK,
-      'Дорожня розмітка',
-      markings.markings.map((mark) => catalogCard('mark', mark, texts)),
-    ],
-    [SIGNALS_DECK, 'Світлофор і регулювальник', signalCards()],
-  ];
-  for (const [id, title, list] of generated) {
-    for (const card of list) cards.set(card.key, card);
-    decks.push({ id, title, keys: list.map((card) => card.key) });
+  for (const card of [
+    ...glossaryCards(),
+    ...signs.signs.map((sign) => catalogCard('sign', sign, texts)),
+    ...markings.markings.map((mark) => catalogCard('mark', mark, texts)),
+    ...signalCards(),
+  ]) {
+    cards.set(card.key, card);
   }
-  const moduleKeys = Object.fromEntries(
-    course.modules.map((module) => [module.id, keysCoveredBy(module, byModule.get(module.id))]),
+  const index = buildReviewIndex(
+    (moduleId) => byModule.get(moduleId)?.cards.map((card) => card.id) ?? [],
   );
-  return { cards, decks, moduleKeys };
+  return { ...index, cards };
 }

@@ -35,14 +35,13 @@ const questions = new Map(ids.map((id) => [id, booleanQuestion(id)]));
 const start = new Date('2026-12-14T10:00:00.000Z');
 
 describe('exam pool', () => {
-  it('takes exam-eligible questions of completed modules or of the whole course', () => {
-    const candidates = [
-      { question: booleanQuestion('a.q1'), moduleId: 'a' },
-      { question: booleanQuestion('a.q2', false), moduleId: 'a' },
-      { question: booleanQuestion('b.q1'), moduleId: 'b' },
+  it('takes exam questions of completed modules or of the whole course', () => {
+    const modules = [
+      { moduleId: 'a', examQuestions: ['a.q1', 'a.q3'] },
+      { moduleId: 'b', examQuestions: ['b.q1'] },
     ];
-    expect(examPool(candidates, 'completed', new Set(['a']))).toEqual(['a.q1']);
-    expect(examPool(candidates, 'all', new Set())).toEqual(['a.q1', 'b.q1']);
+    expect(examPool(modules, 'completed', new Set(['a']))).toEqual(['a.q1', 'a.q3']);
+    expect(examPool(modules, 'all', new Set())).toEqual(['a.q1', 'a.q3', 'b.q1']);
   });
 
   it('draws 20 distinct questions', () => {

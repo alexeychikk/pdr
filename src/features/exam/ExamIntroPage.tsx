@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Link, useLoaderData, useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { paths } from '../../app/paths';
 import { Button } from '../../components/Button/Button';
 import { course } from '../../content/load';
+import { moduleItems } from '../../content/contentIndex';
 import { useProgress } from '../../progress/store';
+import { lessonIndex } from '../course/courseData';
 import { computeModuleStates } from '../course/moduleStatus';
 import { examCorrect } from '../stats/readiness';
-import { loadExamData } from './examData';
 import {
   attemptId,
   EXAM_DURATION_MS,
@@ -20,10 +21,12 @@ import styles from './exam.module.css';
 import { formatAttemptDate } from './format';
 import { clearExamRun, loadExamRun, saveExamRun } from './runStorage';
 
-export const loader = loadExamData;
+const examModules = course.modules.map((module) => ({
+  moduleId: module.id,
+  examQuestions: moduleItems(module.id).examQuestions,
+}));
 
 export function ExamIntroPage() {
-  const { bank, lessons } = useLoaderData<typeof loader>();
   const navigate = useNavigate();
   const modules = useProgress((progress) => progress.modules);
   const completedLessons = useProgress((progress) => progress.lessons);
@@ -32,20 +35,20 @@ export function ExamIntroPage() {
   const completed = useMemo(
     () =>
       new Set(
-        computeModuleStates(course, lessons, { modules, lessons: completedLessons })
+        computeModuleStates(course, lessonIndex, { modules, lessons: completedLessons })
           .filter((state) => state.status === 'completed')
           .map((state) => state.id),
       ),
-    [lessons, modules, completedLessons],
+    [modules, completedLessons],
   );
-  const completedPool = examPool(bank.values(), 'completed', completed);
+  const completedPool = examPool(examModules, 'completed', completed);
   const completedEnough = completedPool.length >= EXAM_QUESTION_COUNT;
   const [scope, setScope] = useState<ExamScope>(completedEnough ? 'completed' : 'all');
   const [practice, setPractice] = useState(false);
   const history = [...exams].reverse();
 
   const start = () => {
-    const pool = scope === 'completed' ? completedPool : examPool(bank.values(), 'all', completed);
+    const pool = scope === 'completed' ? completedPool : examPool(examModules, 'all', completed);
     saveExamRun(startExam(pool, new Date(), practice));
     void navigate(paths.examRun());
   };

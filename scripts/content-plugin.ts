@@ -65,6 +65,8 @@ function schemaFor(dataDir: string, id: string): z.ZodType | undefined {
  * it at runtime (`JSON.parse` of a string literal is the fastest way to ship large data). Also
  * serves derived views of the content, so pages load only what they show:
  * - `virtual:pdr-course-outline`: lesson ids and titles of every module, without lesson bodies;
+ * - `virtual:pdr-content-index`: card, question and exam-question ids of every module and the
+ *   glossary term ids;
  * - `virtual:pdr-rules-index`: number, title, kind and point count of every rules section;
  * - `virtual:pdr-catalog-index`: the sign and marking catalogs without their long texts;
  * - `virtual:pdr-catalog-texts`: those texts (`description`, `explanation`) by catalog ref.
@@ -88,7 +90,29 @@ export function contentPlugin(dataDir: string): Plugin {
         signs: signsCatalogSchema.parse(readJson(join(dataDir, 'catalog', 'signs.json'))),
         markings: markingsCatalogSchema.parse(readJson(join(dataDir, 'catalog', 'markings.json'))),
       });
+      const readModules = () =>
+        readdirSync(modulesDir)
+          .filter((entry) => entry.endsWith('.json'))
+          .map((file) => moduleContentSchema.parse(readJson(join(modulesDir, file))));
       switch (name) {
+        case 'content-index':
+          return jsonModule({
+            modules: Object.fromEntries(
+              readModules().map(({ module, cards, questions }) => [
+                module,
+                {
+                  cards: cards.map((card) => card.id),
+                  questions: questions.map((question) => question.id),
+                  examQuestions: questions
+                    .filter((question) => question.exam)
+                    .map((question) => question.id),
+                },
+              ]),
+            ),
+            glossaryTermIds: glossarySchema
+              .parse(readJson(join(dataDir, 'glossary.json')))
+              .terms.map((term) => term.id),
+          });
         case 'course-outline': {
           const outline: Record<string, { id: string; title: string }[]> = {};
           for (const file of readdirSync(modulesDir).filter((entry) => entry.endsWith('.json'))) {

@@ -4,14 +4,14 @@ import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-rout
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { loadAllModuleContent, loadAllSections } from '../content/load';
 import { markOnboardingSeen, ONBOARDING_SEEN_KEY } from '../features/onboarding/onboarding';
-import { useCelebrations } from '../features/stats/achievementTracker';
+import { useCelebrations } from '../features/stats/celebrations';
 import { createEmptyProgress } from '../progress/schema';
 import { flushProgress, useProgressStore } from '../progress/store';
 import { writeDeviceValue } from './deviceStorage';
-import { routes } from './routes';
+import { createRoutes } from './routes';
 
 function renderAt(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  const router = createMemoryRouter(createRoutes(), { initialEntries: [path] });
   render(<RouterProvider router={router} />);
   return router;
 }
@@ -23,14 +23,16 @@ const TEST_TIMEOUT_MS = 15_000;
 async function loadLazyRoutes(routeObjects: RouteObject[]): Promise<void> {
   await Promise.all(
     routeObjects.map(async (route) => {
-      if (typeof route.lazy === 'function') await route.lazy();
+      const { lazy } = route;
+      if (typeof lazy === 'function') await lazy();
+      else if (lazy) await Promise.all(Object.values(lazy).map((load: () => unknown) => load()));
       await loadLazyRoutes(route.children ?? []);
     }),
   );
 }
 
 beforeAll(async () => {
-  await Promise.all([loadLazyRoutes(routes), loadAllSections(), loadAllModuleContent()]);
+  await Promise.all([loadLazyRoutes(createRoutes()), loadAllSections(), loadAllModuleContent()]);
 }, WARM_UP_TIMEOUT_MS);
 
 beforeEach(() => {

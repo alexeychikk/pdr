@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { paths, refHref } from '../../app/paths';
-import { glossary, markings, mediaUrl, signs } from '../../content/load';
+import { glossary } from '../../content/glossary';
+import { markings, mediaUrl, signs } from '../../content/load';
 import type { Ref } from '../../content/schema';
 import { useCatalogText } from '../../content/useCatalogText';
 import { Popover } from '../Popover/Popover';

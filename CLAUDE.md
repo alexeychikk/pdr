@@ -45,6 +45,8 @@ src/
     richText.ts            rich-text parser shared by the renderer and the validator
     load.ts                runtime loaders (eager course/outline/catalog index, lazy sections, modules,
                            catalog texts, media URLs)
+    contentIndex.ts        build-time ids: cards/questions/exam questions per module, glossary terms
+    glossary.ts            the glossary (its own chunk)
     validation/            validator and coverage report (pure, unit-tested)
     data/                  THE CONTENT (see below)
   progress/                schema, migrations, storage, store (Zustand), pure updates, export/import
@@ -77,6 +79,8 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   schema stores): `reviewItem` for self-rated flashcards, `scheduleAnswer` for answered items,
   `addToReview`. Flashcards are built by `features/review/reviewItems.ts` from module `cards`
   plus the glossary and the sign, marking, traffic-light and regulator catalogs, so new content is picked up automatically;
+  their keys and decks alone (`reviewIndex`, `features/review/reviewIndex.ts`) come from the
+  content index and serve every screen that only counts cards;
   the daily queue (`features/review/queue.ts`) is everything due today plus new items from
   started modules, capped by `settings.newCardsPerDay` (`daily[day].newItems`). Trainers record
   answers with `recordDrill` under the catalog ref (`sign:2.1`, `light:<id>`, `reg:<id>`); a
@@ -108,8 +112,16 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   `description` / `explanation`: load them with `loadCatalogTexts()` (in a loader) or
   `useCatalogText(ref)` (`content/useCatalogText.ts`). Lesson ids and titles of every module are
   available without loading modules: `moduleOutline(moduleId)` and `lessonIndex`
-  (`features/course/courseData.ts`); load all modules (`loadCourseData`) only where a screen needs
-  them.
+  (`features/course/courseData.ts`); card, question and exam-question ids of every module and the
+  glossary term ids are in `content/contentIndex.ts` (`moduleItems`, `glossaryTermIds`). Load all
+  modules (`loadCourseData`) only where a screen shows their texts — never on `/`, `/review`,
+  `/exam` or `/stats`. Import `glossary` from `content/glossary.ts` (its own chunk).
+- First load (ADR 0009): the entry chunk holds only the shell — `vendor` / `shell` groups in
+  `vite.config.ts` (extend `ENTRY_SHELL` when the layout starts using another shared module).
+  Keep `content/load.ts`, the content index and classic Zod out of it: the progress schemas use
+  `zod/mini`, content field schemas live in `content/schema/fields.ts`, and the layout imports
+  content-dependent code lazily. Check the entry's `modulepreload` links in `dist/index.html` after
+  such changes.
 - Unit tests sit next to the code (`*.test.ts(x)`); user journeys go to `e2e/`.
 - Navigation: 5 items (Курс `/`, Практика `/review`, Правила, Знаки, Іспит) plus search and
   settings in the top bar; bottom bar < 768 px, rail 768–1023 px, sidebar ≥ 1024 px. Routes follow
@@ -126,7 +138,8 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   `level.ts`, `readiness.ts`, `topics.ts`, `nextStep.ts`); never store them. The home page `/`
   renders `Dashboard` above the course map. Add an achievement to `ACHIEVEMENTS` with a `measure`;
   `trackAchievements` unlocks it once and the celebration dialog shows outside focus mode.
-- Onboarding (`features/onboarding`): the loader of `/` redirects to `/welcome` while the progress
+- Onboarding (`features/onboarding`): the loader of `/` (`welcomeRedirect`, lazy apart from the
+  course map) redirects to `/welcome` while the progress
   holds no learning activity and `pdr.onboardingSeen` is unset; the welcome screen sets it on
   mount, so it shows once. Playwright's default `storageState` sets it, so specs start on `/`;
   `e2e/onboarding.spec.ts` clears it. Unit route tests call `markOnboardingSeen()` likewise.
@@ -193,4 +206,4 @@ Everything lives in `src/content/data/` as JSON validated by the schemas in
 
 See `docs/decisions/`: 0001 stack, 0002 content format, 0003 learning model, 0004 progress
 storage, 0005 release without CI, 0006 rules import, 0007 motivation model, 0008 content at
-build time.
+build time, 0009 entry chunk and content index.

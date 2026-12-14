@@ -1,11 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
-import { routes } from './app/routes';
+import { createRoutes } from './app/routes';
 import './styles/tokens.css';
 import './styles/global.css';
 
-const router = createBrowserRouter(routes, { basename: import.meta.env.BASE_URL });
+const router = createBrowserRouter(createRoutes(), { basename: import.meta.env.BASE_URL });
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element #root is missing');
 

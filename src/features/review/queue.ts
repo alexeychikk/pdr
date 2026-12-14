@@ -1,7 +1,7 @@
 import { course } from '../../content/load';
 import { endOfDay, isDueToday, isLearned, newItemsLeftToday } from '../../progress/srs';
 import type { Progress } from '../../progress/schema';
-import type { ReviewCatalog } from './reviewItems';
+import type { ReviewIndex } from './reviewIndex';
 
 export interface ReviewQueue {
   /** Scheduled items due by the end of today, most overdue first. */
@@ -50,7 +50,7 @@ export function startedModuleIds(progress: Progress): string[] {
  * deck's due and new items.
  */
 export function todayQueue(
-  catalog: ReviewCatalog,
+  catalog: ReviewIndex,
   progress: Progress,
   now: Date,
   deckId?: string,
@@ -58,9 +58,8 @@ export function todayQueue(
   const newLimit = newItemsLeftToday(progress, now);
   const deck = deckId === undefined ? undefined : catalog.decks.find((item) => item.id === deckId);
   if (deck) return buildQueue(progress.srs, deck.keys, deck.keys, newLimit, now);
-  const known = [...catalog.cards.keys()];
   const fresh = startedModuleIds(progress).flatMap((id) => catalog.moduleKeys[id] ?? []);
-  return buildQueue(progress.srs, known, fresh, newLimit, now);
+  return buildQueue(progress.srs, catalog.keys, fresh, newLimit, now);
 }
 
 /** Number of items falling due on each of the next `days` days (tomorrow first). */

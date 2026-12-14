@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { mediaPathSchema, refOfKind, refSchema, slugSchema } from './refs';
+import { mediaPathSchema, refOfKind, refSchema, slugSchema } from './fields';
 import { richTextSchema } from './richText';
 
 /** Learning item id: `<moduleId>.<slug>`, e.g. `basics.q-who-is-driver`. Globally unique, never reused. */

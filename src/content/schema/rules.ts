@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { mediaPathSchema, rulePointIdSchema, slugSchema } from './refs';
+import { mediaPathSchema, rulePointIdSchema, slugSchema } from './fields';
 import { richTextSchema } from './richText';
 
 /** Date a text was taken from its source, `YYYY-MM-DD`. */

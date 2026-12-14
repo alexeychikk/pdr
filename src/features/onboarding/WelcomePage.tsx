@@ -1,30 +1,23 @@
 import { useEffect } from 'react';
-import { useLoaderData } from 'react-router';
 import { paths } from '../../app/paths';
 import { ButtonLink } from '../../components/Button/Button';
-import { course, loadModuleContent, resolveMedia } from '../../content/load';
+import { course, moduleOutline, resolveMedia } from '../../content/load';
 import { useProgress, useProgressStore } from '../../progress/store';
 import { DAILY_GOAL_OPTIONS, goalLabel } from '../stats/goals';
 import { markOnboardingSeen } from './onboarding';
 import styles from './welcome.module.css';
 
-export async function loader() {
+function startHref(): string {
   const firstModule = course.modules[0];
-  if (!firstModule) return { startHref: paths.home() };
-  const content = await loadModuleContent(firstModule.id);
-  const firstLesson = content.lessons[0];
-  return {
-    startHref: firstLesson
-      ? paths.lesson(firstModule.id, firstLesson.id)
-      : paths.module(firstModule.id),
-  };
+  if (!firstModule) return paths.home();
+  const firstLesson = moduleOutline(firstModule.id)[0];
+  return firstLesson ? paths.lesson(firstModule.id, firstLesson.id) : paths.module(firstModule.id);
 }
 
 const logo = resolveMedia({ ref: 'sign:2.3' });
 
 /** First-launch screen (design §3): what the app is and how much to learn per day. */
 export function WelcomePage() {
-  const { startHref } = useLoaderData<typeof loader>();
   const dailyGoalXp = useProgress((progress) => progress.settings.dailyGoalXp);
   const updateSettings = useProgressStore((state) => state.updateSettings);
 
@@ -66,7 +59,7 @@ export function WelcomePage() {
       </p>
 
       <div className={styles.actions}>
-        <ButtonLink variant="primary" size="lg" block to={startHref}>
+        <ButtonLink variant="primary" size="lg" block to={startHref()}>
           Почати перший урок
         </ButtonLink>
         <ButtonLink variant="ghost" block to={paths.home()}>

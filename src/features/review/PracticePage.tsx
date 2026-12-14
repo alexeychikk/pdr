@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLoaderData } from 'react-router';
+import { Link } from 'react-router';
 import { paths } from '../../app/paths';
 import { ButtonLink } from '../../components/Button/Button';
 import { Icon, type IconName } from '../../components/Icon/Icon';
@@ -7,12 +7,8 @@ import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
 import { useProgress } from '../../progress/store';
 import { CARD_FORMS, minutesFor, plural, upcomingDayLabels } from './labels';
 import { dueForecast, learnedShare, todayQueue } from './queue';
-import { loadReviewCatalog } from './reviewData';
+import { reviewIndex } from './reviewIndex';
 import styles from './review.module.css';
-
-export async function loader() {
-  return { catalog: await loadReviewCatalog() };
-}
 
 const TRAINERS: { to: string; title: string; subtitle: string; icon: IconName }[] = [
   {
@@ -48,12 +44,11 @@ const TRAINERS: { to: string; title: string; subtitle: string; icon: IconName }[
 ];
 
 export function PracticePage() {
-  const { catalog } = useLoaderData<typeof loader>();
   const progress = useProgress((value) => value);
   const [now] = useState(() => new Date());
-  const queue = todayQueue(catalog, progress, now);
+  const queue = todayQueue(reviewIndex, progress, now);
   const total = queue.due.length + queue.fresh.length;
-  const forecast = dueForecast(progress.srs, catalog.cards.keys(), now);
+  const forecast = dueForecast(progress.srs, reviewIndex.keys, now);
   const dayLabels = upcomingDayLabels(now, forecast.length);
   const maxForecast = Math.max(1, ...forecast);
   const anyScheduled = Object.keys(progress.srs).length > 0;
@@ -113,7 +108,7 @@ export function PracticePage() {
       <section aria-labelledby="review-decks">
         <h2 id="review-decks">Колоди</h2>
         <ul className={styles.decks}>
-          {catalog.decks.map((deck) => {
+          {reviewIndex.decks.map((deck) => {
             const learned = learnedShare(progress.srs, deck.keys);
             return (
               <li key={deck.id} className={styles.deck}>

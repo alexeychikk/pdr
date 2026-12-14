@@ -1,7 +1,7 @@
 import { Button } from '../../components/Button/Button';
 import { Modal } from '../../components/Modal/Modal';
 import { achievementById } from './achievements';
-import { useCelebrations } from './achievementTracker';
+import { useCelebrations } from './celebrations';
 import styles from './stats.module.css';
 
 /** «Нове досягнення!» dialog for achievements unlocked in this session; hidden during sessions. */

@@ -4,12 +4,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RouteErrorPage } from '../../pages/RouteErrorPage';
 import { createEmptyProgress } from '../../progress/schema';
 import { useProgressStore } from '../../progress/store';
-import { markOnboardingSeen } from '../onboarding/onboarding';
-import { CourseMapPage, loader } from './CourseMapPage';
+import { markOnboardingSeen, welcomeRedirect } from '../onboarding/onboarding';
+import { CourseMapPage } from './CourseMapPage';
 
-vi.mock('./courseData', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./courseData')>()),
-  loadCourseData: () => Promise.reject(new Error('Failed to fetch dynamically imported module')),
+vi.mock('../../content/load', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../content/load')>()),
+  loadModuleContent: () =>
+    Promise.reject(new Error('Module content must not load on the home page')),
 }));
 
 beforeEach(() => {
@@ -19,18 +20,20 @@ beforeEach(() => {
 });
 
 describe('CourseMapPage', () => {
-  it('shows the route error page when the dashboard data fails to load', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  it('renders the dashboard without loading the module content', async () => {
     const router = createMemoryRouter([
-      { path: '/', Component: CourseMapPage, loader, errorElement: <RouteErrorPage /> },
+      {
+        path: '/',
+        Component: CourseMapPage,
+        loader: welcomeRedirect,
+        errorElement: <RouteErrorPage />,
+      },
     ]);
     render(<RouterProvider router={router} />);
     expect(
-      await screen.findByRole(
-        'heading',
-        { level: 1, name: 'Не вдалося завантажити сторінку' },
-        { timeout: 5000 },
-      ),
+      await screen.findByRole('heading', { level: 2, name: 'Повторення на сьогодні' }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Карта курсу' })).toBeInTheDocument();
+    expect(screen.queryByText('Не вдалося завантажити сторінку')).not.toBeInTheDocument();
   });
 });

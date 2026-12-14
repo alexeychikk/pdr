@@ -1,17 +1,17 @@
 import { paths } from '../../app/paths';
 import { course } from '../../content/load';
-import type { ModuleContent } from '../../content/schema';
+import { moduleItems } from '../../content/contentIndex';
 import { achievementContext } from './achievementContext';
 import { catalogTrainerId } from '../trainers/catalogTrainers';
 import type { TopicAccuracy, TopicSource } from './topics';
 
 /** Course modules (their questions) as topics. */
-export function moduleTopics(contents: Readonly<Record<string, ModuleContent>>): TopicSource[] {
+export function moduleTopics(): TopicSource[] {
   return course.modules.map((module, index) => ({
     id: module.id,
     kind: 'module',
     title: `${String(index + 1)}. ${module.title}`,
-    keys: (contents[module.id]?.questions ?? []).map((question) => question.id),
+    keys: moduleItems(module.id).questions,
   }));
 }
 
