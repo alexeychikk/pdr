@@ -9,11 +9,12 @@ Status: accepted (2026-12-14)
 - **Days** are local calendar days (`localDayKey`). A day is active once it has ≥ 1 XP. The
   **streak** counts consecutive active days ending today, or ending yesterday while today has no
   XP yet (then the dashboard warns that the streak is at risk). Day arithmetic uses local noon so
-  daylight-saving changes never skip or repeat a day.
+  daylight-saving changes never skip or repeat a day. Screens showing today's goal and
+  streak turn to the new day at local midnight while they stay open (`useToday`).
 - **Daily goal** = today's XP against `settings.dailyGoalXp` (20 / 50 / 100 XP ↔ 5 / 10 / 20 min).
 - **Levels**: one level per 250 XP of total XP (sum of `daily[*].xp`).
 - **Exam readiness** = 70 % the share of correct answers in the last 3 exam attempts + 30 % the
-  share of completed course modules; unknown until the first exam.
+  share of completed course modules; unknown until the first exam. Shown on the dashboard and on «Статистика».
 - **Weak topics**: course modules (their questions) and sign groups (trainer drills of their
   signs) with ≥ 5 answers and at least one wrong answer, lowest accuracy first. «Тренувати» opens
   the module's topic test or the sign quiz of the group.

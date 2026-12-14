@@ -125,7 +125,8 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   content-dependent code lazily. Check the entry's `modulepreload` links in `dist/index.html` after
   such changes.
 - Unit tests sit next to the code (`*.test.ts(x)`); user journeys go to `e2e/`. Timers in e2e
-  use `page.clock`, never real waits. Browser code in specs must not need DOM types (the e2e
+  use `page.clock`, never real waits. Seed learner progress with the builders of `e2e/progress.ts`
+  (`emptyProgress`, `completedCourse`, `openWithProgress`). Browser code in specs must not need DOM types (the e2e
   tsconfig has none): use `globalThis` or a string script.
 - Keyboard in quizzes and trainers goes through `useQuizKeys` (digits pick, Enter checks /
   continues). A control that unmounts on its own action (flip, «Далі», rating) hands focus to the
@@ -143,7 +144,9 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   `routes.tsx`; `AppLayout` then hides the navigation and narrows the column.
 - Motivation (ADR 0007) lives in `features/stats`: streak, daily goal, levels, exam readiness,
   weak topics and the dashboard's next step are pure functions of the progress (`streak.ts`,
-  `level.ts`, `readiness.ts`, `topics.ts`, `nextStep.ts`); never store them. The home page `/`
+  `level.ts`, `readiness.ts`, `topics.ts`, `nextStep.ts`); never store them. Screens that show
+  today's numbers take the time from `useToday` (`features/stats/useToday.ts`), which turns to
+  the new day at local midnight while the page stays open. The home page `/`
   renders `Dashboard` above the course map. Add an achievement to `ACHIEVEMENTS` with a `measure`;
   `trackAchievements` unlocks it once and the celebration dialog shows outside focus mode.
 - Onboarding (`features/onboarding`): the loader of `/` (`welcomeRedirect`, lazy apart from the
@@ -161,7 +164,7 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   Check it in e2e with axe (`@axe-core/playwright`, WCAG 2.1 AA): `e2e/course-a11y.spec.ts`
   covers the learning screens in both themes (extend it when a screen joins the learning path),
   `e2e/practice.spec.ts` the practice and trainer screens, `e2e/exam.spec.ts` the exam and
-  mistakes screens, `e2e/shell.spec.ts` the shell, settings, sources and not-found screens.
+  mistakes screens, `e2e/motivation.spec.ts` the dashboard, statistics and achievements, `e2e/shell.spec.ts` the shell, settings, sources and not-found screens.
 
 ## Content
 

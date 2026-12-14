@@ -4,12 +4,14 @@ import { useProgress } from '../../progress/store';
 import { totalXp } from './level';
 import { streakLabel } from './labels';
 import { currentStreak } from './streak';
+import { useToday } from './useToday';
 import styles from './stats.module.css';
 
 /** Top-bar chips: the day streak (→ statistics) and total XP (→ achievements). */
 export function MotivationChips() {
   const daily = useProgress((progress) => progress.daily);
-  const streak = currentStreak(daily, new Date());
+  const now = useToday();
+  const streak = currentStreak(daily, now);
   const xp = totalXp(daily);
   return (
     <>

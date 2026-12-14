@@ -1,8 +1,11 @@
-import { useState } from 'react';
 import { paths } from '../../app/paths';
 import { moduleItems } from '../../content/contentIndex';
+import { course } from '../../content/load';
 import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
+import type { Progress } from '../../progress/schema';
 import { useProgress } from '../../progress/store';
+import { lessonIndex } from '../course/courseData';
+import { computeModuleStates } from '../course/moduleStatus';
 import { ANSWER_FORMS, DAY_FORMS, percent, plural, streakLabel } from './labels';
 import { levelFor, totalXp, XP_PER_LEVEL } from './level';
 import { AccuracyMeter, ActivityBars, SectionLink, WeakTopicList } from './StatsParts';
@@ -10,6 +13,8 @@ import { currentStreak, isActiveDay, longestStreak, recentDays } from './streak'
 import { moduleTopics, signGroupTopics, topicTrainingHref } from './topicSources';
 import { topicAccuracies, weakTopics, type TopicAccuracy } from './topics';
 import { ButtonLink } from '../../components/Button/Button';
+import { examCorrect, examReadiness } from './readiness';
+import { useToday } from './useToday';
 import styles from './stats.module.css';
 
 const ACTIVITY_DAYS = 28;
@@ -60,10 +65,43 @@ function AccuracyTable({ caption, topics }: { caption: string; topics: readonly 
   );
 }
 
-/** «Статистика»: totals, activity by day, weakest topics, accuracy by module and sign group. */
+function ExamCard({ progress }: { progress: Progress }) {
+  const modules = computeModuleStates(course, lessonIndex, progress);
+  const completedModules = modules.filter((state) => state.status === 'completed').length;
+  const readiness = examReadiness(progress.exams, completedModules, modules.length);
+  const passed = progress.exams.filter((attempt) => attempt.passed).length;
+  const last = readiness.lastAttempt;
+  return (
+    <section className={styles.card} aria-labelledby="stats-exam">
+      <div className={styles.cardHead}>
+        <h2 id="stats-exam" className={styles.cardHeading}>
+          Готовність до іспиту
+        </h2>
+        <SectionLink to={paths.exam()}>Історія спроб</SectionLink>
+      </div>
+      {readiness.percent !== undefined ? (
+        <p className={styles.bigNumber}>{readiness.percent}%</p>
+      ) : (
+        <p className={styles.meta}>Ще не складали іспит — оцінка з’явиться після першої спроби.</p>
+      )}
+      <p className={styles.meta}>
+        Спроб: {progress.exams.length} · складено: {passed} · пройдено модулів: {completedModules} з{' '}
+        {modules.length}
+      </p>
+      {last && (
+        <p className={styles.meta}>
+          Остання спроба: {examCorrect(last)}/{last.questionIds.length}{' '}
+          {last.passed ? '✓ складено' : '✕ не складено'}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** «Статистика»: totals, exam readiness, activity by day, weakest topics, accuracy by module and sign group. */
 export function StatsPage() {
   const progress = useProgress((value) => value);
-  const [now] = useState(() => new Date());
+  const now = useToday();
   const xp = totalXp(progress.daily);
   const level = levelFor(xp);
   const days = Object.values(progress.daily);
@@ -113,6 +151,8 @@ export function StatsPage() {
           </dd>
         </div>
       </dl>
+
+      <ExamCard progress={progress} />
 
       <section className={styles.card} aria-labelledby="stats-activity">
         <h2 id="stats-activity" className={styles.cardHeading}>

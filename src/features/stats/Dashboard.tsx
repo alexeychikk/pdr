@@ -1,10 +1,11 @@
-import { useState } from 'react';
 import { paths } from '../../app/paths';
 import { ButtonLink } from '../../components/Button/Button';
 import { localDayKey } from '../../progress/exportImport';
 import { useProgress } from '../../progress/store';
 import { course, moduleOutline } from '../../content/load';
+import { questionModule } from '../../content/contentIndex';
 import type { ModuleState } from '../course/moduleStatus';
+import { mistakesQueue } from '../mistakes/mistakesQueue';
 import { CARD_FORMS, minutesFor } from '../review/labels';
 import { todayQueue } from '../review/queue';
 import { reviewIndex } from '../review/reviewIndex';
@@ -16,6 +17,7 @@ import { ActivityBars, AchievementBadge, GoalRing, SectionLink, WeakTopicList } 
 import { currentStreak, dailyGoal, isStreakAtRisk, recentDays } from './streak';
 import { moduleTopics, signGroupTopics } from './topicSources';
 import { topicAccuracies, weakTopics } from './topics';
+import { useToday } from './useToday';
 import styles from './stats.module.css';
 
 interface DashboardProps {
@@ -93,14 +95,14 @@ function StepCard({ step, modules }: { step: NextStep; modules: DashboardProps['
 /** Home dashboard (design §4): goal and streak, next step, review, weak topics, exam, badges. */
 export function Dashboard({ modules }: DashboardProps) {
   const progress = useProgress((value) => value);
-  const [now] = useState(() => new Date());
+  const now = useToday();
   const goal = dailyGoal(progress, now);
   const streak = currentStreak(progress.daily, now);
   const atRisk = isStreakAtRisk(progress.daily, now);
   const week = recentDays(progress.daily, now, 7);
   const queue = todayQueue(reviewIndex, progress, now);
   const reviewCount = queue.due.length + queue.fresh.length;
-  const mistakesCount = Object.keys(progress.mistakes).length;
+  const mistakesCount = mistakesQueue(progress.mistakes, questionModule).length;
   const step = nextStep({ modules, reviewCount, mistakesCount });
   const completedModules = modules.filter((state) => state.status === 'completed').length;
   const readiness = examReadiness(progress.exams, completedModules, modules.length);
