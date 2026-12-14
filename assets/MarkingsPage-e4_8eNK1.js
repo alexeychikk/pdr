@@ -1,0 +1,1 @@
+import{t as e}from"./CatalogBrowser-v9fqZysi.js";import{vt as t}from"./index-CrKS-djN.js";var n=t();function r(){return(0,n.jsx)(e,{kind:`mark`})}export{r as Component,r as MarkingsPage};
