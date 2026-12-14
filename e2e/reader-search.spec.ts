@@ -110,3 +110,10 @@ test('search: results work from the keyboard and recent searches are kept', asyn
   await expect(page.getByRole('region', { name: 'Нещодавні пошуки' })).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+test('reader: the section footer links to the topic test of the section', async ({ page }) => {
+  await page.goto('/rules/10');
+  await page.getByRole('link', { name: 'Перевірте себе: тест за темою' }).click();
+  await expect(page).toHaveURL(/\/modules\/maneuvering\/test$/);
+  await expect(page.locator('[data-question-id^="maneuvering."]').first()).toBeVisible();
+});
