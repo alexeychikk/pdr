@@ -5,6 +5,8 @@ A free web app for learning the Ukrainian Rules of the Road (ПДР) from scratc
 trainers, topic tests, an exam simulation and the full text of the rules with search. The
 interface is in Ukrainian.
 
+**Live site:** <https://alexeychikk.github.io/pdr/>
+
 It is a static site with no backend: progress stays in the browser (export / import in the
 settings), and after the first visit the whole app works offline and can be installed as an app
 (PWA).
@@ -78,18 +80,17 @@ path is guessed from the repository name: `/<repo>/` for a project site, `/` for
 `BASE_PATH=/ pnpm deploy:pages`. Any other static host works with the same `dist/` folder (it
 includes a `404.html` fallback for deep links).
 
-## After transferring the repository
+The site is online at <https://alexeychikk.github.io/pdr/> (repository `alexeychikk/pdr`,
+**Settings → Pages → Source: Deploy from a branch**, branch `gh-pages`, folder `/ (root)`). To
+republish after changes, run `pnpm deploy:pages` from an up-to-date `main`.
 
-The `gh-pages` branch already holds a build for `/zin_pdr/`. To put the site online:
+## If the address changes
 
-1. In the repository on GitHub open **Settings → Pages**.
-2. Under **Build and deployment** choose **Source: Deploy from a branch**, then branch
-   **`gh-pages`**, folder **`/ (root)`**, and **Save**.
-3. After a minute the site is at `https://<owner>.github.io/zin_pdr/`.
+Every asset URL, the PWA manifest and the service worker scope are built for one base path, so
+rebuild for the new address and publish again:
 
-If the address is different, rebuild for it and publish again:
-
-- **Repository renamed**: run `pnpm deploy:pages` (the base becomes `/<new-name>/`).
+- **Repository renamed or transferred**: run `pnpm deploy:pages` (the base becomes
+  `/<new-name>/`); on a fork or a new owner, enable Pages from the `gh-pages` branch as above.
 - **Custom domain**: add a `public/CNAME` file with the domain, commit it, run
   `pnpm deploy:pages` (the base becomes `/`), then enter the domain under **Settings → Pages →
   Custom domain**.

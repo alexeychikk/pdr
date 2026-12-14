@@ -9,7 +9,7 @@ Status: accepted (2026-12-14)
 - pnpm is the package manager (pinned in `packageManager`), Node 24 via `mise.toml`.
 - Browser-history URLs (`/rules/10#p10.3`), not hash URLs: rule-point anchors need the hash, and
   shareable links read naturally. The router `basename` is Vite's `BASE_URL`, set at build time
-  from `BASE_PATH` (`/zin_pdr/` for GitHub Pages project sites, `/` elsewhere).
+  from `BASE_PATH` (`/<repo>/` for GitHub Pages project sites, e.g. `/pdr/`, `/` elsewhere).
 - Static hosting fallback: the build copies `index.html` to `404.html` so deep links load the app on
   GitHub Pages; the PWA service worker serves `index.html` for navigations once installed.
 - Styling: global design tokens (`src/styles/tokens.css`) and CSS Modules per component; no CSS
