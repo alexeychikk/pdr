@@ -145,6 +145,11 @@ export function ExamIntroPage() {
         </div>
       )}
 
+      <p className={styles.meta}>
+        Підготуватися: <Link to={paths.topicTests()}>тести за темами</Link> ·{' '}
+        <Link to={paths.mistakes()}>робота над помилками</Link>
+      </p>
+
       <h2>Історія спроб</h2>
       {history.length === 0 ? (
         <p className={styles.meta}>
