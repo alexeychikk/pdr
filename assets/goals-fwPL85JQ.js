@@ -1,0 +1,1 @@
+var e=[{xp:20,minutes:5,name:`Легко`},{xp:50,minutes:10,name:`Звичайно`},{xp:100,minutes:20,name:`Серйозно`}];function t(e){return`${String(e.minutes)} хв · ${String(e.xp)} XP`}export{t as n,e as t};
