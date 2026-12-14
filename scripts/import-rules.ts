@@ -11,6 +11,7 @@ import { format, resolveConfig } from 'prettier';
 import {
   convertSnapshot,
   sectionUrl,
+  unusedImageTexts,
   type GlossaryTerm,
   type Snapshot,
   type SnapshotSection,
@@ -94,7 +95,7 @@ async function main(): Promise<void> {
   if (!offline) await writeJson(SNAPSHOT_FILE, snapshot);
 
   const result = convertSnapshot(snapshot);
-  const problems = [...result.problems];
+  const problems = [...result.problems, ...unusedImageTexts(snapshot)];
 
   for (const image of result.images) {
     const target = join(DATA_DIR, 'media', image.path);

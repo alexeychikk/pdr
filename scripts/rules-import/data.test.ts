@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { glossarySchema, rulesSectionSchema, type RulesSection } from '../../src/content/schema';
 import { pointTexts } from '../../src/content/validation';
-import { GLOSSARY_POINT, type Snapshot } from './convert';
+import { GLOSSARY_POINT, termForms, type Snapshot } from './convert';
 
 const DATA_DIR = join(import.meta.dirname, '..', '..', 'src', 'content', 'data');
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
@@ -48,5 +48,31 @@ describe('imported rules', () => {
     ];
     const leftovers = texts.filter((text) => /[{}|<>"'\t]|https?:|&\w+;|!\[/.test(text));
     expect(leftovers).toEqual([]);
+  });
+});
+
+describe('curated glossary forms', () => {
+  const ruleText = sections
+    .flatMap((section) => section.points.flatMap(pointTexts))
+    .join('\n')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replaceAll('**', '')
+    .toLowerCase();
+  const occursAsWords = (form: string): boolean =>
+    new RegExp(
+      `(?<![\\p{L}’-])${form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}’-])`,
+      'u',
+    ).test(ruleText);
+  const curated = glossary.terms.flatMap((term) =>
+    term.forms
+      .filter((form) => !termForms(term.term).includes(form))
+      .map((form) => [term.id, form] as const),
+  );
+
+  it('are lower case and occur as whole words in the rules text', () => {
+    const misses = curated.filter(
+      ([, form]) => form !== form.toLowerCase() || !occursAsWords(form),
+    );
+    expect(misses).toEqual([]);
   });
 });
