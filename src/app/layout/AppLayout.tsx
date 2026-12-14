@@ -18,6 +18,7 @@ import { PwaStatus } from '../pwa/PwaStatus';
 import { paths } from '../paths';
 import styles from './AppLayout.module.css';
 import { ProgressNotices } from './ProgressNotices';
+import { scrollRestorationKey } from './scrollRestorationKey';
 
 const NAV_ITEMS: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: paths.home(), label: 'Курс', icon: 'course', end: true },
@@ -148,7 +149,7 @@ export function AppLayout() {
       <ProgressNotices />
       <AchievementCelebration hidden={focusMode} />
       <Toaster />
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollRestorationKey} />
     </>
   );
 }

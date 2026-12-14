@@ -1,6 +1,18 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = 4173;
+const baseURL = `http://localhost:${port}`;
+
+/** Specs start as a returning visitor; `e2e/onboarding.spec.ts` clears this to test first launch. */
+const onboardingSeen = {
+  cookies: [],
+  origins: [
+    {
+      origin: baseURL,
+      localStorage: [{ name: 'pdr.onboardingSeen', value: '2026-01-01T00:00:00.000Z' }],
+    },
+  ],
+};
 
 export default defineConfig({
   testDir: './e2e',
@@ -10,7 +22,8 @@ export default defineConfig({
   workers: 2,
   reporter: 'list',
   use: {
-    baseURL: `http://localhost:${port}`,
+    baseURL,
+    storageState: onboardingSeen,
     trace: 'retain-on-failure',
   },
   projects: [
@@ -19,7 +32,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `pnpm build && pnpm preview --port ${port} --strictPort --bypass-lock`,
-    url: `http://localhost:${port}`,
+    url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },

@@ -19,6 +19,11 @@ export const routes: RouteObject[] = [
         errorElement: <RouteErrorPage />,
         children: [
           { index: true, lazy: () => import('../features/course/CourseMapPage') },
+          {
+            path: 'welcome',
+            handle: focusHandle,
+            lazy: () => import('../features/onboarding/WelcomePage'),
+          },
           { path: 'modules/:moduleId', lazy: () => import('../features/course/ModulePage') },
           {
             path: 'modules/:moduleId/lessons/:lessonId',

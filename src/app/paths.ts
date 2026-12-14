@@ -10,6 +10,7 @@ function withQuery(path: string, params: Record<string, string | undefined>): st
 /** Every in-app URL is built here so links stay consistent across features. */
 export const paths = {
   home: () => '/',
+  welcome: () => '/welcome',
   module: (moduleId: string) => `/modules/${moduleId}`,
   lesson: (moduleId: string, lessonId: string) => `/modules/${moduleId}/lessons/${lessonId}`,
   moduleTest: (moduleId: string) => `/modules/${moduleId}/test`,
