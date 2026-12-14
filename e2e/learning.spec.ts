@@ -151,6 +151,58 @@ test('exam: the third mistake ends the attempt and the review shows each answer'
   await expect(page.getByText(/3 питання у черзі/)).toBeVisible();
 });
 
+async function startPracticeExam(page: Page): Promise<void> {
+  await page.goto('/exam');
+  await page.getByLabel(/Показувати правильність одразу/).check();
+  await page.getByRole('button', { name: 'Почати іспит' }).click();
+}
+
+async function answerWithFeedback(page: Page, correct: boolean): Promise<void> {
+  await chooseAnswer(page, correct);
+  await page.getByRole('button', { name: 'Відповісти' }).click();
+  await expect(page.getByRole('button', { name: 'Далі' })).toBeVisible();
+}
+
+test('exam: leaving the third mistake through the navigator or a reload ends the attempt', async ({
+  page,
+}) => {
+  await startPracticeExam(page);
+  for (let mistake = 1; mistake <= 3; mistake += 1) {
+    await answerWithFeedback(page, false);
+    if (mistake < 3) await page.getByRole('button', { name: 'Далі' }).click();
+  }
+  await page.getByRole('button', { name: 'Питання 1: неправильно' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: '✕ Іспит не складено' })).toBeVisible();
+  await expect(page.getByText('Іспит зупинено', { exact: false })).toBeVisible();
+
+  await startPracticeExam(page);
+  for (let mistake = 1; mistake <= 3; mistake += 1) {
+    await answerWithFeedback(page, false);
+    if (mistake < 3) await page.getByRole('button', { name: 'Далі' }).click();
+  }
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: '✕ Іспит не складено' })).toBeVisible();
+  await page.goto('/exam');
+  await expect(page.getByRole('list', { name: 'Історія спроб' }).getByRole('link')).toHaveCount(2);
+});
+
+test('exam: the last answer asks to finish even when the learner leaves via the navigator', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await startPracticeExam(page);
+  for (let answered = 1; answered <= 20; answered += 1) {
+    await answerWithFeedback(page, true);
+    if (answered < 20) await page.getByRole('button', { name: 'Далі' }).click();
+  }
+  await page.getByRole('button', { name: 'Питання 1: правильно' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Завершити іспит?' });
+  await expect(dialog).toBeVisible();
+  await page.reload();
+  await dialog.getByRole('button', { name: 'Завершити' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: '✓ Іспит складено' })).toBeVisible();
+});
+
 test('exam: the third mistake is recorded without immediate feedback', async ({ page }) => {
   await page.goto('/exam');
   await page.getByRole('button', { name: 'Почати іспит' }).click();

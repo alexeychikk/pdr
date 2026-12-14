@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useLoaderData, useNavigate } from 'react-router';
+import { Navigate, redirect, useLoaderData, useNavigate } from 'react-router';
 import { paths } from '../../app/paths';
 import { Button } from '../../components/Button/Button';
 import { ExitConfirm } from '../../components/Quiz/ExitConfirm';
@@ -16,29 +16,34 @@ import { useQuizKeys } from '../../components/Quiz/useQuizKeys';
 import { Icon } from '../../components/Icon/Icon';
 import { Modal } from '../../components/Modal/Modal';
 import type { Question } from '../../content/schema';
-import { flushProgress, useProgressStore } from '../../progress/store';
 import { loadExamData } from './examData';
-import { recordExamAttempt } from './examProgress';
 import {
   answerExamQuestion,
-  attemptId,
   EXAM_MAX_MISTAKES,
+  examOutcome,
   type ExamRun,
-  finishExam,
   goToNextOpen,
   goToQuestion,
-  hasTooManyMistakes,
   remainingMs,
   skipExamQuestion,
   unansweredCount,
   wrongAnswers,
 } from './examSession';
 import styles from './exam.module.css';
+import { storeFinishedRun } from './finishRun';
 import { formatTimer } from './format';
 import { clearExamRun, loadExamRun, saveExamRun } from './runStorage';
 import { useNow } from './useNow';
 
-export const loader = loadExamData;
+export async function loader() {
+  const data = await loadExamData();
+  const run = loadExamRun();
+  if (run && examOutcome(run, data.questions) === 'too-many-mistakes') {
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- React Router follows a thrown redirect
+    throw redirect(paths.examResult(storeFinishedRun(run, data.questions, false)));
+  }
+  return data;
+}
 
 export function ExamRunPage() {
   const { questions } = useLoaderData<typeof loader>();
@@ -63,7 +68,9 @@ function ExamRunView({
 }) {
   const navigate = useNavigate();
   const [run, setRun] = useState(initial);
-  const [dialog, setDialog] = useState<Dialog>();
+  const [dialog, setDialog] = useState<Dialog | undefined>(() =>
+    examOutcome(initial, questions) === 'all-answered' ? 'all-answered' : undefined,
+  );
   const [feedbackId, setFeedbackId] = useState<string>();
   const now = useNow(1000);
   const remaining = remainingMs(run, now);
@@ -80,26 +87,28 @@ function ExamRunView({
   };
 
   const finish = (finished: ExamRun, byTimeout: boolean) => {
-    const attempt = finishExam(finished, questions, new Date(), byTimeout);
-    useProgressStore
-      .getState()
-      .update((progress, at) => recordExamAttempt(progress, attempt, questions, at));
-    flushProgress();
-    clearExamRun();
-    void navigate(paths.examResult(attemptId(attempt)), { replace: true });
+    void navigate(paths.examResult(storeFinishedRun(finished, questions, byTimeout)), {
+      replace: true,
+    });
   };
 
-  const proceed = (next: ExamRun) => {
-    if (hasTooManyMistakes(next, questions)) {
+  const moveOn = (next: ExamRun, move: (run: ExamRun) => ExamRun) => {
+    setFeedbackId(undefined);
+    const outcome = examOutcome(next, questions);
+    if (outcome === 'too-many-mistakes') {
       finish(next, false);
       return;
     }
-    if (unansweredCount(next) === 0) {
+    if (outcome === 'all-answered') {
       update(next);
       setDialog('all-answered');
       return;
     }
-    update(goToNextOpen(next));
+    update(move(next));
+  };
+
+  const proceed = (next: ExamRun) => {
+    moveOn(next, goToNextOpen);
   };
 
   const submit = (answer: Answer) => {
@@ -110,11 +119,6 @@ function ExamRunView({
     } else {
       proceed(next);
     }
-  };
-
-  const continueAfterFeedback = () => {
-    setFeedbackId(undefined);
-    proceed(run);
   };
 
   const warningLevel = remaining <= DANGER_MS ? 'danger' : remaining <= WARNING_MS ? 'warning' : '';
@@ -206,8 +210,7 @@ function ExamRunView({
                   aria-current={index === run.current ? 'step' : undefined}
                   aria-label={`Питання ${String(index + 1)}: ${label}`}
                   onClick={() => {
-                    setFeedbackId(undefined);
-                    update(goToQuestion(run, index));
+                    moveOn(run, (current) => goToQuestion(current, index));
                   }}
                 >
                   {index + 1}
@@ -230,7 +233,7 @@ function ExamRunView({
           update(skipExamQuestion(run));
         }}
         onNext={() => {
-          update(goToNextOpen(run));
+          proceed(run);
         }}
         onEscape={() => {
           setDialog('exit');
@@ -242,7 +245,9 @@ function ExamRunView({
               answer={answered}
               correct={isCorrect(question, answered)}
               continueLabel="Далі"
-              onContinue={continueAfterFeedback}
+              onContinue={() => {
+                proceed(run);
+              }}
             />
           ) : undefined
         }

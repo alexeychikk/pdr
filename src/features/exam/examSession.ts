@@ -128,6 +128,17 @@ export function hasTooManyMistakes(
   return wrongAnswers(run, questions) > EXAM_MAX_MISTAKES;
 }
 
+export type ExamOutcome = 'too-many-mistakes' | 'all-answered';
+
+/** What ends the run as soon as the learner moves on: too many mistakes, then all answers given. */
+export function examOutcome(
+  run: ExamRun,
+  questions: ReadonlyMap<string, Question>,
+): ExamOutcome | undefined {
+  if (hasTooManyMistakes(run, questions)) return 'too-many-mistakes';
+  return unansweredCount(run) === 0 ? 'all-answered' : undefined;
+}
+
 /** The stored attempt: unanswered questions count as mistakes; a timeout always fails. */
 export function finishExam(
   run: ExamRun,
