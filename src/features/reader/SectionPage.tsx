@@ -8,6 +8,7 @@ import {
 } from 'react-router';
 import { paths } from '../../app/paths';
 import { Button } from '../../components/Button/Button';
+import { ExternalLink } from '../../components/ContentLink/ContentLink';
 import { Icon } from '../../components/Icon/Icon';
 import { RichText } from '../../components/RichText/RichText';
 import { course, loadSection, sectionNumbers } from '../../content/load';
@@ -135,10 +136,7 @@ export function SectionPage() {
             {read ? 'Прочитано ✓ — зняти позначку' : 'Позначити розділ прочитаним'}
           </Button>
           <p className={styles.meta}>
-            Джерело:{' '}
-            <a href={section.sourceUrl} target="_blank" rel="noreferrer">
-              pdr.infotech.gov.ua
-            </a>
+            Джерело: <ExternalLink href={section.sourceUrl}>pdr.infotech.gov.ua</ExternalLink>
           </p>
           {topicTests.map((test) => (
             <Link

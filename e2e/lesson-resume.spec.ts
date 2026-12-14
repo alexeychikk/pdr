@@ -62,12 +62,10 @@ test('content links in a lesson open in a new tab and the lesson stays on its st
   await expect(glossaryTab).toHaveURL(/\/glossary/);
   await expect(stepCounter(page, 5, 9)).toBeVisible();
 
-  await page.goto('/rules/1');
-  const readerLink = page
-    .getByRole('main')
-    .getByRole('link', { name: /^пункт / })
-    .first();
-  if ((await readerLink.count()) > 0) await expect(readerLink).not.toHaveAttribute('target');
+  await page.goto('/rules/2');
+  const readerLink = page.getByRole('main').locator('a[href$="/rules/2#p2.1"]').first();
+  await expect(readerLink).toBeVisible();
+  await expect(readerLink).not.toHaveAttribute('target');
 });
 
 test('a lesson resumes on the step it was left, also after a reload or a closed tab', async ({
