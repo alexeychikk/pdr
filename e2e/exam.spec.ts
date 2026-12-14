@@ -208,7 +208,7 @@ test('exam: keyboard only, then the result opens by its link; an unknown attempt
 test('exam and mistakes screens pass axe in the light and dark themes', async ({ page }) => {
   test.setTimeout(240_000);
   for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme });
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await page.goto('/mistakes');
     await expect(page.getByRole('heading', { name: /Помилок немає/ })).toBeVisible();
     await expectNoAxeViolations(page);
