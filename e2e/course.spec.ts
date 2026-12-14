@@ -1,6 +1,20 @@
 import { expect, test, type Page } from '@playwright/test';
 import { answerPractice, completeLesson, currentQuestionId, questionData } from './quiz';
 
+interface Box {
+  top: number;
+  bottom: number;
+  height: number;
+}
+
+interface BoxedNode {
+  getBoundingClientRect: () => Box;
+}
+
+interface RangeFactory {
+  createRange: () => BoxedNode & { selectNodeContents: (node: BoxedNode) => void };
+}
+
 function moduleCard(page: Page, number: number) {
   return page
     .getByRole('list', { name: 'Модулі курсу' })
@@ -147,7 +161,7 @@ test('a long «Продовжити» label wraps inside the button on a narrow 
   await completeLesson(page);
   await page.goto('/');
   const cta = moduleCard(page, 1).getByRole('link', { name: /^Продовжити: / });
-  const gaps = await cta.evaluate((link) => {
+  const gaps = await cta.evaluate((link: BoxedNode & { ownerDocument: RangeFactory }) => {
     const range = link.ownerDocument.createRange();
     range.selectNodeContents(link);
     const text = range.getBoundingClientRect();

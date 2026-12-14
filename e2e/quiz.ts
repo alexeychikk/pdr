@@ -67,7 +67,9 @@ export async function chooseAnswer(page: Page, correct = true): Promise<Question
           const item = question.items[target] as Option;
           const handles = await frame
             .locator('li button[aria-pressed]')
-            .evaluateAll((buttons) => buttons.map((button) => button.getAttribute('aria-label')));
+            .evaluateAll((buttons: { getAttribute: (name: string) => string | null }[]) =>
+              buttons.map((button) => button.getAttribute('aria-label')),
+            );
           const at = handles.findIndex((label) => label?.startsWith(`${item.text}. Позиція `));
           for (let step = at; step > target; step -= 1) {
             await frame.getByRole('button', { name: `Вище: ${item.text}`, exact: true }).click();

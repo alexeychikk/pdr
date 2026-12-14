@@ -186,6 +186,11 @@ function coursePages(dataDir: string): StaticPage[] {
       title: lesson.title,
       description: describe(`Урок модуля «${module.title}»: ${lesson.title}. ${module.summary}`),
     })),
+    {
+      path: paths.moduleTest(module.id),
+      title: `Тест модуля «${module.title}»`,
+      description: describe(`Тест модуля «${module.title}» з поясненнями. ${module.summary}`),
+    },
   ]);
 }
 
