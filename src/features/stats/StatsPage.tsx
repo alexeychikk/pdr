@@ -90,30 +90,34 @@ export function StatsPage() {
       <dl className={styles.tiles}>
         <div className={styles.tile}>
           <dt>Рівень {level.level}</dt>
-          <dd>{xp} XP</dd>
-          <ProgressBar
-            value={(level.intoLevel / XP_PER_LEVEL) * 100}
-            label={`До рівня ${String(level.level + 1)}: ще ${String(level.toNext)} XP`}
-          />
+          <dd className={styles.tileValue}>{xp} XP</dd>
+          <dd>
+            <ProgressBar
+              value={(level.intoLevel / XP_PER_LEVEL) * 100}
+              label={`До рівня ${String(level.level + 1)}: ще ${String(level.toNext)} XP`}
+            />
+          </dd>
         </div>
         <div className={styles.tile}>
           <dt>Серія</dt>
-          <dd>{streakLabel(currentStreak(progress.daily, now))}</dd>
-          <span className={styles.meta}>
+          <dd className={styles.tileValue}>{streakLabel(currentStreak(progress.daily, now))}</dd>
+          <dd className={styles.meta}>
             Найдовша: {plural(longestStreak(progress.daily), DAY_FORMS)}
-          </span>
+          </dd>
         </div>
         <div className={styles.tile}>
           <dt>Відповіді</dt>
-          <dd>{answered}</dd>
-          <span className={styles.meta}>
+          <dd className={styles.tileValue}>{answered}</dd>
+          <dd className={styles.meta}>
             {answered > 0 ? `правильних ${percent(correct / answered)}` : 'ще немає'}
-          </span>
+          </dd>
         </div>
         <div className={styles.tile}>
           <dt>Днів із заняттями</dt>
-          <dd>{activeDays}</dd>
-          <SectionLink to={paths.achievements()}>Досягнення</SectionLink>
+          <dd className={styles.tileValue}>{activeDays}</dd>
+          <dd>
+            <SectionLink to={paths.achievements()}>Досягнення</SectionLink>
+          </dd>
         </div>
       </dl>
 

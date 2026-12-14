@@ -79,6 +79,13 @@ test('statistics show weak topics from real mistakes', async ({ page }) => {
   await expect(page).toHaveURL(/\/trainers\/signs-meaning\?group=2$/);
 });
 
+test('statistics tiles hold only terms and descriptions', async ({ page }) => {
+  await page.goto('/stats');
+  await expect(page.getByRole('heading', { name: 'Статистика', level: 1 })).toBeVisible();
+  await expect(page.locator('dl > div').first()).toBeVisible();
+  await expect(page.locator('dl > div > :not(dt, dd)')).toHaveCount(0);
+});
+
 test('statistics fit narrow screens without horizontal scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/stats');
