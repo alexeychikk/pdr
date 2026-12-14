@@ -183,6 +183,21 @@ export function checkContent(bundle: ContentBundle): ContentIssue[] {
       error(CONTENT_PATHS.signs, `знак ${sign.id}: невідома група ${sign.group}`);
   }
 
+  const attributionsFile = CONTENT_PATHS.attributions;
+  const licenseIds = bundle.attributions.licenses.map((license) => license.id);
+  checkUnique(attributionsFile, 'ліцензія', licenseIds);
+  checkUnique(
+    attributionsFile,
+    'атрибуція знака',
+    bundle.attributions.signs.map((entry) => entry.sign),
+  );
+  for (const entry of bundle.attributions.signs) {
+    if (!index.sign.has(entry.sign))
+      error(attributionsFile, `знак ${entry.sign}: немає в каталозі знаків`);
+    if (!licenseIds.includes(entry.license))
+      error(attributionsFile, `знак ${entry.sign}: невідома ліцензія ${entry.license}`);
+  }
+
   const courseFile = CONTENT_PATHS.course;
   const moduleOrder = bundle.course.modules.map((module) => module.id);
   checkUnique(courseFile, 'модуль', moduleOrder);

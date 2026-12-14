@@ -25,6 +25,7 @@ export const paths = {
   stats: () => '/stats',
   bookmarks: () => '/bookmarks',
   settings: () => '/settings',
+  sources: () => '/sources',
 } as const;
 
 /** In-app URL of the entity a content ref points to. */
