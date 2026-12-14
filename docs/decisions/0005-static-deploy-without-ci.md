@@ -10,6 +10,10 @@ Status: accepted (2026-12-14)
   `<user>.github.io` repository or with `public/CNAME`; `BASE_PATH` overrides it), then commits
   `dist/` (with `404.html` fallback and `.nojekyll`) to the `gh-pages` branch through a temporary
   git worktree and pushes it. The branch keeps a normal, non-force-pushed history.
+- The build writes an HTML entry per known route (`rules/10.html`, plus `rules/index.html` for a
+  route that is also a folder) with that page's title and description, so GitHub Pages answers
+  deep links with 200 instead of serving `404.html` with status 404 (search engines skip 404
+  pages). `404.html` still serves every other address.
 - GitHub Pages serves the `gh-pages` branch root. Enabling that is a one-time repository setting.
 - Another static host works with the same `dist/`; build with `BASE_PATH=/` when served from a
   domain root.

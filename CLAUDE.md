@@ -49,7 +49,9 @@ src/
     data/                  THE CONTENT (see below)
   progress/                schema, migrations, storage, store (Zustand), pure updates, export/import
   styles/                  tokens.css (design tokens), global.css
-scripts/                   validate-content.ts, content-plugin.ts (Vite), spa-fallback.mjs, deploy-pages.sh
+scripts/                   validate-content.ts, content-plugin.ts (Vite), deploy-pages.sh,
+                           spa-fallback.ts + static-pages.ts (post-build HTML per route),
+                           pages-server.ts (serves dist/ like GitHub Pages)
 e2e/                       Playwright specs
 docs/decisions/            ADRs; docs/design-system.md — UI rules
 ```
@@ -91,6 +93,11 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   per block, pass each text its `highlightTerms` from `planTermHighlights` (`RichText/termHighlights.ts`).
 - A lazy route module exports `Component` and, when it needs data, `loader`; loaders throw a 404
   `Response` for unknown ids so `RouteErrorPage` shows the not-found screen.
+- Static hosting: after `vite build`, `scripts/spa-fallback.ts` writes `404.html` plus one HTML
+  copy of `index.html` per known route (`static-pages.ts`: fixed screens, rules sections, signs,
+  markings, modules, lessons) with its own title and description, so GitHub Pages answers deep
+  links with 200. A new route or content kind with its own URL gets an entry there. The copies
+  are written after the service worker, so they stay out of the precache.
 - PWA: `vite-plugin-pwa` (`registerType: 'prompt'`) precaches every asset, so the whole app works
   offline after the first visit; `app/pwa/PwaStatus.tsx` shows the offline banner and the update
   toast. Tests alias `virtual:pwa-register/react` to `src/test/stubs/`.
