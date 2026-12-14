@@ -4,7 +4,7 @@ import { paths } from '../../app/paths';
 import { RichText } from '../../components/RichText/RichText';
 import { glossary } from '../../content/load';
 import styles from './reader.module.css';
-import { useAnchorHighlight } from './useAnchorHighlight';
+import { useAnchorHighlight } from '../../components/AnchorHighlight/useAnchorHighlight';
 
 export function GlossaryPage() {
   const [filter, setFilter] = useState('');

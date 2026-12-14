@@ -18,7 +18,7 @@ import { GoToPointDialog } from './GoToPointDialog';
 import { ReaderMenu } from './ReaderMenu';
 import { setLastReadPoint, useReaderTextSize } from './readerPreferences';
 import { RulePointView } from './RulePointView';
-import { useAnchorHighlight } from './useAnchorHighlight';
+import { useAnchorHighlight } from '../../components/AnchorHighlight/useAnchorHighlight';
 import { useCurrentPoint } from './useCurrentPoint';
 
 export async function loader({ params }: LoaderFunctionArgs) {
