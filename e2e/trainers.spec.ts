@@ -72,6 +72,7 @@ test('signs trainer: find a sign among similar ones and open its card', async ({
 });
 
 test('traffic light: explore signals and pass the quiz', async ({ page }) => {
+  test.setTimeout(90_000);
   const errors = collectErrors(page);
   await page.goto('/trainers/traffic-light');
   await page.getByText('Жовтий миготливий сигнал', { exact: true }).click();

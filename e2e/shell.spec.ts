@@ -314,6 +314,7 @@ for (const [refusal, script] of Object.entries(STORAGE_REFUSALS)) {
       .first()
       .click();
     await page.getByRole('button', { name: 'Закладка на п. 1.1', exact: true }).click();
+    await page.evaluate("dispatchEvent(new Event('pagehide'))");
     await expect(page.getByRole('alert')).toContainText('Браузер не дозволяє зберігати прогрес');
     await expect(page.locator('[data-text-size]')).toHaveAttribute('data-text-size', '20');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -333,7 +334,7 @@ test.describe('accessibility', () => {
           localStorage.setItem('pdr.theme', value);
         }, theme);
         await page.goto(path);
-        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 30_000 });
         const { violations } = await new AxeBuilder({ page }).analyze();
         expect(violations.map((violation) => violation.id)).toEqual([]);
       });

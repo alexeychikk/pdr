@@ -50,8 +50,10 @@ export function loadStoredProgress(now: Date = new Date()): LoadedProgress {
 
 /** Persists the document; returns false when the browser refused to store it. */
 export function saveStoredProgress(progress: Progress): boolean {
+  const storage = getStorage();
+  if (!storage) return false;
   try {
-    getStorage()?.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+    storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
     return true;
   } catch {
     return false;

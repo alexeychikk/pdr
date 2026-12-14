@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createExport, exportFileName, parseProgressExport } from './exportImport';
 import { migrateProgress, ProgressFormatError, runMigrations } from './migrations';
 import { createEmptyProgress, PROGRESS_STORAGE_KEY } from './schema';
@@ -9,8 +9,18 @@ const now = new Date('2026-12-14T10:00:00Z');
 
 beforeEach(() => {
   localStorage.clear();
-  useProgressStore.setState({ progress: createEmptyProgress(now) });
+  useProgressStore.setState({ progress: createEmptyProgress(now), storageAvailable: true });
 });
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+function blockStorage(): void {
+  vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+    throw new DOMException('Access denied', 'SecurityError');
+  });
+}
 
 describe('migrations', () => {
   it('runs migrations in order up to the target version', () => {
@@ -38,6 +48,11 @@ describe('storage', () => {
     const progress = { ...createEmptyProgress(now), bookmarks: ['p:10.3'] };
     expect(saveStoredProgress(progress)).toBe(true);
     expect(loadStoredProgress(now).progress).toEqual(progress);
+  });
+
+  it('reports a failed save when the browser blocks storage', () => {
+    blockStorage();
+    expect(saveStoredProgress(createEmptyProgress(now))).toBe(false);
   });
 
   it('sets an unreadable document aside and starts fresh', () => {
@@ -76,6 +91,14 @@ describe('progress store', () => {
     const reloaded = loadStoredProgress().progress;
     expect(reloaded.bookmarks).toEqual(['p:10.3']);
     expect(reloaded.readSections['10']).toBeDefined();
+  });
+
+  it('keeps reporting storage as unavailable after a write the browser blocks', () => {
+    useProgressStore.setState({ storageAvailable: false });
+    blockStorage();
+    useProgressStore.getState().toggleBookmark('p:1.1');
+    flushProgress();
+    expect(useProgressStore.getState().storageAvailable).toBe(false);
   });
 
   it('export → reset → import restores the state', () => {
