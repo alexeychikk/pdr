@@ -1,5 +1,5 @@
 import { extractRefs } from '../richText';
-import type { Media, ModuleContent, Ref } from '../schema';
+import type { Media, ModuleContent, Ref, RulePoint } from '../schema';
 import type { ContentBundle } from './bundle';
 
 export interface ModuleCoverage {
@@ -13,11 +13,16 @@ export interface ModuleCoverage {
 /**
  * For every course module: which of its targets are not taught by any lesson step and not practised
  * by any card or question. A ref to a sub-point (`p:8.7.3`) also covers its parent (`p:8.7`).
+ * Repealed points («Виключено…») are not targets; every catalog sign and marking counts as
+ * practised, because the recognition trainer generates its questions from the catalogs.
  */
 export function coverageReport(bundle: ContentBundle): ModuleCoverage[] {
   const contents = [...bundle.modules.values()];
   const taught = coveredSet(contents.flatMap(lessonRefs));
-  const practised = coveredSet(contents.flatMap(practiceRefs));
+  const practised = coveredSet([
+    ...contents.flatMap(practiceRefs),
+    ...recognitionTrainerRefs(bundle),
+  ]);
 
   return bundle.course.modules.map((module) => {
     const targets = moduleTargets(bundle, module.covers);
@@ -38,7 +43,9 @@ function moduleTargets(
     covers.sections.includes(section.number),
   );
   return [
-    ...sections.flatMap((section) => section.points.map((point): Ref => `p:${point.id}`)),
+    ...sections.flatMap((section) =>
+      section.points.filter((point) => !isRepealed(point)).map((point): Ref => `p:${point.id}`),
+    ),
     ...bundle.signs.signs
       .filter((sign) => covers.signGroups.includes(sign.group))
       .map((sign): Ref => `sign:${sign.id}`),
@@ -50,6 +57,17 @@ function moduleTargets(
       : []),
     ...(covers.regulator ? bundle.regulator.signals.map((signal): Ref => `reg:${signal.id}`) : []),
     ...(covers.glossary ? bundle.glossary.terms.map((term): Ref => `term:${term.id}`) : []),
+  ];
+}
+
+function isRepealed(point: RulePoint): boolean {
+  return /^виключено/iu.test(point.text.trim()) && !point.items?.length;
+}
+
+function recognitionTrainerRefs(bundle: ContentBundle): Ref[] {
+  return [
+    ...bundle.signs.signs.map((sign): Ref => `sign:${sign.id}`),
+    ...bundle.markings.markings.map((marking): Ref => `mark:${marking.id}`),
   ];
 }
 
