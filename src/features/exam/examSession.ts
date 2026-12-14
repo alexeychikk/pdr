@@ -22,23 +22,20 @@ export interface ExamRun {
   practice: boolean;
 }
 
-export interface ExamCandidate {
-  question: Question;
+export interface ExamModuleQuestions {
   moduleId: string;
+  examQuestions: readonly string[];
 }
 
-/** Exam-eligible questions of the completed modules, or of the whole course. */
+/** Exam-eligible question ids of the completed modules, or of the whole course. */
 export function examPool(
-  candidates: Iterable<ExamCandidate>,
+  modules: Iterable<ExamModuleQuestions>,
   scope: ExamScope,
   completedModules: ReadonlySet<string>,
 ): string[] {
-  return [...candidates]
-    .filter(
-      ({ question, moduleId }) =>
-        question.exam && (scope === 'all' || completedModules.has(moduleId)),
-    )
-    .map(({ question }) => question.id);
+  return [...modules]
+    .filter(({ moduleId }) => scope === 'all' || completedModules.has(moduleId))
+    .flatMap(({ examQuestions }) => examQuestions);
 }
 
 export function startExam(

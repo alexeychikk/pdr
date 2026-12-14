@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import { paths } from '../../app/paths';
 import { ButtonLink } from '../../components/Button/Button';
-import type { ModuleContent } from '../../content/schema';
 import { localDayKey } from '../../progress/exportImport';
 import { useProgress } from '../../progress/store';
 import { course, moduleOutline } from '../../content/load';
 import type { ModuleState } from '../course/moduleStatus';
 import { CARD_FORMS, minutesFor } from '../review/labels';
 import { todayQueue } from '../review/queue';
-import type { ReviewCatalog } from '../review/reviewItems';
+import { reviewIndex } from '../review/reviewIndex';
 import { recentAchievements } from './achievements';
 import { greeting, plural, QUESTION_FORMS, streakLabel } from './labels';
 import { nextStep, type NextStep } from './nextStep';
@@ -21,8 +20,6 @@ import styles from './stats.module.css';
 
 interface DashboardProps {
   modules: readonly ModuleState[];
-  contents: Readonly<Record<string, ModuleContent>>;
-  catalog: ReviewCatalog;
 }
 
 function moduleLabel(moduleId: string): string {
@@ -93,31 +90,22 @@ function StepCard({ step, modules }: { step: NextStep; modules: DashboardProps['
   );
 }
 
-/** Keeps the dashboard's place while the course content loads. */
-export function DashboardPlaceholder() {
-  return (
-    <div className={`${styles.dashboard} ${styles.dashboardPlaceholder}`} role="status">
-      <p className={styles.greeting}>Завантаження…</p>
-    </div>
-  );
-}
-
 /** Home dashboard (design §4): goal and streak, next step, review, weak topics, exam, badges. */
-export function Dashboard({ modules, contents, catalog }: DashboardProps) {
+export function Dashboard({ modules }: DashboardProps) {
   const progress = useProgress((value) => value);
   const [now] = useState(() => new Date());
   const goal = dailyGoal(progress, now);
   const streak = currentStreak(progress.daily, now);
   const atRisk = isStreakAtRisk(progress.daily, now);
   const week = recentDays(progress.daily, now, 7);
-  const queue = todayQueue(catalog, progress, now);
+  const queue = todayQueue(reviewIndex, progress, now);
   const reviewCount = queue.due.length + queue.fresh.length;
   const mistakesCount = Object.keys(progress.mistakes).length;
   const step = nextStep({ modules, reviewCount, mistakesCount });
   const completedModules = modules.filter((state) => state.status === 'completed').length;
   const readiness = examReadiness(progress.exams, completedModules, modules.length);
   const weak = weakTopics(
-    topicAccuracies([...moduleTopics(contents), ...signGroupTopics()], progress.questions),
+    topicAccuracies([...moduleTopics(), ...signGroupTopics()], progress.questions),
   );
   const badges = recentAchievements(progress).slice(0, 5);
   const todayKey = localDayKey(now);

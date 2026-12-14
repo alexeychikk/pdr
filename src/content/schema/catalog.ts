@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { catalogCodeSchema, mediaPathSchema, refOfKind, slugSchema } from './refs';
+import { catalogCodeSchema, mediaPathSchema, refOfKind, slugSchema } from './fields';
 import { richTextSchema } from './richText';
 
 const ruleRefs = z.array(refOfKind('p', 'sec')).default([]);

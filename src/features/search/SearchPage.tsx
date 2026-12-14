@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useLoaderData, useSearchParams } from 'react-router';
 import { paths } from '../../app/paths';
 import { Icon } from '../../components/Icon/Icon';
+import { glossary } from '../../content/glossary';
 import {
   course,
-  glossary,
   loadAllModuleContent,
   loadCatalogTexts,
   loadAllSections,

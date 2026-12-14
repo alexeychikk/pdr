@@ -7,7 +7,7 @@ import { createEmptyProgress } from '../../progress/schema';
 import { isDueToday } from '../../progress/srs';
 import { loadStoredProgress } from '../../progress/storage';
 import { flushProgress, useProgressStore } from '../../progress/store';
-import { GLOSSARY_DECK } from './reviewItems';
+import { GLOSSARY_DECK } from './reviewIndex';
 
 const TIMEOUT = { timeout: 5000 };
 

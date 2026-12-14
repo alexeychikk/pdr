@@ -7,7 +7,8 @@ const focusHandle: RouteHandle = { focus: true };
 
 /**
  * Route table. Patterns mirror `paths.ts`. Feature pages load lazily (one chunk per page); a lazy
- * module exports `Component` and optionally `loader`.
+ * module exports `Component` and optionally `loader`. The home page loads its loader and page
+ * separately, so a first launch redirects to the welcome screen without the course map chunk.
  */
 export const routes: RouteObject[] = [
   {
@@ -18,7 +19,14 @@ export const routes: RouteObject[] = [
       {
         errorElement: <RouteErrorPage />,
         children: [
-          { index: true, lazy: () => import('../features/course/CourseMapPage') },
+          {
+            index: true,
+            lazy: {
+              loader: async () =>
+                (await import('../features/onboarding/onboarding')).welcomeRedirect,
+              Component: async () => (await import('../features/course/CourseMapPage')).Component,
+            },
+          },
           {
             path: 'welcome',
             handle: focusHandle,

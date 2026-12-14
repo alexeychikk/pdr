@@ -1,6 +1,5 @@
 import attributionsJson from './data/attributions.json';
 import courseJson from './data/course/course.json';
-import glossaryJson from './data/glossary.json';
 import regulatorJson from './data/catalog/regulator.json';
 import trafficLightsJson from './data/catalog/traffic-lights.json';
 import catalogIndex from 'virtual:pdr-catalog-index';
@@ -10,7 +9,6 @@ import type {
   Attributions,
   CatalogText,
   Course,
-  Glossary,
   Media,
   ModuleContent,
   Ref,
@@ -24,7 +22,6 @@ import type {
  * the imported data is already valid and has the schema defaults applied.
  */
 export const course = courseJson as unknown as Course;
-export const glossary = glossaryJson as unknown as Glossary;
 /** Sign and marking catalogs without their long texts (see `loadCatalogTexts`). */
 export const { signs, markings } = catalogIndex;
 export const trafficLights = trafficLightsJson as unknown as TrafficLightsCatalog;

@@ -4,15 +4,39 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { contentPlugin } from './scripts/content-plugin';
+import { preloadChunksPlugin } from './scripts/preload-plugin';
+
+/**
+ * The entry needs these libraries and shared app modules on every page. Grouping them keeps the
+ * first load to a few requests (ADR 0009); everything else is split per route.
+ */
+const ENTRY_VENDOR =
+  /node_modules[\\/]\.pnpm[\\/](react|react-dom|scheduler|react-router|zustand|ts-fsrs|workbox-window)@|node_modules[\\/]\.pnpm[\\/]zod@[^\\/]+[\\/]node_modules[\\/]zod[\\/](v4[\\/](core|mini)|mini)[\\/]/;
+const ENTRY_SHELL =
+  /[\\/]src[\\/](progress|components[\\/](Button|Icon|Modal|Toast)|features[\\/]stats[\\/](achievements|celebrations|labels|level|streak))[\\/.]/;
+
+/** Content every main page needs (the eager catalogs and the ids index): preloaded with the entry. */
+const CONTENT_INDEX = /[\\/]src[\\/]content[\\/](load|contentIndex)\.ts$/;
 
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   build: {
     assetsInlineLimit: (file) => (file.includes('/src/content/data/media/') ? false : undefined),
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'vendor', test: ENTRY_VENDOR },
+            { name: 'shell', test: ENTRY_SHELL },
+          ],
+        },
+      },
+    },
   },
   plugins: [
     react(),
     contentPlugin(fileURLToPath(new URL('./src/content/data', import.meta.url))),
+    preloadChunksPlugin([CONTENT_INDEX]),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,

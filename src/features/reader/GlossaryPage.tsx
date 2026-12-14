@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { paths } from '../../app/paths';
 import { RichText } from '../../components/RichText/RichText';
-import { glossary } from '../../content/load';
+import { glossary } from '../../content/glossary';
 import styles from './reader.module.css';
 import { useAnchorHighlight } from '../../components/AnchorHighlight/useAnchorHighlight';
 

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 
 /**
  * Learner progress, stored in the browser and exported to a file. This is the contract every
@@ -18,24 +18,24 @@ export const srsStateSchema = z.object({
   difficulty: z.number(),
   elapsedDays: z.number(),
   scheduledDays: z.number(),
-  learningSteps: z.number().int(),
-  reps: z.number().int(),
-  lapses: z.number().int(),
+  learningSteps: z.int(),
+  reps: z.int(),
+  lapses: z.int(),
   /** 0 New, 1 Learning, 2 Review, 3 Relearning (ts-fsrs `State`). */
-  state: z.number().int().min(0).max(3),
-  lastReview: isoDate.optional(),
+  state: z.int().check(z.minimum(0), z.maximum(3)),
+  lastReview: z.optional(isoDate),
 });
 
 export const moduleProgressSchema = z.object({
-  startedAt: isoDate.optional(),
+  startedAt: z.optional(isoDate),
   /** Best module-test score, share of correct answers 0..1. */
-  bestTestScore: z.number().min(0).max(1).optional(),
-  completedAt: isoDate.optional(),
+  bestTestScore: z.optional(z.number().check(z.minimum(0), z.maximum(1))),
+  completedAt: z.optional(isoDate),
 });
 
 export const questionStatsSchema = z.object({
-  attempts: z.number().int(),
-  correct: z.number().int(),
+  attempts: z.int(),
+  correct: z.int(),
   lastAnsweredAt: isoDate,
   lastCorrect: z.boolean(),
 });
@@ -46,18 +46,18 @@ export const examAttemptSchema = z.object({
   questionIds: z.array(z.string()),
   /** Question id → chosen answer as the renderer serialises it; absent = unanswered. */
   answers: z.record(z.string(), z.unknown()),
-  mistakes: z.number().int(),
+  mistakes: z.int(),
   passed: z.boolean(),
   reason: z.enum(['finished', 'too-many-mistakes', 'timeout']),
 });
 
 export const dailyActivitySchema = z.object({
-  xp: z.number().int(),
-  answered: z.number().int(),
-  correct: z.number().int(),
-  reviews: z.number().int(),
+  xp: z.int(),
+  answered: z.int(),
+  correct: z.int(),
+  reviews: z.int(),
   /** New spaced-repetition items introduced that day (capped by `settings.newCardsPerDay`). */
-  newItems: z.number().int().optional(),
+  newItems: z.optional(z.int()),
 });
 
 export const progressSchema = z.object({
@@ -80,7 +80,7 @@ export const progressSchema = z.object({
    */
   questions: z.record(z.string(), questionStatsSchema),
   /** Mistakes queue: question id → consecutive correct answers since the last mistake. */
-  mistakes: z.record(z.string(), z.object({ addedAt: isoDate, streak: z.number().int() })),
+  mistakes: z.record(z.string(), z.object({ addedAt: isoDate, streak: z.int() })),
   /** Newest last, capped at 50 attempts. */
   exams: z.array(examAttemptSchema),
   /** Local calendar day (`YYYY-MM-DD`) → activity, for goals, streaks and statistics. */
@@ -88,8 +88,8 @@ export const progressSchema = z.object({
   /** Achievement id → unlock time. */
   achievements: z.record(z.string(), isoDate),
   settings: z.object({
-    dailyGoalXp: z.number().int().positive(),
-    newCardsPerDay: z.number().int().nonnegative(),
+    dailyGoalXp: z.int().check(z.positive()),
+    newCardsPerDay: z.int().check(z.nonnegative()),
   }),
 });
 

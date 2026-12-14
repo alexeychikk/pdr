@@ -1,4 +1,4 @@
-import { glossary } from '../../content/load';
+import { glossary } from '../../content/glossary';
 import { parseRichText } from '../../content/richText';
 import { createGlossaryMatcher, splitByTerms, type GlossaryMatcher } from './glossaryMatcher';
 

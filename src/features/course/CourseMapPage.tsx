@@ -1,83 +1,17 @@
-import { startTransition, useEffect, useState } from 'react';
-import { Link, redirect } from 'react-router';
+import { Link } from 'react-router';
 import { paths } from '../../app/paths';
 import { ButtonLink } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
 import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
 import { course, moduleOutline } from '../../content/load';
-import type { ModuleContent } from '../../content/schema';
-import { useProgressStore } from '../../progress/store';
-import { onboardingSeenAt, shouldShowOnboarding } from '../onboarding/onboarding';
-import { loadReviewCatalog } from '../review/reviewData';
-import type { ReviewCatalog } from '../review/reviewItems';
-import { Dashboard, DashboardPlaceholder } from '../stats/Dashboard';
-import { lessonIndex, loadCourseData, moduleNumber } from './courseData';
+import { Dashboard } from '../stats/Dashboard';
+import { lessonIndex, moduleNumber } from './courseData';
 import styles from './course.module.css';
 import { lessonCountLabel, STATUS_LABEL } from './labels';
 import { summarizeCourse } from './moduleStatus';
 import { useModuleStates } from './useModuleStates';
 
-export function loader(): null {
-  if (shouldShowOnboarding(useProgressStore.getState().progress, onboardingSeenAt())) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- React Router follows a thrown redirect
-    throw redirect(paths.welcome());
-  }
-  return null;
-}
-
-interface DashboardData {
-  contents: Readonly<Record<string, ModuleContent>>;
-  catalog: ReviewCatalog;
-}
-
-let loadedDashboardData: DashboardData | undefined;
-
-async function loadDashboardData(): Promise<DashboardData> {
-  const [{ contents }, catalog] = await Promise.all([loadCourseData(), loadReviewCatalog()]);
-  loadedDashboardData = { contents, catalog };
-  return loadedDashboardData;
-}
-
-/**
- * The dashboard needs the content of every module. The course map renders from the outline first
- * and the content starts loading only after that first paint; a failed load is rethrown during
- * render so the route's error boundary shows it.
- */
-function useDashboardData(): DashboardData | undefined {
-  const [data, setData] = useState(loadedDashboardData);
-  const [error, setError] = useState<Error>();
-  useEffect(() => {
-    if (data) return;
-    let active = true;
-    let timer: number | undefined;
-    const frame = requestAnimationFrame(() => {
-      timer = window.setTimeout(() => {
-        loadDashboardData().then(
-          (value) => {
-            if (active) {
-              startTransition(() => {
-                setData(value);
-              });
-            }
-          },
-          (reason: unknown) => {
-            if (active) setError(reason instanceof Error ? reason : new Error(String(reason)));
-          },
-        );
-      });
-    });
-    return () => {
-      active = false;
-      cancelAnimationFrame(frame);
-      window.clearTimeout(timer);
-    };
-  }, [data]);
-  if (error) throw error;
-  return data;
-}
-
 export function CourseMapPage() {
-  const dashboard = useDashboardData();
   const states = useModuleStates(lessonIndex);
   const summary = summarizeCourse(states);
   const current = states.find((state) => state.status !== 'completed' && state.status !== 'locked');
@@ -93,11 +27,7 @@ export function CourseMapPage() {
         </p>
         <ProgressBar value={summary.percent} label="Прогрес курсу" />
       </header>
-      {dashboard ? (
-        <Dashboard modules={states} contents={dashboard.contents} catalog={dashboard.catalog} />
-      ) : (
-        <DashboardPlaceholder />
-      )}
+      <Dashboard modules={states} />
       <h2 className={styles.routeHeading}>Модулі курсу</h2>
       <ol className={styles.route} aria-label="Модулі курсу">
         {course.modules.map((module, index) => {

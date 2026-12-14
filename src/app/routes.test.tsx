@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-rout
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { loadAllModuleContent, loadAllSections } from '../content/load';
 import { markOnboardingSeen, ONBOARDING_SEEN_KEY } from '../features/onboarding/onboarding';
-import { useCelebrations } from '../features/stats/achievementTracker';
+import { useCelebrations } from '../features/stats/celebrations';
 import { createEmptyProgress } from '../progress/schema';
 import { flushProgress, useProgressStore } from '../progress/store';
 import { writeDeviceValue } from './deviceStorage';

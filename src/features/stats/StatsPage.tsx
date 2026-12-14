@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { useLoaderData } from 'react-router';
 import { paths } from '../../app/paths';
+import { moduleItems } from '../../content/contentIndex';
 import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
 import { useProgress } from '../../progress/store';
-import { loadCourseData } from '../course/courseData';
 import { ANSWER_FORMS, DAY_FORMS, percent, plural, streakLabel } from './labels';
 import { levelFor, totalXp, XP_PER_LEVEL } from './level';
 import { AccuracyMeter, ActivityBars, SectionLink, WeakTopicList } from './StatsParts';
@@ -12,11 +11,6 @@ import { moduleTopics, signGroupTopics, topicTrainingHref } from './topicSources
 import { topicAccuracies, weakTopics, type TopicAccuracy } from './topics';
 import { ButtonLink } from '../../components/Button/Button';
 import styles from './stats.module.css';
-
-export async function loader() {
-  const { contents } = await loadCourseData();
-  return { contents };
-}
 
 const ACTIVITY_DAYS = 28;
 
@@ -68,7 +62,6 @@ function AccuracyTable({ caption, topics }: { caption: string; topics: readonly 
 
 /** «Статистика»: totals, activity by day, weakest topics, accuracy by module and sign group. */
 export function StatsPage() {
-  const { contents } = useLoaderData<typeof loader>();
   const progress = useProgress((value) => value);
   const [now] = useState(() => new Date());
   const xp = totalXp(progress.daily);
@@ -77,8 +70,8 @@ export function StatsPage() {
   const answered = days.reduce((sum, day) => sum + day.answered, 0);
   const correct = days.reduce((sum, day) => sum + day.correct, 0);
   const activeDays = days.filter((day) => isActiveDay(day)).length;
-  const modules = topicAccuracies(moduleTopics(contents), progress.questions).filter(
-    (topic) => (contents[topic.id]?.questions.length ?? 0) > 0,
+  const modules = topicAccuracies(moduleTopics(), progress.questions).filter(
+    (topic) => moduleItems(topic.id).questions.length > 0,
   );
   const signGroups = topicAccuracies(signGroupTopics(), progress.questions);
   const weak = weakTopics([...modules, ...signGroups], 5);

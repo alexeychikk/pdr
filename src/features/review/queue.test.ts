@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { glossary } from '../../content/glossary';
 import {
   course,
-  glossary,
   loadAllModuleContent,
   loadCatalogTexts,
   markings,
@@ -14,7 +14,8 @@ import { createEmptyProgress } from '../../progress/schema';
 import { startModule } from '../../progress/updates';
 import { buildQueue, dueForecast, sessionOrder, todayQueue } from './queue';
 import { recordDrill } from '../trainers/trainerUpdates';
-import { buildReviewCatalog, SIGNALS_DECK, SIGNS_DECK } from './reviewItems';
+import { SIGNALS_DECK, SIGNS_DECK } from './reviewIndex';
+import { buildReviewCatalog } from './reviewItems';
 
 const now = new Date('2026-12-14T10:00:00');
 const tomorrow = new Date('2026-12-15T10:00:00');
@@ -73,7 +74,7 @@ describe('review queue', () => {
     const queue = todayQueue(catalog, progress, now);
     expect(queue.due).toEqual([failed]);
     expect(todayQueue(catalog, progress, tomorrow).due).toContain(failed);
-    expect(dueForecast(progress.srs, catalog.cards.keys(), now).reduce((a, b) => a + b)).toBe(1);
+    expect(dueForecast(progress.srs, catalog.keys, now).reduce((a, b) => a + b)).toBe(1);
   });
 
   it('brings a missed traffic light or regulator drill back in today’s review', async () => {

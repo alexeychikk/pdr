@@ -128,7 +128,7 @@ export function ReviewSessionPage() {
   }
 
   if (finished || !card) {
-    const tomorrow = dueForecast(srs, catalog.cards.keys(), new Date(), 1)[0] ?? 0;
+    const tomorrow = dueForecast(srs, catalog.keys, new Date(), 1)[0] ?? 0;
     return (
       <section className={styles.session}>
         <h1 ref={heading} tabIndex={-1}>

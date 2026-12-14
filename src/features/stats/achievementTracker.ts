@@ -1,23 +1,10 @@
-import { create } from 'zustand';
 import { showToast } from '../../components/Toast/toastStore';
 import type { Progress } from '../../progress/schema';
 import { useProgressStore } from '../../progress/store';
 import { newlyUnlocked, unlockAchievements } from './achievements';
 import { achievementContext } from './achievementContext';
+import { useCelebrations } from './celebrations';
 import { dailyGoal } from './streak';
-
-interface CelebrationState {
-  /** Achievements unlocked in this session and not celebrated yet. */
-  pending: string[];
-  dismiss: () => void;
-}
-
-export const useCelebrations = create<CelebrationState>()((set) => ({
-  pending: [],
-  dismiss: () => {
-    set({ pending: [] });
-  },
-}));
 
 function unlockReached(progress: Progress): void {
   const ids = newlyUnlocked(progress, achievementContext());

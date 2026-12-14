@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { paths, refHref } from '../../app/paths';
-import { parseRef, type Ref } from '../../content/schema';
+import { parseRef, type Ref } from '../../content/schema/refs';
 import styles from './trainers.module.css';
 
 export function RuleLinks({ refs }: { refs: readonly Ref[] }) {

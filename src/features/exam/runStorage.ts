@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import type { ExamRun } from './examSession';
 
 /**
@@ -11,10 +11,10 @@ const answerSchema = z.union([z.string(), z.array(z.string()), z.boolean()]);
 
 const runSchema = z.object({
   startedAt: z.iso.datetime(),
-  questionIds: z.array(z.string()).min(1),
+  questionIds: z.array(z.string()).check(z.minLength(1)),
   answers: z.record(z.string(), answerSchema),
   skipped: z.array(z.string()),
-  current: z.number().int().nonnegative(),
+  current: z.int().check(z.nonnegative()),
   practice: z.boolean(),
 });
 

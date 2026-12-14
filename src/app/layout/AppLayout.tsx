@@ -12,7 +12,6 @@ import { Icon, type IconName } from '../../components/Icon/Icon';
 import { Toaster } from '../../components/Toast/Toaster';
 import { useProgressStore } from '../../progress/store';
 import { AchievementCelebration } from '../../features/stats/AchievementCelebration';
-import { trackAchievements } from '../../features/stats/achievementTracker';
 import { MotivationChips } from '../../features/stats/MotivationChips';
 import { PwaStatus } from '../pwa/PwaStatus';
 import { paths } from '../paths';
@@ -72,6 +71,24 @@ function useFocusMode(): boolean {
   return useMatches().some((match) => (match.handle as RouteHandle | undefined)?.focus === true);
 }
 
+/**
+ * Tracks achievements and the daily goal. The tracker measures against the course content, so it
+ * loads as its own chunk after the first render and keeps the content out of the entry chunk.
+ */
+function useAchievementTracking(): void {
+  useEffect(() => {
+    let active = true;
+    let stop: (() => void) | undefined;
+    void import('../../features/stats/achievementTracker').then(({ trackAchievements }) => {
+      if (active) stop = trackAchievements();
+    });
+    return () => {
+      active = false;
+      stop?.();
+    };
+  }, []);
+}
+
 export function AppLayout() {
   const mainRef = useRef<HTMLElement>(null);
   const focusMode = useFocusMode();
@@ -79,7 +96,7 @@ export function AppLayout() {
   const storageAvailable = useProgressStore((state) => state.storageAvailable);
   useRouteFocus(mainRef);
   useDocumentTitle(mainRef);
-  useEffect(() => trackAchievements(), []);
+  useAchievementTracking();
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { catalogCodeSchema, slugSchema } from './refs';
+import { catalogCodeSchema, slugSchema } from './fields';
 
 export const licenseSchema = z.object({
   id: slugSchema,
