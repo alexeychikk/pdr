@@ -91,7 +91,7 @@ function StepCard({
       </h2>
       <p className={styles.cardTitle}>{title}</p>
       {detail && <p className={styles.meta}>{detail}</p>}
-      {percentDone !== undefined && (
+      {percentDone !== undefined && percentDone > 0 && (
         <p className={styles.meta}>Модуль пройдено на {percentDone}%</p>
       )}
       <ButtonLink variant="primary" size="lg" to={to} className={styles.cardAction}>

@@ -111,16 +111,18 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     description: 'Засвойте всі знаки однієї групи',
     badge: '🔺',
     measure: (progress, context) => {
-      let best: AchievementProgress = { current: 0, target: 1 };
+      let best: AchievementProgress | undefined;
       for (const group of context.signGroups) {
         if (group.refs.length === 0) continue;
         const candidate = {
           current: learnedCount(progress, group.refs),
           target: group.refs.length,
         };
-        if (candidate.current / candidate.target > best.current / best.target) best = candidate;
+        if (!best || candidate.current / candidate.target > best.current / best.target) {
+          best = candidate;
+        }
       }
-      return best;
+      return best ?? { current: 0, target: 1 };
     },
   },
   {
