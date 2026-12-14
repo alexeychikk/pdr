@@ -39,7 +39,8 @@ src/
   pages/                   generic pages (not found, route errors)
   components/              shared UI: Button, Icon, Modal, Popover (sheet < 768 px), ProgressBar,
                            RichText (refs, sign/term popovers, glossary highlighting), Toast,
-                           Quiz (question renderers, grading, feedback, practice runner)
+                           Quiz (question renderers, grading, feedback, practice runner, useQuizKeys),
+                           RuleLinks (chips of the `p:`/`sec:` refs)
   content/
     schema/                Zod schemas = content types (refs, rich text, rules, catalog, learning)
     richText.ts            rich-text parser shared by the renderer and the validator
@@ -123,9 +124,12 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   `zod/mini`, content field schemas live in `content/schema/fields.ts`, and the layout imports
   content-dependent code lazily. Check the entry's `modulepreload` links in `dist/index.html` after
   such changes.
-- Unit tests sit next to the code (`*.test.ts(x)`); user journeys go to `e2e/`. Accessibility
-  checks use `@axe-core/playwright` (`e2e/shell.spec.ts`); browser code in specs must not need
-  DOM types (the e2e tsconfig has none): use `globalThis` or a string script.
+- Unit tests sit next to the code (`*.test.ts(x)`); user journeys go to `e2e/`. Timers in e2e
+  use `page.clock`, never real waits. Browser code in specs must not need DOM types (the e2e
+  tsconfig has none): use `globalThis` or a string script.
+- Keyboard in quizzes and trainers goes through `useQuizKeys` (digits pick, Enter checks /
+  continues). A control that unmounts on its own action (flip, «Далі», rating) hands focus to the
+  next thing to read or press, so Tab never falls back to the top of the page.
 - Navigation: 5 items (Курс `/`, Практика `/review`, Правила, Знаки, Іспит) plus search and
   settings in the top bar; bottom bar < 768 px, rail 768–1023 px, sidebar ≥ 1024 px. Routes follow
   `paths.ts` (the architecture's URLs), not the design ticket's draft route list. The highlighted
@@ -150,7 +154,14 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
 - The exam in progress is kept in `sessionStorage['pdr.exam.run']` (`features/exam/runStorage.ts`)
   so a reload resumes it with the same timer; only the finished attempt goes into the progress
   (`recordExamAttempt`). The exam ends at the third mistake, on timeout or when finished.
+  `pickExamQuestions` spreads the 20 questions over the topics (the module prefix of the id);
+  time running out fails a run only while questions are still open, and an attempt never
+  lasts longer than 20 minutes.
 - Accessibility is part of done: keyboard operable, labelled controls, visible focus, alt text.
+  Check it in e2e with axe (`@axe-core/playwright`, WCAG 2.1 AA): `e2e/course-a11y.spec.ts`
+  covers the learning screens in both themes (extend it when a screen joins the learning path),
+  `e2e/practice.spec.ts` the practice and trainer screens, `e2e/exam.spec.ts` the exam and
+  mistakes screens, `e2e/shell.spec.ts` the shell, settings, sources and not-found screens.
 
 ## Content
 

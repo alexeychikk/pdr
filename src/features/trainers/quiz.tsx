@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Button } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
 import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
+import { useQuizKeys } from '../../components/Quiz/useQuizKeys';
 import { TRAINER_ANSWER_XP } from './trainerUpdates';
 import styles from './trainers.module.css';
 
@@ -19,6 +20,13 @@ export function QuizFrame({
   total: number;
   children: ReactNode;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shownIndex = useRef(index);
+  useEffect(() => {
+    if (shownIndex.current === index) return;
+    shownIndex.current = index;
+    heading.current?.focus();
+  }, [index]);
   return (
     <section className={styles.quiz}>
       <header className={styles.quizHeader}>
@@ -30,7 +38,9 @@ export function QuizFrame({
           {Math.min(index + 1, total)}/{total}
         </span>
       </header>
-      <h1 className={styles.quizTitle}>{title}</h1>
+      <h1 ref={heading} tabIndex={-1} className={styles.quizTitle}>
+        {title}
+      </h1>
       <p className={styles.visuallyHidden} aria-live="polite">
         Питання {Math.min(index + 1, total)} з {total}
       </p>
@@ -54,6 +64,7 @@ export function FeedbackPanel({
   useEffect(() => {
     heading.current?.focus();
   }, []);
+  useQuizKeys({ onPrimary: onNext });
   return (
     <div className={correct ? styles.feedbackCorrect : styles.feedbackWrong} aria-live="polite">
       <p ref={heading} tabIndex={-1} className={styles.feedbackTitle}>
@@ -110,7 +121,7 @@ export function QuizSummary({
 }
 
 /**
- * Single-choice answer list: pick an option (click or keys 1–9), then «Перевірити». After the
+ * Single-choice answer list: pick an option (click or keys 1–9), then «Перевірити» (or Enter). After the
  * check every option shows whether it was right.
  */
 export function ChoiceList({
@@ -129,18 +140,23 @@ export function ChoiceList({
   columns?: 1 | 2 | 3;
 }) {
   const [selected, setSelected] = useState<string | undefined>(undefined);
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (checked || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.target instanceof HTMLInputElement && event.target.type === 'text') return;
-      const option = options[Number(event.key) - 1];
-      if (option) setSelected(option.id);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [checked, options]);
+  useQuizKeys(
+    checked
+      ? {}
+      : {
+          onNumber: (index) => {
+            const option = options[index];
+            if (option) setSelected(option.id);
+          },
+          ...(selected === undefined
+            ? {}
+            : {
+                onPrimary: () => {
+                  onCheck(selected);
+                },
+              }),
+        },
+  );
 
   return (
     <form

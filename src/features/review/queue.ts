@@ -80,6 +80,18 @@ export function dueForecast(
   return counts;
 }
 
+/** The first of the next `days` days with items due: its offset (0 = tomorrow) and item count. */
+export function nextReviewDay(
+  srs: Progress['srs'],
+  keys: Iterable<string>,
+  now: Date,
+  days = 7,
+): { offset: number; count: number } | undefined {
+  const forecast = dueForecast(srs, keys, now, days);
+  const offset = forecast.findIndex((count) => count > 0);
+  return offset === -1 ? undefined : { offset, count: forecast[offset] ?? 0 };
+}
+
 export function learnedShare(srs: Progress['srs'], keys: readonly string[]): number {
   if (keys.length === 0) return 0;
   return keys.filter((key) => isLearned(srs[key])).length / keys.length;

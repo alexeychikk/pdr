@@ -20,10 +20,27 @@ describe('staticPages', () => {
         '/signs/2.1',
         '/markings/1.1',
         '/modules/basics',
+        '/modules/basics/lessons/basics.why-rules',
+        '/modules/basics/test',
         '/settings',
       ]),
     );
     expect(paths.filter((path) => /^\/rules\/\d+$/.test(path))).toHaveLength(35);
+  });
+
+  it('lists the review session and every trainer', () => {
+    const paths = pages.map((page) => page.path);
+    const trainers = ['signs', 'markings'].flatMap((kind) =>
+      ['meaning', 'find', 'group'].map((mode) => `/trainers/${kind}-${mode}`),
+    );
+    expect(paths).toEqual(
+      expect.arrayContaining([
+        '/review/session',
+        '/trainers/traffic-light',
+        '/trainers/regulator',
+        ...trainers,
+      ]),
+    );
   });
 
   it('gives every page a title and a description of at most 160 characters', () => {

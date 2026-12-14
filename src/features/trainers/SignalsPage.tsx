@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import { paths } from '../../app/paths';
 import { ButtonLink } from '../../components/Button/Button';
 import { RichText } from '../../components/RichText/RichText';
+import { RuleLinks } from '../../components/RuleLinks/RuleLinks';
 import { mediaUrl, regulator } from '../../content/load';
 import { useAnchorHighlight } from '../../components/AnchorHighlight/useAnchorHighlight';
 import { lightCategories, VERDICT_LABEL, verdictOf } from './signals';
-import { RuleLinks } from './TrainerParts';
 import styles from './trainers.module.css';
 
 export function SignalEntry({
@@ -16,8 +16,10 @@ export function SignalEntry({
   meaning,
   children,
   highlighted,
+  headingLevel = 3,
 }: {
   highlighted: boolean;
+  headingLevel?: 3 | 4;
   anchor: string;
   name: string;
   image: string;
@@ -26,11 +28,12 @@ export function SignalEntry({
   children?: ReactNode;
 }) {
   const url = mediaUrl(image);
+  const Heading = headingLevel === 4 ? 'h4' : 'h3';
   return (
     <li id={anchor} className={styles.signalEntry} data-highlighted={highlighted}>
       {url && <img src={url} alt="" className={styles.signalThumb} loading="lazy" />}
       <div>
-        <h3 className={styles.signalName}>{name}</h3>
+        <Heading className={styles.signalName}>{name}</Heading>
         {status && <p className={styles.meta}>{status}</p>}
         <RichText text={meaning} />
         {children}
@@ -62,6 +65,7 @@ export function SignalsPage() {
               <SignalEntry
                 key={signal.id}
                 anchor={`light-${signal.id}`}
+                headingLevel={4}
                 highlighted={highlighted === `light-${signal.id}`}
                 name={signal.name}
                 image={signal.image}

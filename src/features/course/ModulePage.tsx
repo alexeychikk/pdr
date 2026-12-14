@@ -5,6 +5,7 @@ import { Icon } from '../../components/Icon/Icon';
 import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
 import { course, loadModuleContent } from '../../content/load';
 import { useProgress } from '../../progress/store';
+import { moduleDeckId } from '../review/reviewIndex';
 import { lessonIndex, moduleNumber } from './courseData';
 import styles from './course.module.css';
 import { lessonCountLabel, moduleTestCaption, STATUS_LABEL } from './labels';
@@ -143,7 +144,9 @@ export function ModulePage() {
               ⧉
             </span>
             <span className={styles.lessonText}>
-              <Link to={paths.review()}>Флеш-картки модуля: {content.cards.length}</Link>
+              <Link to={paths.reviewSession(moduleDeckId(moduleId))}>
+                Флеш-картки модуля: {content.cards.length}
+              </Link>
             </span>
           </li>
         )}

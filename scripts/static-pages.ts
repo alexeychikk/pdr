@@ -19,6 +19,39 @@ export interface StaticPage {
 const SITE_SUFFIX = ' — ПДР з нуля';
 const DESCRIPTION_LENGTH = 160;
 
+const CATALOG_TRAINERS: { id: string; title: string; description: string }[] = [
+  {
+    id: 'signs-meaning',
+    title: 'Що означає знак',
+    description: 'Вікторина з дорожніх знаків України: впізнайте знак за зображенням.',
+  },
+  {
+    id: 'signs-find',
+    title: 'Знайдіть знак',
+    description: 'Вікторина з дорожніх знаків України: знайдіть потрібний знак серед схожих.',
+  },
+  {
+    id: 'signs-group',
+    title: 'Група знака',
+    description: 'Вікторина з дорожніх знаків України: визначте групу знака.',
+  },
+  {
+    id: 'markings-meaning',
+    title: 'Що означає розмітка',
+    description: 'Вікторина з дорожньої розмітки України: впізнайте розмітку за зображенням.',
+  },
+  {
+    id: 'markings-find',
+    title: 'Знайдіть розмітку',
+    description: 'Вікторина з дорожньої розмітки України: знайдіть потрібну розмітку серед схожих.',
+  },
+  {
+    id: 'markings-group',
+    title: 'Вид розмітки',
+    description: 'Вікторина з дорожньої розмітки України: горизонтальна чи вертикальна.',
+  },
+];
+
 const FIXED_PAGES: StaticPage[] = [
   {
     path: paths.welcome(),
@@ -63,6 +96,11 @@ const FIXED_PAGES: StaticPage[] = [
     title: 'Регулювальник',
     description: 'Тренажер сигналів регулювальника: куди можна рухатися за кожного положення.',
   },
+  ...CATALOG_TRAINERS.map(({ id, title, description }) => ({
+    path: paths.trainer(id),
+    title,
+    description,
+  })),
   {
     path: paths.search(),
     title: 'Пошук',
@@ -72,6 +110,12 @@ const FIXED_PAGES: StaticPage[] = [
     path: paths.review(),
     title: 'Практика',
     description: 'Щоденне повторення карток ПДР та тренажери знаків, розмітки й сигналів.',
+  },
+  {
+    path: paths.reviewSession(),
+    title: 'Повторення карток',
+    description:
+      'Щоденне повторення карток ПДР з інтервальним повторенням: терміни, знаки, розмітка й сигнали.',
   },
   {
     path: paths.topicTests(),
@@ -186,6 +230,11 @@ function coursePages(dataDir: string): StaticPage[] {
       title: lesson.title,
       description: describe(`Урок модуля «${module.title}»: ${lesson.title}. ${module.summary}`),
     })),
+    {
+      path: paths.moduleTest(module.id),
+      title: `Тест модуля «${module.title}»`,
+      description: describe(`Тест модуля «${module.title}» з поясненнями. ${module.summary}`),
+    },
   ]);
 }
 

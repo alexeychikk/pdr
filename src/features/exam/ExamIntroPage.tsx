@@ -26,12 +26,23 @@ const examModules = course.modules.map((module) => ({
   examQuestions: moduleItems(module.id).examQuestions,
 }));
 
+const knownExamQuestions = new Set(examModules.flatMap((module) => module.examQuestions));
+
+function loadResumableRun() {
+  const run = loadExamRun();
+  if (run && !run.questionIds.every((id) => knownExamQuestions.has(id))) {
+    clearExamRun();
+    return undefined;
+  }
+  return run;
+}
+
 export function ExamIntroPage() {
   const navigate = useNavigate();
   const modules = useProgress((progress) => progress.modules);
   const completedLessons = useProgress((progress) => progress.lessons);
   const exams = useProgress((progress) => progress.exams);
-  const [pending, setPending] = useState(loadExamRun);
+  const [pending, setPending] = useState(loadResumableRun);
   const completed = useMemo(
     () =>
       new Set(

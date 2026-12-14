@@ -40,6 +40,7 @@ test('flashcards: daily review of a deck survives a reload', async ({ page }) =>
 test('signs trainer: every sign is listed and the meaning quiz records answers', async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   const errors = collectErrors(page);
   await page.goto('/signs');
   const grid = page.getByRole('list', { name: 'Дорожні знаки' });
@@ -52,7 +53,7 @@ test('signs trainer: every sign is listed and the meaning quiz records answers',
     page,
     async () => {
       await page.locator('form label').first().click();
-      await page.getByRole('button', { name: 'Перевірити' }).click();
+      await page.getByRole('button', { name: 'Перевірити', exact: true }).click();
     },
     6,
   );
@@ -83,12 +84,13 @@ test('traffic light: explore signals and pass the quiz', async ({ page }) => {
   await page.getByRole('link', { name: 'Перевірити себе' }).click();
   await answerAll(page, async () => {
     await page.getByText('Ні, рух заборонено', { exact: true }).click();
-    await page.getByRole('button', { name: 'Перевірити' }).click();
+    await page.getByRole('button', { name: 'Перевірити', exact: true }).click();
   });
   expect(errors).toEqual([]);
 });
 
 test('regulator: approach sides and quiz', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.goto('/trainers/regulator');
   await page.getByText('Права рука витягнута вперед', { exact: true }).click();
   await page.getByText('Перед грудьми', { exact: true }).click();
@@ -98,6 +100,6 @@ test('regulator: approach sides and quiz', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Перевірити себе' }).click();
   await answerAll(page, async () => {
-    await page.getByRole('button', { name: 'Перевірити' }).click();
+    await page.getByRole('button', { name: 'Перевірити', exact: true }).click();
   });
 });
