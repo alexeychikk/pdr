@@ -1,1 +1,0 @@
-import{t as e}from"./CatalogBrowser-C9x1Tfax.js";import{x as t}from"./index-ByMxUS9m.js";var n=t();function r(){return(0,n.jsx)(e,{kind:`mark`})}export{r as Component,r as MarkingsPage};
