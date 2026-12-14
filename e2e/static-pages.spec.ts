@@ -28,6 +28,8 @@ const DEEP_LINKS = [
   '/signals',
   '/glossary',
   '/modules/basics',
+  '/modules/basics/lessons/basics.why-rules',
+  '/modules/basics/test',
   '/review',
   '/review/session',
   '/trainers/signs-meaning',

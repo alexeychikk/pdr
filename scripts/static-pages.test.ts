@@ -20,6 +20,8 @@ describe('staticPages', () => {
         '/signs/2.1',
         '/markings/1.1',
         '/modules/basics',
+        '/modules/basics/lessons/basics.why-rules',
+        '/modules/basics/test',
         '/settings',
       ]),
     );
