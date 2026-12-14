@@ -4,7 +4,9 @@ import { paths } from '../../app/paths';
 import { ButtonLink } from '../../components/Button/Button';
 import { Icon, type IconName } from '../../components/Icon/Icon';
 import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
+import { newItemsLeftToday } from '../../progress/srs';
 import { useProgress } from '../../progress/store';
+import { DailyLimitNote } from './DailyLimitNote';
 import { CARD_FORMS, minutesFor, plural, upcomingDayLabels } from './labels';
 import { dueForecast, learnedShare, todayQueue } from './queue';
 import { reviewIndex } from './reviewIndex';
@@ -52,6 +54,7 @@ export function PracticePage() {
   const dayLabels = upcomingDayLabels(now, forecast.length);
   const maxForecast = Math.max(1, ...forecast);
   const anyScheduled = Object.keys(progress.srs).length > 0;
+  const limitReached = newItemsLeftToday(progress, now) === 0;
 
   return (
     <section className={styles.page}>
@@ -74,7 +77,13 @@ export function PracticePage() {
             </ButtonLink>
           </>
         ) : anyScheduled ? (
-          <p>На сьогодні все повторено ✓ Нові картки можна взяти з колоди нижче.</p>
+          <>
+            <p>
+              На сьогодні все повторено ✓
+              {limitReached ? '' : ' Нові картки можна взяти з колоди нижче.'}
+            </p>
+            {limitReached && <DailyLimitNote />}
+          </>
         ) : (
           <>
             <p>Картки з’являться після перших уроків — або оберіть колоду нижче.</p>
