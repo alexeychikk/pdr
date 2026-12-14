@@ -1,3 +1,4 @@
+import attributionsJson from './data/attributions.json';
 import courseJson from './data/course/course.json';
 import glossaryJson from './data/glossary.json';
 import markingsJson from './data/catalog/markings.json';
@@ -5,6 +6,7 @@ import regulatorJson from './data/catalog/regulator.json';
 import signsJson from './data/catalog/signs.json';
 import trafficLightsJson from './data/catalog/traffic-lights.json';
 import {
+  attributionsSchema,
   courseSchema,
   glossarySchema,
   markingsCatalogSchema,
@@ -25,6 +27,7 @@ export const signs = signsCatalogSchema.parse(signsJson);
 export const markings = markingsCatalogSchema.parse(markingsJson);
 export const trafficLights = trafficLightsCatalogSchema.parse(trafficLightsJson);
 export const regulator = regulatorCatalogSchema.parse(regulatorJson);
+export const attributions = attributionsSchema.parse(attributionsJson);
 
 const sectionFiles = import.meta.glob<unknown>('./data/rules/*.json', { import: 'default' });
 const moduleFiles = import.meta.glob<unknown>('./data/course/modules/*.json', {

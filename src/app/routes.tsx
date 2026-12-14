@@ -62,6 +62,7 @@ export const routes: RouteObject[] = [
           { path: 'stats', element: <PlaceholderPage title="Статистика" /> },
           { path: 'bookmarks', lazy: () => import('../features/reader/BookmarksPage') },
           { path: 'settings', lazy: () => import('../features/settings/SettingsPage') },
+          { path: 'sources', lazy: () => import('../features/settings/SourcesPage') },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

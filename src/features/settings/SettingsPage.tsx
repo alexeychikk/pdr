@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { paths } from '../../app/paths';
 import { getThemePreference, setThemePreference, type ThemePreference } from '../../app/theme';
 import { Button } from '../../components/Button/Button';
 import { Modal } from '../../components/Modal/Modal';
@@ -211,6 +213,10 @@ export function SettingsPage() {
           <a href="https://pdr.infotech.gov.ua/theory/rules/1" target="_blank" rel="noreferrer">
             pdr.infotech.gov.ua
           </a>
+        </p>
+        <p className={styles.note}>
+          <Link to={paths.sources()}>Джерела та ліцензії</Link> — звідки тексти й зображення та хто
+          їх автори.
         </p>
       </Group>
 

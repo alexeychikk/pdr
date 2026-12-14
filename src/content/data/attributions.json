@@ -1,0 +1,136 @@
+{
+  "licenses": [
+    {
+      "id": "cc-by-sa-4-0",
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.uk"
+    },
+    {
+      "id": "cc0-1-0",
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.uk"
+    }
+  ],
+  "signs": [
+    {
+      "sign": "1.4.1",
+      "commonsFile": "UA road sign 1.4.1.svg",
+      "author": "WWBM",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "sign": "1.4.2",
+      "commonsFile": "UA road sign 1.4.2.svg",
+      "author": "WWBM",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "sign": "1.4.3",
+      "commonsFile": "UA road sign 1.4.3.svg",
+      "author": "WWBM",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "sign": "1.4.4",
+      "commonsFile": "UA road sign 1.4.4.svg",
+      "author": "WWBM",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "sign": "1.4.5",
+      "commonsFile": "UA road sign 1.4.5.svg",
+      "author": "WWBM",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "sign": "1.4.6",
+      "commonsFile": "UA road sign 1.4.6.svg",
+      "author": "WWBM",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "sign": "1.4.7",
+      "commonsFile": "UA road sign 1.4.7.svg",
+      "author": "WWBM",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "sign": "3.43",
+      "commonsFile": "UA road sign 3.43.svg",
+      "author": "Government of Ukraine",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "sign": "5.43",
+      "commonsFile": "UA road sign 5.43.svg",
+      "author": "มองโกเลีย๔๔",
+      "license": "cc0-1-0"
+    },
+    {
+      "sign": "5.44",
+      "commonsFile": "UA road sign 5.44.svg",
+      "author": "มองโกเลีย๔๔",
+      "license": "cc0-1-0"
+    },
+    {
+      "sign": "5.49",
+      "commonsFile": "UA road sign 5.49 (2021).svg",
+      "author": "WWBM",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "sign": "5.50",
+      "commonsFile": "UA road sign 5.50 (2021).svg",
+      "author": "WWBM",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "sign": "5.51",
+      "commonsFile": "UA road sign 5.51 (2021).svg",
+      "author": "WWBM",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "sign": "5.52",
+      "commonsFile": "UA road sign 5.52 (2021).svg",
+      "author": "WWBM",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "sign": "5.55",
+      "commonsFile": "UA road sign 5.55.svg",
+      "author": "มองโกเลีย๔๔",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "sign": "5.81",
+      "commonsFile": "UA road sign 5.81.svg",
+      "author": "มองโกเลีย๔๔",
+      "license": "cc0-1-0"
+    },
+    {
+      "sign": "5.94.2",
+      "commonsFile": "UA road sign 5.94.2.svg",
+      "author": "มองโกเลีย๔๔",
+      "license": "cc0-1-0"
+    },
+    {
+      "sign": "6.23",
+      "commonsFile": "UA road sign 6.23 (2021).svg",
+      "author": "WWBM",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "sign": "7.12",
+      "commonsFile": "UA road sign 7.12.svg",
+      "author": "WWBM",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "sign": "7.25",
+      "commonsFile": "UA road sign 7.25 (2021).svg",
+      "author": "Government of Ukraine",
+      "license": "cc-by-sa-4-0"
+    }
+  ]
+}

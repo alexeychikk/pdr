@@ -25,30 +25,12 @@ point level (`p:12.9`, not sub-items).
 Signs 1.6 and 1.7 use the Commons files `UA road sign 1.6 (1991–2021).svg` /
 `1.7 (1991–2021).svg`: Commons has no newer version.
 
-Files that are not public domain (attribution required; CC BY-SA files stay under CC BY-SA 4.0):
-
-| File               | Commons source                                                                                         | Author                | License      |
-| ------------------ | ------------------------------------------------------------------------------------------------------ | --------------------- | ------------ |
-| `signs/1.4.1.svg`  | [UA road sign 1.4.1.svg](https://commons.wikimedia.org/wiki/File:UA_road_sign_1.4.1.svg)               | WWBM                  | CC BY-SA 4.0 |
-| `signs/1.4.2.svg`  | [UA road sign 1.4.2.svg](https://commons.wikimedia.org/wiki/File:UA_road_sign_1.4.2.svg)               | WWBM                  | CC BY-SA 4.0 |
-| `signs/1.4.3.svg`  | [UA road sign 1.4.3.svg](https://commons.wikimedia.org/wiki/File:UA_road_sign_1.4.3.svg)               | WWBM                  | CC BY-SA 4.0 |
-| `signs/1.4.4.svg`  | [UA road sign 1.4.4.svg](https://commons.wikimedia.org/wiki/File:UA_road_sign_1.4.4.svg)               | WWBM                  | CC BY-SA 4.0 |
-| `signs/1.4.5.svg`  | [UA road sign 1.4.5.svg](https://commons.wikimedia.org/wiki/File:UA_road_sign_1.4.5.svg)               | WWBM                  | CC BY-SA 4.0 |
-| `signs/1.4.6.svg`  | [UA road sign 1.4.6.svg](https://commons.wikimedia.org/wiki/File:UA_road_sign_1.4.6.svg)               | WWBM                  | CC BY-SA 4.0 |
-| `signs/1.4.7.svg`  | [UA road sign 1.4.7.svg](https://commons.wikimedia.org/wiki/File:UA_road_sign_1.4.7.svg)               | WWBM                  | CC BY-SA 4.0 |
-| `signs/3.43.svg`   | [UA road sign 3.43.svg](https://commons.wikimedia.org/wiki/File:UA_road_sign_3.43.svg)                 | Government of Ukraine | CC BY-SA 4.0 |
-| `signs/5.43.svg`   | [UA road sign 5.43.svg](https://commons.wikimedia.org/wiki/File:UA_road_sign_5.43.svg)                 | มองโกเลีย๔๔            | CC0          |
-| `signs/5.44.svg`   | [UA road sign 5.44.svg](https://commons.wikimedia.org/wiki/File:UA_road_sign_5.44.svg)                 | มองโกเลีย๔๔            | CC0          |
-| `signs/5.49.svg`   | [UA road sign 5.49 (2021).svg](<https://commons.wikimedia.org/wiki/File:UA_road_sign_5.49_(2021).svg>) | WWBM                  | CC BY-SA 4.0 |
-| `signs/5.50.svg`   | [UA road sign 5.50 (2021).svg](<https://commons.wikimedia.org/wiki/File:UA_road_sign_5.50_(2021).svg>) | WWBM                  | CC BY-SA 4.0 |
-| `signs/5.51.svg`   | [UA road sign 5.51 (2021).svg](<https://commons.wikimedia.org/wiki/File:UA_road_sign_5.51_(2021).svg>) | WWBM                  | CC BY-SA 4.0 |
-| `signs/5.52.svg`   | [UA road sign 5.52 (2021).svg](<https://commons.wikimedia.org/wiki/File:UA_road_sign_5.52_(2021).svg>) | WWBM                  | CC BY-SA 4.0 |
-| `signs/5.55.svg`   | [UA road sign 5.55.svg](https://commons.wikimedia.org/wiki/File:UA_road_sign_5.55.svg)                 | มองโกเลีย๔๔            | CC BY-SA 4.0 |
-| `signs/5.81.svg`   | [UA road sign 5.81.svg](https://commons.wikimedia.org/wiki/File:UA_road_sign_5.81.svg)                 | มองโกเลีย๔๔            | CC0          |
-| `signs/5.94.2.svg` | [UA road sign 5.94.2.svg](https://commons.wikimedia.org/wiki/File:UA_road_sign_5.94.2.svg)             | มองโกเลีย๔๔            | CC0          |
-| `signs/6.23.svg`   | [UA road sign 6.23 (2021).svg](<https://commons.wikimedia.org/wiki/File:UA_road_sign_6.23_(2021).svg>) | WWBM                  | CC BY-SA 4.0 |
-| `signs/7.12.svg`   | [UA road sign 7.12.svg](https://commons.wikimedia.org/wiki/File:UA_road_sign_7.12.svg)                 | WWBM                  | CC BY-SA 4.0 |
-| `signs/7.25.svg`   | [UA road sign 7.25 (2021).svg](<https://commons.wikimedia.org/wiki/File:UA_road_sign_7.25_(2021).svg>) | Government of Ukraine | CC BY-SA 4.0 |
+Files that are not public domain (attribution required; CC BY-SA files stay under CC BY-SA 4.0)
+are listed in `src/content/data/attributions.json` — sign code, Commons file title, author and
+license — and shown in the app on the «Джерела та ліцензії» page (`/sources`, linked from
+Settings). That file is the only list: add an entry there for every new file that is not public
+domain; `pnpm content:validate` checks that each sign exists in the catalog and each license is
+declared.
 
 ## Updating
 
