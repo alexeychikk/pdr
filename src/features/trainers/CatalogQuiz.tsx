@@ -2,6 +2,8 @@ import { useCallback } from 'react';
 import { Link } from 'react-router';
 import { RichText } from '../../components/RichText/RichText';
 import { mediaUrl } from '../../content/load';
+import type { Ref } from '../../content/schema';
+import { useCatalogText } from '../../content/useCatalogText';
 import { useProgressStore } from '../../progress/store';
 import {
   buildCatalogQuestion,
@@ -25,6 +27,11 @@ const MODE_TITLE: Record<CatalogKind, Record<CatalogQuizMode, string>> = {
 
 function entryLabel(entry: CatalogEntry): string {
   return `${entry.id} «${entry.name}»`;
+}
+
+function EntryText({ entryRef }: { entryRef: Ref }) {
+  const text = useCatalogText(entryRef);
+  return text ? <RichText text={text.explanation ?? text.description} /> : null;
 }
 
 export function CatalogQuiz({
@@ -120,7 +127,7 @@ export function CatalogQuiz({
         >
           <div className={styles.explanation}>
             <p className={styles.answerTitle}>{entryLabel(target)}</p>
-            <RichText text={target.explanation ?? target.description} />
+            <EntryText entryRef={target.ref} />
             <Link to={noun.detail(target.id)} className={styles.textLink}>
               Детальніше
             </Link>

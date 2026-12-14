@@ -4,7 +4,7 @@ import { ButtonLink } from '../../components/Button/Button';
 import type { ModuleContent } from '../../content/schema';
 import { localDayKey } from '../../progress/exportImport';
 import { useProgress } from '../../progress/store';
-import { course } from '../../content/load';
+import { course, moduleOutline } from '../../content/load';
 import type { ModuleState } from '../course/moduleStatus';
 import { CARD_FORMS, minutesFor } from '../review/labels';
 import { todayQueue } from '../review/queue';
@@ -30,15 +30,7 @@ function moduleLabel(moduleId: string): string {
   return `Модуль ${String(index + 1)} · ${course.modules[index]?.title ?? moduleId}`;
 }
 
-function StepCard({
-  step,
-  contents,
-  modules,
-}: {
-  step: NextStep;
-  contents: DashboardProps['contents'];
-  modules: DashboardProps['modules'];
-}) {
+function StepCard({ step, modules }: { step: NextStep; modules: DashboardProps['modules'] }) {
   let overline = 'Продовжити';
   let title: string;
   let detail: string | undefined;
@@ -47,7 +39,7 @@ function StepCard({
   let percentDone: number | undefined;
   switch (step.kind) {
     case 'lesson': {
-      const lessons = contents[step.moduleId]?.lessons ?? [];
+      const lessons = moduleOutline(step.moduleId);
       const index = lessons.findIndex((lesson) => lesson.id === step.lessonId);
       title = moduleLabel(step.moduleId);
       detail = `Урок ${String(index + 1)} з ${String(lessons.length)}: ${lessons[index]?.title ?? ''}`;
@@ -101,6 +93,15 @@ function StepCard({
   );
 }
 
+/** Keeps the dashboard's place while the course content loads. */
+export function DashboardPlaceholder() {
+  return (
+    <div className={`${styles.dashboard} ${styles.dashboardPlaceholder}`} role="status">
+      <p className={styles.greeting}>Завантаження…</p>
+    </div>
+  );
+}
+
 /** Home dashboard (design §4): goal and streak, next step, review, weak topics, exam, badges. */
 export function Dashboard({ modules, contents, catalog }: DashboardProps) {
   const progress = useProgress((value) => value);
@@ -126,7 +127,7 @@ export function Dashboard({ modules, contents, catalog }: DashboardProps) {
       <p className={styles.greeting}>{greeting(now)}</p>
       <div className={styles.dashGrid}>
         <div className={styles.dashMain}>
-          <StepCard step={step} contents={contents} modules={modules} />
+          <StepCard step={step} modules={modules} />
 
           <section className={styles.card} aria-labelledby="dash-review">
             <h2 id="dash-review" className={styles.cardHeading}>

@@ -109,6 +109,10 @@
   margin-bottom: var(--space-8);
 }
 
+.dashboardPlaceholder {
+  min-height: 100vh;
+}
+
 .greeting {
   margin: 0;
   font-size: var(--font-size-lg);

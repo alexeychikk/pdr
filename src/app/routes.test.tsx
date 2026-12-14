@@ -91,7 +91,9 @@ describe('routes', { timeout: TEST_TIMEOUT_MS }, () => {
 
     await user.click(screen.getByRole('link', { name: 'Спершу роздивлюся' }));
     await screen.findByRole('heading', { level: 1, name: 'Карта курсу' }, TIMEOUT);
-    expect(screen.getByRole('img', { name: 'Щоденна мета: 0 з 100 XP' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('img', { name: 'Щоденна мета: 0 з 100 XP' }, TIMEOUT),
+    ).toBeInTheDocument();
     await act(() => router.navigate('/'));
     expect(router.state.location.pathname).toBe('/');
   });
@@ -107,7 +109,7 @@ describe('routes', { timeout: TEST_TIMEOUT_MS }, () => {
   it('leads from the dashboard to the next lesson and shows the daily goal', async () => {
     renderAt('/');
     await screen.findByRole('heading', { level: 1, name: 'Карта курсу' }, TIMEOUT);
-    const next = screen.getByRole('region', { name: 'Продовжити' });
+    const next = await screen.findByRole('region', { name: 'Продовжити' }, TIMEOUT);
     expect(within(next).getByRole('link', { name: /Почати/ })).toHaveAttribute(
       'href',
       expect.stringMatching(/^\/modules\/basics\/lessons\//) as string,

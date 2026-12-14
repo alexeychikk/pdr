@@ -6,6 +6,7 @@ import {
   course,
   glossary,
   loadAllModuleContent,
+  loadCatalogTexts,
   loadAllSections,
   markings,
   mediaUrl,
@@ -27,16 +28,25 @@ let enginePromise: Promise<SearchEngine> | undefined;
 
 /** Builds the client-side index on the first search of the session. */
 export function loader(): Promise<SearchEngine> {
-  enginePromise ??= Promise.all([loadAllSections(), loadAllModuleContent()]).then(
-    ([sections, contents]) =>
-      createSearchEngine({
-        sections,
-        contents,
-        terms: glossary.terms,
-        signs: signs.signs,
-        markings: markings.markings,
-        modules: course.modules,
-      }),
+  enginePromise ??= Promise.all([
+    loadAllSections(),
+    loadAllModuleContent(),
+    loadCatalogTexts(),
+  ]).then(([sections, contents, texts]) =>
+    createSearchEngine({
+      sections,
+      contents,
+      terms: glossary.terms,
+      signs: signs.signs.map((sign) => ({
+        ...sign,
+        description: texts[`sign:${sign.id}`]?.description ?? '',
+      })),
+      markings: markings.markings.map((marking) => ({
+        ...marking,
+        description: texts[`mark:${marking.id}`]?.description ?? '',
+      })),
+      modules: course.modules,
+    }),
   );
   return enginePromise;
 }

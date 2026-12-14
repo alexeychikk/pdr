@@ -6,7 +6,8 @@ Status: accepted (2026-12-14)
 
 - The repository has no CI. Checks run locally (`pnpm check`, `pnpm test:e2e`) before merging and
   before a release.
-- `pnpm deploy:pages` (`scripts/deploy-pages.sh`) builds with `BASE_PATH=/zin_pdr/`, then commits
+- `pnpm deploy:pages` (`scripts/deploy-pages.sh`) builds with `BASE_PATH=/<repo>/` (`/` for a
+  `<user>.github.io` repository or with `public/CNAME`; `BASE_PATH` overrides it), then commits
   `dist/` (with `404.html` fallback and `.nojekyll`) to the `gh-pages` branch through a temporary
   git worktree and pushes it. The branch keeps a normal, non-force-pushed history.
 - GitHub Pages serves the `gh-pages` branch root. Enabling that is a one-time repository setting.

@@ -8,7 +8,7 @@ import {
   signs,
   trafficLights,
 } from '../../content/load';
-import type { Card, CourseModule, ModuleContent, Ref } from '../../content/schema';
+import type { Card, CatalogText, CourseModule, ModuleContent, Ref } from '../../content/schema';
 
 /** One flashcard of the review: a module card or a card generated from the glossary or catalogs. */
 export interface ReviewCard {
@@ -78,15 +78,10 @@ function glossaryCards(): ReviewCard[] {
 
 function catalogCard(
   kind: 'sign' | 'mark',
-  entry: {
-    id: string;
-    name: string;
-    image: string;
-    description: string;
-    explanation?: string | undefined;
-    rules: Ref[];
-  },
+  entry: { id: string; name: string; image: string; rules: Ref[] },
+  texts: CatalogTexts,
 ): ReviewCard {
+  const text = texts[`${kind}:${entry.id}`];
   const url = mediaUrl(entry.image);
   const noun = kind === 'sign' ? 'знак' : 'розмітка';
   return {
@@ -94,7 +89,7 @@ function catalogCard(
     prompt: kind === 'sign' ? 'Що означає цей знак?' : 'Що означає ця розмітка?',
     ...(url ? { media: { url, alt: `${noun} для впізнавання` } } : {}),
     answerTitle: `${entry.id} «${entry.name}»`,
-    back: entry.explanation ?? entry.description,
+    back: text?.explanation ?? text?.description ?? '',
     refs: [`${kind}:${entry.id}` as Ref, ...entry.rules],
   };
 }
@@ -140,8 +135,13 @@ function keysCoveredBy(module: CourseModule, contents: ModuleContent | undefined
   ];
 }
 
-/** Builds every flashcard and deck from the course content and catalogs. */
-export function buildReviewCatalog(contents: readonly ModuleContent[]): ReviewCatalog {
+type CatalogTexts = Readonly<Record<string, CatalogText>>;
+
+/** Builds every flashcard and deck from the course content, the catalogs and their texts. */
+export function buildReviewCatalog(
+  contents: readonly ModuleContent[],
+  texts: CatalogTexts,
+): ReviewCatalog {
   const byModule = new Map(contents.map((content) => [content.module, content]));
   const cards = new Map<string, ReviewCard>();
   const decks: Deck[] = [];
@@ -158,8 +158,12 @@ export function buildReviewCatalog(contents: readonly ModuleContent[]): ReviewCa
   }
   const generated: [string, string, ReviewCard[]][] = [
     [GLOSSARY_DECK, 'Терміни', glossaryCards()],
-    [SIGNS_DECK, 'Дорожні знаки', signs.signs.map((sign) => catalogCard('sign', sign))],
-    [MARKINGS_DECK, 'Дорожня розмітка', markings.markings.map((mark) => catalogCard('mark', mark))],
+    [SIGNS_DECK, 'Дорожні знаки', signs.signs.map((sign) => catalogCard('sign', sign, texts))],
+    [
+      MARKINGS_DECK,
+      'Дорожня розмітка',
+      markings.markings.map((mark) => catalogCard('mark', mark, texts)),
+    ],
     [SIGNALS_DECK, 'Світлофор і регулювальник', signalCards()],
   ];
   for (const [id, title, list] of generated) {

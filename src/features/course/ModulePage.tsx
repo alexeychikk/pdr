@@ -3,9 +3,9 @@ import { paths } from '../../app/paths';
 import { ButtonLink } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
 import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
-import { course } from '../../content/load';
+import { course, loadModuleContent } from '../../content/load';
 import { useProgress } from '../../progress/store';
-import { loadCourseData, moduleNumber } from './courseData';
+import { lessonIndex, moduleNumber } from './courseData';
 import styles from './course.module.css';
 import { lessonCountLabel, moduleTestCaption, STATUS_LABEL } from './labels';
 import { useModuleStates } from './useModuleStates';
@@ -14,21 +14,19 @@ export async function loader({ params }: LoaderFunctionArgs) {
   const module = course.modules.find((candidate) => candidate.id === params.moduleId);
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- React Router renders thrown responses as 404
   if (!module) throw new Response('Not found', { status: 404 });
-  const data = await loadCourseData();
-  return { ...data, moduleId: module.id };
+  return { content: await loadModuleContent(module.id), moduleId: module.id };
 }
 
 const SECONDS_PER_STEP = 30;
 
 export function ModulePage() {
-  const { lessons, contents, moduleId } = useLoaderData<typeof loader>();
-  const states = useModuleStates(lessons);
+  const { content, moduleId } = useLoaderData<typeof loader>();
+  const states = useModuleStates(lessonIndex);
   const completedLessons = useProgress((progress) => progress.lessons);
   const module = course.modules.find((candidate) => candidate.id === moduleId);
   const state = states.find((candidate) => candidate.id === moduleId);
-  const content = contents[moduleId];
   if (!module || !state) return null;
-  const lessonList = content?.lessons ?? [];
+  const lessonList = content.lessons;
   const firstOpenIndex = lessonList.findIndex(
     (lesson) => completedLessons[lesson.id] === undefined,
   );
@@ -139,13 +137,13 @@ export function ModulePage() {
             <span className={styles.meta}>{moduleTestCaption(state, allLessonsDone)}</span>
           </span>
         </li>
-        {(content?.cards.length ?? 0) > 0 && (
+        {content.cards.length > 0 && (
           <li className={styles.lessonRow}>
             <span className={styles.lessonMarker} aria-hidden="true">
               ⧉
             </span>
             <span className={styles.lessonText}>
-              <Link to={paths.review()}>Флеш-картки модуля: {content?.cards.length}</Link>
+              <Link to={paths.review()}>Флеш-картки модуля: {content.cards.length}</Link>
             </span>
           </li>
         )}

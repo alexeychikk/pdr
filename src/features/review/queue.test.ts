@@ -3,6 +3,7 @@ import {
   course,
   glossary,
   loadAllModuleContent,
+  loadCatalogTexts,
   markings,
   regulator,
   signs,
@@ -32,7 +33,7 @@ describe('review queue', () => {
   });
 
   it('builds cards for every module card, term, sign, marking and signal', async () => {
-    const catalog = buildReviewCatalog(await loadAllModuleContent());
+    const catalog = buildReviewCatalog(await loadAllModuleContent(), await loadCatalogTexts());
     const moduleCards = (await loadAllModuleContent()).reduce(
       (sum, content) => sum + content.cards.length,
       0,
@@ -51,7 +52,7 @@ describe('review queue', () => {
   });
 
   it('offers new items only from started modules unless a deck is chosen', async () => {
-    const catalog = buildReviewCatalog(await loadAllModuleContent());
+    const catalog = buildReviewCatalog(await loadAllModuleContent(), await loadCatalogTexts());
     const empty = createEmptyProgress(now);
     expect(todayQueue(catalog, empty, now).fresh).toEqual([]);
     expect(todayQueue(catalog, empty, now, SIGNS_DECK).fresh).toHaveLength(
@@ -65,7 +66,7 @@ describe('review queue', () => {
   });
 
   it('persists answers: a failed card returns today, a known one is due later', async () => {
-    const catalog = buildReviewCatalog(await loadAllModuleContent());
+    const catalog = buildReviewCatalog(await loadAllModuleContent(), await loadCatalogTexts());
     const [known = '', failed = ''] = catalog.decks[0]?.keys ?? [];
     let progress = reviewItem(createEmptyProgress(now), known, 'good', now);
     progress = reviewItem(progress, failed, 'again', now);
@@ -76,7 +77,7 @@ describe('review queue', () => {
   });
 
   it('brings a missed traffic light or regulator drill back in today’s review', async () => {
-    const catalog = buildReviewCatalog(await loadAllModuleContent());
+    const catalog = buildReviewCatalog(await loadAllModuleContent(), await loadCatalogTexts());
     const signalKeys = catalog.decks.find((deck) => deck.id === SIGNALS_DECK)?.keys ?? [];
     expect(signalKeys).toHaveLength(trafficLights.signals.length + regulator.signals.length);
     expect(catalog.moduleKeys['traffic-control']).toEqual(expect.arrayContaining(signalKeys));

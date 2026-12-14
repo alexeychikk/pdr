@@ -52,6 +52,17 @@ function useRouteFocus(main: React.RefObject<HTMLElement | null>) {
   }, [pathname, main]);
 }
 
+const SITE_TITLE = 'ПДР України — вивчаємо з нуля';
+
+/** Names the browser tab after the screen heading (the home screen keeps the site title). */
+function useDocumentTitle(main: React.RefObject<HTMLElement | null>) {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const heading = main.current?.querySelector('h1')?.textContent.trim();
+    document.title = heading && pathname !== paths.home() ? `${heading} — ПДР з нуля` : SITE_TITLE;
+  }, [pathname, main]);
+}
+
 /** Route `handle` of focus-mode screens (lessons, tests, exam): navigation is hidden. */
 export interface RouteHandle {
   focus?: boolean;
@@ -67,6 +78,7 @@ export function AppLayout() {
   const navigate = useNavigate();
   const storageAvailable = useProgressStore((state) => state.storageAvailable);
   useRouteFocus(mainRef);
+  useDocumentTitle(mainRef);
   useEffect(() => trackAchievements(), []);
 
   useEffect(() => {

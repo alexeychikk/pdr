@@ -5,6 +5,7 @@ import { Icon } from '../../components/Icon/Icon';
 import { RichText } from '../../components/RichText/RichText';
 import { mediaUrl } from '../../content/load';
 import { parseRef } from '../../content/schema';
+import { useCatalogText } from '../../content/useCatalogText';
 import { addToReview } from '../../progress/srs';
 import { useProgress, useProgressStore } from '../../progress/store';
 import {
@@ -31,6 +32,7 @@ export function CatalogEntryView({ kind, entry }: { kind: CatalogKind; entry: Ca
   const next = siblings[position + 1];
   const group = catalogGroups(kind).find((item) => item.id === entry.group);
   const image = mediaUrl(entry.image);
+  const text = useCatalogText(entry.ref);
   const mastery = useProgress((progress) => masteryOf(progress, entry));
   const scheduled = useProgress((progress) => progress.srs[entry.ref] !== undefined);
   const related = entry.related
@@ -78,15 +80,15 @@ export function CatalogEntryView({ kind, entry }: { kind: CatalogKind; entry: Ca
         </div>
       </div>
 
-      {entry.explanation && (
+      {text?.explanation && (
         <section>
           <h2>Простими словами</h2>
-          <RichText text={entry.explanation} />
+          <RichText text={text.explanation} />
         </section>
       )}
       <section>
         <h2>Офіційний текст</h2>
-        <RichText text={entry.description} />
+        {text ? <RichText text={text.description} /> : <p>Завантаження…</p>}
       </section>
       {entry.rules.length > 0 && (
         <section>

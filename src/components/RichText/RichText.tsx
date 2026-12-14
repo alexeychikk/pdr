@@ -2,7 +2,7 @@ import { Fragment, useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { refHref } from '../../app/paths';
 import { parseRichText, type RichTextInline } from '../../content/richText';
-import { parseRef } from '../../content/schema';
+import { parseRef } from '../../content/schema/refs';
 import { splitByTerms } from './glossaryMatcher';
 import { CatalogRef, GlossaryTermRef } from './RefPopovers';
 import styles from './RichText.module.css';

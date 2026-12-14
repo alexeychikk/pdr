@@ -1,4 +1,4 @@
-import { parseRef, type Ref } from '../content/schema';
+import { parseRef, type Ref } from '../content/schema/refs';
 
 function withQuery(path: string, params: Record<string, string | undefined>): string {
   const query = new URLSearchParams(

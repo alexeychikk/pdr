@@ -9,7 +9,15 @@ if [[ -n "$(git status --porcelain)" ]]; then
   exit 1
 fi
 
-export BASE_PATH="${BASE_PATH:-/zin_pdr/}"
+# GitHub Pages serves a project site under /<repo>/, a <user>.github.io repository or a custom
+# domain (public/CNAME) at the root. BASE_PATH overrides the guess.
+repo_name="$(basename -s .git "$(git remote get-url origin)")"
+if [[ -f public/CNAME || "$repo_name" == *.github.io ]]; then
+  default_base="/"
+else
+  default_base="/${repo_name}/"
+fi
+export BASE_PATH="${BASE_PATH:-$default_base}"
 source_rev="$(git rev-parse --short HEAD)"
 
 pnpm check

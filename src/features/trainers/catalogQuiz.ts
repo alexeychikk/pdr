@@ -14,8 +14,6 @@ export interface CatalogEntry {
   group: string;
   name: string;
   image: string;
-  description: string;
-  explanation?: string | undefined;
   rules: Ref[];
   related: Ref[];
 }
