@@ -1,5 +1,34 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { completeLesson } from './quiz';
+
+async function seedSignAnswers(page: Page) {
+  await page.evaluate(() => {
+    const at = new Date().toISOString();
+    const stats = (attempts: number, correct: number) => ({
+      attempts,
+      correct,
+      lastAnsweredAt: at,
+      lastCorrect: correct === attempts,
+    });
+    const progress = {
+      schemaVersion: 1,
+      createdAt: at,
+      updatedAt: at,
+      modules: {},
+      lessons: {},
+      readSections: {},
+      bookmarks: [],
+      srs: {},
+      questions: { 'sign:2.1': stats(5, 1), 'sign:1.1': stats(5, 5) },
+      mistakes: {},
+      exams: [],
+      daily: {},
+      achievements: {},
+      settings: { dailyGoalXp: 50, newCardsPerDay: 20 },
+    };
+    localStorage.setItem('pdr.progress', JSON.stringify(progress));
+  });
+}
 
 test('the dashboard leads to the next lesson; the first lesson unlocks an achievement once', async ({
   page,
@@ -41,36 +70,25 @@ test('unlocking celebrates after the session, not during it', async ({ page }) =
 test('statistics show weak topics from real mistakes', async ({ page }) => {
   await page.goto('/stats');
   await expect(page.getByText(/Слабкі теми з’являться/)).toBeVisible();
-  await page.evaluate(() => {
-    const at = new Date().toISOString();
-    const stats = (attempts: number, correct: number) => ({
-      attempts,
-      correct,
-      lastAnsweredAt: at,
-      lastCorrect: correct === attempts,
-    });
-    const progress = {
-      schemaVersion: 1,
-      createdAt: at,
-      updatedAt: at,
-      modules: {},
-      lessons: {},
-      readSections: {},
-      bookmarks: [],
-      srs: {},
-      questions: { 'sign:2.1': stats(5, 1), 'sign:1.1': stats(5, 5) },
-      mistakes: {},
-      exams: [],
-      daily: {},
-      achievements: {},
-      settings: { dailyGoalXp: 50, newCardsPerDay: 20 },
-    };
-    localStorage.setItem('pdr.progress', JSON.stringify(progress));
-  });
+  await seedSignAnswers(page);
   await page.reload();
   const weak = page.getByRole('region', { name: 'Найслабші теми' });
   await expect(weak.getByText('Знаки пріоритету')).toBeVisible();
   await expect(weak.getByText('Попереджувальні знаки')).toBeHidden();
   await weak.getByRole('link', { name: 'Тренувати: Знаки пріоритету' }).click();
   await expect(page).toHaveURL(/\/trainers\/signs-meaning\?group=2$/);
+});
+
+test('statistics fit narrow screens without horizontal scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/stats');
+  await seedSignAnswers(page);
+  await page.reload();
+  await expect(page.getByRole('table', { name: 'Точність за групами знаків' })).toBeVisible();
+  const overflow = await page
+    .locator('html')
+    .evaluate(
+      (root: { scrollWidth: number; clientWidth: number }) => root.scrollWidth - root.clientWidth,
+    );
+  expect(overflow).toBe(0);
 });
