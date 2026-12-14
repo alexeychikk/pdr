@@ -7,3 +7,10 @@ export const TEST_OUT_SCORE = 0.9;
 export function passesModuleTest(score: number, allLessonsCompleted: boolean): boolean {
   return score >= TEST_OUT_SCORE || (allLessonsCompleted && score >= TEST_PASS_SCORE);
 }
+
+/** Fewest correct answers out of `total` that complete the module. */
+export function correctAnswersToPass(total: number, allLessonsCompleted: boolean): number {
+  let correct = 0;
+  while (correct < total && !passesModuleTest(correct / total, allLessonsCompleted)) correct += 1;
+  return correct;
+}

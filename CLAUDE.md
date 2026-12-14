@@ -147,6 +147,8 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   so a reload resumes it with the same timer; only the finished attempt goes into the progress
   (`recordExamAttempt`). The exam ends at the third mistake, on timeout or when finished.
 - Accessibility is part of done: keyboard operable, labelled controls, visible focus, alt text.
+  `e2e/course-a11y.spec.ts` runs axe (`@axe-core/playwright`, WCAG 2.1 AA) over the learning
+  screens in both themes; extend it when a screen joins the learning path.
 
 ## Content
 
