@@ -119,7 +119,7 @@ Everything lives in `src/content/data/` as JSON validated by the schemas in
   «name this sign» questions; write situational ones instead.
 - Catalogs (`catalog/*.json`) are complete for sections 33/34 and points 8.7–8.9; sources, licenses
   and required attributions of texts and images are in `docs/content-sources.md` — update it with
-  every new image set. `basics.json` is a sample to be replaced by the full content.
+  every new image set.
 
 ## Decisions
 
