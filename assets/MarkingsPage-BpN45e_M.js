@@ -1,0 +1,1 @@
+import{t as e}from"./CatalogBrowser-COdrdnV5.js";import{vt as t}from"./index-eUvpluNN.js";var n=t();function r(){return(0,n.jsx)(e,{kind:`mark`})}export{r as Component,r as MarkingsPage};
