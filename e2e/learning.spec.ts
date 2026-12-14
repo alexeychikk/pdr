@@ -35,6 +35,7 @@ test('a beginner completes the first module and unlocks the next one', async ({ 
 
   for (let lesson = 2; lesson <= 10; lesson += 1) {
     await page.getByRole('link', { name: /Наступний урок/ }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Урок завершено!' })).toBeHidden();
     await completeLesson(page);
   }
   await page.getByRole('link', { name: 'Пройти тест модуля' }).click();
