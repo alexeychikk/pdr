@@ -145,3 +145,62 @@ li:last-child > .result {
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
+
+.recent {
+  margin: var(--space-4) 0;
+}
+
+.recentList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+}
+
+.recentItem {
+  display: flex;
+  align-items: center;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.recentItem:last-child {
+  border-bottom: 0;
+}
+
+.recentLink {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-height: var(--size-touch-target);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.recentLink:hover,
+.recentRemove:hover {
+  background: var(--color-surface-2);
+}
+
+.recentRemove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch-target);
+  height: var(--size-touch-target);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.recentLink:focus-visible,
+.recentRemove:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

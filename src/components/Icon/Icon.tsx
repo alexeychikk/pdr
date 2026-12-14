@@ -15,6 +15,7 @@ const PATHS = {
   chevronLeft: 'm15 6-6 6 6 6',
   close: 'M6 6l12 12M18 6 6 18',
   back: 'M19 12H5m6-6-6 6 6 6',
+  more: 'M5 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm7 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm7 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z',
 } as const;
 
 export type IconName = keyof typeof PATHS;

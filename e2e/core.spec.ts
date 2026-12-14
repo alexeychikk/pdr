@@ -19,7 +19,9 @@ test('reader: anchor links, cross references and glossary terms', async ({ page 
 
   await point.getByRole('link', { name: '10.4' }).click();
   await expect(page).toHaveURL(/\/rules\/10#p10\.4$/);
-  await expect(page.getByRole('article', { name: '10.4' })).toBeInViewport();
+  const target = page.getByRole('article', { name: '10.4' });
+  await expect(target).toHaveClass(/highlighted/);
+  await expect(target).toBeInViewport();
 
   const term = page.getByRole('article', { name: '10.1' }).locator('button[aria-expanded]').first();
   await term.click();
@@ -94,9 +96,9 @@ test('bookmarks and read marks persist; export → reset → import restores the
   await page.goto('/bookmarks');
   await expect(page.getByRole('link', { name: /п\. 2\.1/ })).toBeVisible();
   await page.goto('/rules');
-  await expect(page.getByRole('link', { name: /Обов.язки і права водіїв/ })).toContainText(
-    'прочитано ✓',
-  );
+  await expect(
+    page.getByRole('listitem').getByRole('link', { name: /Обов.язки і права водіїв/ }),
+  ).toContainText('прочитано ✓');
   expect(errors).toEqual([]);
 });
 

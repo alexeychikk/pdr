@@ -24,6 +24,7 @@ export function Popover({ trigger, triggerClassName, label, children }: PopoverP
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const anchorTopRef = useRef(0);
   const panelId = useId();
 
   const close = useCallback((returnFocus: boolean) => {
@@ -38,6 +39,7 @@ export function Popover({ trigger, triggerClassName, label, children }: PopoverP
     }
     const rect = triggerRef.current?.getBoundingClientRect();
     if (rect) {
+      anchorTopRef.current = rect.top;
       const width = Math.min(PANEL_WIDTH, window.innerWidth - 2 * VIEWPORT_MARGIN);
       const left = Math.max(
         VIEWPORT_MARGIN,
@@ -50,7 +52,7 @@ export function Popover({ trigger, triggerClassName, label, children }: PopoverP
 
   useEffect(() => {
     if (!open) return;
-    panelRef.current?.focus();
+    panelRef.current?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
@@ -64,7 +66,8 @@ export function Popover({ trigger, triggerClassName, label, children }: PopoverP
       }
     };
     const onScroll = () => {
-      if (window.matchMedia('(min-width: 768px)').matches) close(false);
+      const anchorMoved = triggerRef.current?.getBoundingClientRect().top !== anchorTopRef.current;
+      if (anchorMoved && window.matchMedia('(min-width: 768px)').matches) close(false);
     };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onPointer);

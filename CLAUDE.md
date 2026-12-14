@@ -69,6 +69,10 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   with its own transitions writes them as pure `(progress, now) => progress` functions (like
   `progress/updates.ts`) and applies them with `update(recipe)`. Changing the `Progress` shape
   means bumping `PROGRESS_SCHEMA_VERSION` and adding an entry to `MIGRATIONS` (ADR 0004).
+- Device preferences that are not learner progress (reader text size `pdr.readerTextSize`, last
+  read point `pdr.lastReadPoint`, recent searches `pdr.recentSearches`) go through
+  `src/app/deviceStorage.ts` (`useDeviceValue` / `writeDeviceValue`); they are not exported with
+  the progress.
 - Module lock state and percentages are derived by `features/course/moduleStatus.ts`; never store
   them. Render content text with `components/RichText/RichText`; to underline glossary terms once
   per block, pass each text its `highlightTerms` from `planTermHighlights` (`RichText/termHighlights.ts`).
