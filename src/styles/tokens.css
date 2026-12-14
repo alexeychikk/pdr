@@ -1,0 +1,221 @@
+/*
+ * PDR design tokens. Single source of truth for colour, type, spacing, radii,
+ * elevation, motion and layering. Components use only these variables.
+ * Theme: the app always sets data-theme="light" | "dark" on <html>
+ * (resolving the "system" setting via prefers-color-scheme before first paint).
+ * Contrast of every text/background pair is WCAG AA or better; see docs/design-system.md.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --color-bg: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-surface-2: #edf1f6;
+  --color-overlay: rgb(15 23 42 / 0.48);
+
+  /* Borders */
+  --color-border: #d4dae3;
+  --color-border-strong: #7b8594;
+
+  /* Text */
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-text-subtle: #5f6b7c;
+  --color-link: #1d4ed8;
+
+  /* Brand / primary action (road-sign blue) */
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
+  --color-primary-active: #1e3a8a;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #dbe7ff;
+  --color-on-primary-soft: #1e3a8a;
+
+  /* Feedback */
+  --color-success: #15803d;
+  --color-on-success: #ffffff;
+  --color-success-soft: #dcfce7;
+  --color-on-success-soft: #14532d;
+
+  --color-danger: #b91c1c;
+  --color-on-danger: #ffffff;
+  --color-danger-soft: #fee2e2;
+  --color-on-danger-soft: #7f1d1d;
+
+  --color-warning: #b45309;
+  --color-on-warning: #ffffff;
+  --color-warning-soft: #fef3c7;
+  --color-on-warning-soft: #78350f;
+
+  /* Gamification accent (XP, streak, achievements) */
+  --color-accent: #f59e0b;
+  --color-on-accent: #1f1300;
+
+  /* Focus ring */
+  --color-focus: #2563eb;
+
+  /* Glossary term underline, search highlight */
+  --color-term-underline: #1d4ed8;
+  --color-highlight: #fde68a;
+  --color-on-highlight: #0f172a;
+
+  /* Traffic light & regulator simulators (fixed, theme-independent hues) */
+  --color-signal-red: #e53935;
+  --color-signal-yellow: #fdd835;
+  --color-signal-green: #43a047;
+  --color-signal-off: #3a3f47;
+  --color-signal-housing: #1f2328;
+
+  /* Elevation */
+  --shadow-1: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.1);
+  --shadow-2: 0 4px 12px rgb(15 23 42 / 0.1), 0 2px 4px rgb(15 23 42 / 0.06);
+  --shadow-3: 0 12px 32px rgb(15 23 42 / 0.18);
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+
+  --font-size-xs: 0.75rem;   /* 12 — badges, captions only */
+  --font-size-sm: 0.875rem;  /* 14 — secondary text, labels */
+  --font-size-md: 1rem;      /* 16 — body, buttons, answers */
+  --font-size-lg: 1.125rem;  /* 18 — reader body, question text */
+  --font-size-xl: 1.25rem;   /* 20 — card titles, h3 */
+  --font-size-2xl: 1.5rem;   /* 24 — screen titles, h2 */
+  --font-size-3xl: 1.875rem; /* 30 — h1 on desktop, exam score */
+  --font-size-4xl: 2.5rem;   /* 40 — hero numbers (timer, score) */
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.2;
+  --line-height-snug: 1.35;
+  --line-height-normal: 1.5;
+  --line-height-reading: 1.65;
+
+  --measure-reading: 68ch;
+
+  /* Spacing (4 px grid) */
+  --space-0: 0;
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem;  /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem;    /* 16 */
+  --space-5: 1.25rem; /* 20 */
+  --space-6: 1.5rem;  /* 24 */
+  --space-8: 2rem;    /* 32 */
+  --space-10: 2.5rem; /* 40 */
+  --space-12: 3rem;   /* 48 */
+  --space-16: 4rem;   /* 64 */
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* Sizing */
+  --size-touch-target: 44px;
+  --size-control-sm: 36px;
+  --size-control-md: 44px;
+  --size-control-lg: 52px;
+  --size-icon-sm: 16px;
+  --size-icon-md: 20px;
+  --size-icon-lg: 24px;
+  --size-topbar: 56px;
+  --size-bottom-nav: 64px;
+  --size-sidebar: 248px;
+  --size-content-max: 1120px;
+  --size-lesson-max: 640px;
+
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
+
+  /* Motion */
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 360ms;
+  --duration-celebrate: 700ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Layering */
+  --z-base: 0;
+  --z-sticky: 100;
+  --z-nav: 200;
+  --z-popover: 300;
+  --z-sheet: 400;
+  --z-modal: 500;
+  --z-toast: 600;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #0d1117;
+  --color-surface: #161b22;
+  --color-surface-2: #1f2630;
+  --color-overlay: rgb(0 0 0 / 0.6);
+
+  --color-border: #2d3643;
+  --color-border-strong: #6b7686;
+
+  --color-text: #e6eaf0;
+  --color-text-muted: #aab4c3;
+  --color-text-subtle: #8d98a8;
+  --color-link: #8ab8ff;
+
+  --color-primary: #6ea8fe;
+  --color-primary-hover: #8ab8ff;
+  --color-primary-active: #a8c9ff;
+  --color-on-primary: #0a1428;
+  --color-primary-soft: #16284d;
+  --color-on-primary-soft: #c7dbff;
+
+  --color-success: #4ade80;
+  --color-on-success: #052e16;
+  --color-success-soft: #0b2e1a;
+  --color-on-success-soft: #bbf7d0;
+
+  --color-danger: #f87171;
+  --color-on-danger: #2a0707;
+  --color-danger-soft: #3b1214;
+  --color-on-danger-soft: #fecaca;
+
+  --color-warning: #fbbf24;
+  --color-on-warning: #1f1300;
+  --color-warning-soft: #3a2606;
+  --color-on-warning-soft: #fde68a;
+
+  --color-accent: #fbbf24;
+  --color-on-accent: #1f1300;
+
+  --color-focus: #6ea8fe;
+
+  --color-term-underline: #8ab8ff;
+  --color-highlight: #854d0e;
+  --color-on-highlight: #fef9c3;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 4px 12px rgb(0 0 0 / 0.45);
+  --shadow-3: 0 12px 32px rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0ms;
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --duration-celebrate: 0ms;
+  }
+}
