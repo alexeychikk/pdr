@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { paths, refHref } from '../../app/paths';
 import { Button } from '../../components/Button/Button';
+import { useQuizKeys } from '../../components/Quiz/useQuizKeys';
 import { RichText } from '../../components/RichText/RichText';
+import { RuleLinks } from '../../components/RuleLinks/RuleLinks';
 import { mediaUrl, regulator } from '../../content/load';
 import type { RegulatorSignal } from '../../content/schema';
 import { useProgressStore } from '../../progress/store';
@@ -18,7 +20,7 @@ import {
   type Direction,
   type RegulatorSide,
 } from './signals';
-import { ModeSwitch, RuleLinks } from './TrainerParts';
+import { ModeSwitch } from './TrainerParts';
 import styles from './trainers.module.css';
 
 const APPROACH: Record<RegulatorSide, string> = {
@@ -158,14 +160,35 @@ function QuizRound({ round, onAnswer }: { round: Round; onAnswer: (correct: bool
   const [chosen, setChosen] = useState<Direction[]>([]);
   const [checked, setChecked] = useState(false);
   const allowed = allowedDirections(round.signal.id, round.side);
+  const check = () => {
+    if (checked) return;
+    setChecked(true);
+    onAnswer(sameDirections(chosen, allowed));
+  };
+  const toggle = (direction: Direction) => {
+    setChosen((current) =>
+      current.includes(direction)
+        ? current.filter((value) => value !== direction)
+        : [...current, direction],
+    );
+  };
+  useQuizKeys(
+    checked
+      ? {}
+      : {
+          onPrimary: check,
+          onNumber: (index) => {
+            const item = DIRECTIONS[index];
+            if (item) toggle(item.direction);
+          },
+        },
+  );
   return (
     <form
       className={styles.choiceForm}
       onSubmit={(event) => {
         event.preventDefault();
-        if (checked) return;
-        setChecked(true);
-        onAnswer(sameDirections(chosen, allowed));
+        check();
       }}
     >
       <fieldset className={styles.choices} data-columns={2} disabled={checked}>
@@ -188,11 +211,7 @@ function QuizRound({ round, onAnswer }: { round: Round; onAnswer: (correct: bool
                 type="checkbox"
                 checked={selected}
                 onChange={() => {
-                  setChosen((current) =>
-                    selected
-                      ? current.filter((value) => value !== item.direction)
-                      : [...current, item.direction],
-                  );
+                  toggle(item.direction);
                 }}
               />
               <span className={styles.marker} aria-hidden="true">

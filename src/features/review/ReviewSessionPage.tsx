@@ -1,14 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { Link, useLoaderData, useSearchParams } from 'react-router';
 import { paths } from '../../app/paths';
 import { Button, ButtonLink } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
 import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
 import { RichText } from '../../components/RichText/RichText';
-import { previewInterval, reviewItem, type ReviewGrade } from '../../progress/srs';
+import { RuleLinks } from '../../components/RuleLinks/RuleLinks';
+import {
+  newItemsLeftToday,
+  previewInterval,
+  reviewItem,
+  type ReviewGrade,
+} from '../../progress/srs';
 import { useProgressStore } from '../../progress/store';
-import { CARD_FORMS, intervalLabel, plural } from './labels';
-import { dueForecast, sessionOrder, todayQueue } from './queue';
+import { DailyLimitNote } from './DailyLimitNote';
+import { CARD_FORMS, intervalLabel, plural, upcomingDayLabels } from './labels';
+import { nextReviewDay, sessionOrder, todayQueue } from './queue';
 import { loadReviewCatalog } from './reviewData';
 import type { ReviewCard } from './reviewItems';
 import styles from './review.module.css';
@@ -32,16 +39,25 @@ function isTyping(target: EventTarget | null): boolean {
   );
 }
 
-function CardFace({ card, flipped }: { card: ReviewCard; flipped: boolean }) {
+function CardFace({
+  card,
+  flipped,
+  answerRef,
+}: {
+  card: ReviewCard;
+  flipped: boolean;
+  answerRef: RefObject<HTMLDivElement | null>;
+}) {
   return (
     <div className={styles.flashcard} data-flipped={flipped}>
       <p className={styles.overline}>{card.prompt}</p>
       {card.media && <img className={styles.cardImage} src={card.media.url} alt={card.media.alt} />}
       {card.front && <RichText text={card.front} className={styles.cardFront} plainRefs />}
       {flipped ? (
-        <div className={styles.cardBack} aria-live="polite">
+        <div ref={answerRef} className={styles.cardBack} tabIndex={-1}>
           {card.answerTitle && <p className={styles.answerTitle}>{card.answerTitle}</p>}
           <RichText text={card.back} />
+          <RuleLinks refs={card.refs} />
         </div>
       ) : (
         <p className={styles.hint}>Згадайте відповідь, а тоді перевірте себе</p>
@@ -63,6 +79,8 @@ export function ReviewSessionPage() {
   const [tally, setTally] = useState<Tally>({ known: 0, unknown: 0 });
   const srs = useProgressStore((state) => state.progress.srs);
   const heading = useRef<HTMLHeadingElement>(null);
+  const answer = useRef<HTMLDivElement>(null);
+  const showAnswer = useRef<HTMLButtonElement>(null);
   const key = order[position];
   const card = key === undefined ? undefined : catalog.cards.get(key);
   const finished = position >= order.length;
@@ -113,6 +131,11 @@ export function ReviewSessionPage() {
     if (finished) heading.current?.focus();
   }, [finished]);
 
+  useEffect(() => {
+    if (flipped) answer.current?.focus();
+    else if (position > 0) showAnswer.current?.focus();
+  }, [flipped, position]);
+
   const title = deck ? `Повторення: ${deck.title}` : 'Повторення';
 
   if (order.length === 0) {
@@ -120,6 +143,9 @@ export function ReviewSessionPage() {
       <section className={styles.session}>
         <h1>{title}</h1>
         <p>На сьогодні все повторено 🎉</p>
+        {newItemsLeftToday(useProgressStore.getState().progress, new Date()) === 0 && (
+          <DailyLimitNote />
+        )}
         <ButtonLink variant="primary" to={paths.review()}>
           До практики
         </ButtonLink>
@@ -128,7 +154,9 @@ export function ReviewSessionPage() {
   }
 
   if (finished || !card) {
-    const tomorrow = dueForecast(srs, catalog.keys, new Date(), 1)[0] ?? 0;
+    const now = new Date();
+    const next = nextReviewDay(srs, catalog.keys, now);
+    const nextLabel = next && upcomingDayLabels(now, next.offset + 1)[next.offset];
     return (
       <section className={styles.session}>
         <h1 ref={heading} tabIndex={-1}>
@@ -138,7 +166,11 @@ export function ReviewSessionPage() {
           Знаю {tally.known} · Не знаю {tally.unknown} · +
           {(tally.known + tally.unknown) * REVIEW_XP} XP
         </p>
-        <p className={styles.meta}>Наступне повторення: завтра, {plural(tomorrow, CARD_FORMS)}</p>
+        {next && (
+          <p className={styles.meta}>
+            Наступне повторення: {nextLabel}, {plural(next.count, CARD_FORMS)}
+          </p>
+        )}
         <ButtonLink variant="primary" to={paths.review()}>
           До практики
         </ButtonLink>
@@ -160,7 +192,12 @@ export function ReviewSessionPage() {
         </span>
       </header>
       <h1 className={styles.visuallyHidden}>{title}</h1>
-      <CardFace key={`${card.key}-${String(position)}`} card={card} flipped={flipped} />
+      <CardFace
+        key={`${card.key}-${String(position)}`}
+        card={card}
+        flipped={flipped}
+        answerRef={answer}
+      />
       {flipped ? (
         <div className={styles.grades}>
           <div className={styles.grade}>
@@ -196,6 +233,7 @@ export function ReviewSessionPage() {
         </div>
       ) : (
         <Button
+          ref={showAnswer}
           variant="primary"
           size="lg"
           block
