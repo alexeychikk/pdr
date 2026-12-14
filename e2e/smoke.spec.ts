@@ -8,8 +8,18 @@ test('course map loads and navigates to the rules', async ({ page }) => {
 
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Карта курсу' })).toBeVisible();
-  await page.getByRole('navigation').getByRole('link', { name: 'Правила' }).click();
+  await expect(
+    page.getByRole('list', { name: 'Модулі курсу' }).getByText('Заблоковано').first(),
+  ).toBeVisible();
+  await page
+    .getByRole('navigation', { name: 'Основна навігація' })
+    .getByRole('link', { name: 'Правила' })
+    .click();
   await expect(page).toHaveURL(/\/rules$/);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Правила дорожнього руху' }),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: /Загальні положення/ })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -18,10 +28,17 @@ test('deep links render the app shell', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Дорожній знак' })).toBeVisible();
 });
 
-test('theme follows the stored preference before first paint', async ({ page }) => {
+test('theme follows the stored preference and the settings switch', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('pdr.theme', 'dark');
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem('pdr.theme', 'dark');
+      sessionStorage.setItem('seeded', '1');
+    }
   });
-  await page.goto('/');
+  await page.goto('/settings');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByText('Світла', { exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
