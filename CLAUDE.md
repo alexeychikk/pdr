@@ -110,6 +110,10 @@ Everything lives in `src/content/data/` as JSON validated by the schemas in
   a rules section whose `rules/NN.json` does not exist is only a warning.
 - To add content: edit/add the JSON file, add media files (`pnpm media:optimize`), run
   `pnpm content:coverage`, and keep `pnpm content:validate` at zero errors.
+- Coverage: every rule point of a module's sections needs a lesson step and a card or question;
+  repealed points («Виключено…») are skipped. Signs and markings need a lesson mention only —
+  the recognition trainer generates their practice from the catalogs, so don't write
+  «name this sign» questions; write situational ones instead.
 - Catalogs (`catalog/*.json`) are complete for sections 33/34 and points 8.7–8.9; sources, licenses
   and required attributions of texts and images are in `docs/content-sources.md` — update it with
   every new image set. `basics.json` is a sample to be replaced by the full content.
