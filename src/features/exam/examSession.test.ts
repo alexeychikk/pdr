@@ -7,6 +7,7 @@ import {
   attemptId,
   EXAM_DURATION_MS,
   EXAM_QUESTION_COUNT,
+  examOutcome,
   examPool,
   finishExam,
   goToNextOpen,
@@ -97,6 +98,18 @@ describe('exam run', () => {
       passed: false,
       reason: 'too-many-mistakes',
     });
+  });
+
+  it('ends the run on the third mistake before asking to finish when all are answered', () => {
+    let run = startExam(ids, start, true);
+    run.questionIds.slice(0, 19).forEach((_, index) => {
+      run = answerExamQuestion({ ...run, current: index }, index >= 17 ? false : true);
+    });
+    expect(examOutcome(run, questions)).toBeUndefined();
+    const allAnswered = answerExamQuestion({ ...run, current: 19 }, true);
+    expect(examOutcome(allAnswered, questions)).toBe('all-answered');
+    const tooMany = answerExamQuestion({ ...run, current: 19 }, false);
+    expect(examOutcome(tooMany, questions)).toBe('too-many-mistakes');
   });
 
   it('counts unanswered questions as mistakes and fails on timeout', () => {
