@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CATALOG_QUIZ_MODES, catalogTrainerId } from '../src/features/trainers/catalogTrainers';
 import { describe as describeText, pageFiles, renderPage, staticPages } from './static-pages';
 
 const root = join(import.meta.dirname, '..');
@@ -29,8 +28,8 @@ describe('staticPages', () => {
 
   it('lists the review session and every trainer', () => {
     const paths = pages.map((page) => page.path);
-    const trainers = (['sign', 'mark'] as const).flatMap((kind) =>
-      CATALOG_QUIZ_MODES.map(({ mode }) => `/trainers/${catalogTrainerId(kind, mode)}`),
+    const trainers = ['signs', 'markings'].flatMap((kind) =>
+      ['meaning', 'find', 'group'].map((mode) => `/trainers/${kind}-${mode}`),
     );
     expect(paths).toEqual(
       expect.arrayContaining([
