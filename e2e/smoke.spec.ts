@@ -25,7 +25,7 @@ test('course map loads and navigates to the rules', async ({ page }) => {
 
 test('deep links render the app shell', async ({ page }) => {
   await page.goto('/signs/2.1');
-  await expect(page.getByRole('heading', { level: 1, name: 'Дорожній знак' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Дати дорогу' })).toBeVisible();
 });
 
 test('theme follows the stored preference and the settings switch', async ({ page }) => {

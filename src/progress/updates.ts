@@ -7,11 +7,11 @@ import type { DailyActivity, Progress } from './schema';
 /** Consecutive correct answers in the mistakes mode that take a question out of the queue. */
 export const MISTAKE_CLEAR_STREAK = 2;
 
-function touch(progress: Progress, now: Date): Progress {
+export function touch(progress: Progress, now: Date): Progress {
   return { ...progress, updatedAt: now.toISOString() };
 }
 
-function withDaily(
+export function withDaily(
   progress: Progress,
   now: Date,
   change: (day: DailyActivity) => DailyActivity,

@@ -1,5 +1,12 @@
 import { parseRef, type Ref } from '../content/schema';
 
+function withQuery(path: string, params: Record<string, string | undefined>): string {
+  const query = new URLSearchParams(
+    Object.entries(params).filter((entry): entry is [string, string] => entry[1] !== undefined),
+  ).toString();
+  return query ? `${path}?${query}` : path;
+}
+
 /** Every in-app URL is built here so links stay consistent across features. */
 export const paths = {
   home: () => '/',
@@ -11,15 +18,18 @@ export const paths = {
   rulePoint: (pointId: string) => `/rules/${pointId.split('.')[0] ?? ''}#p${pointId}`,
   glossary: () => '/glossary',
   term: (termId: string) => `/glossary#${termId}`,
-  signs: () => '/signs',
+  signs: (group?: string) => withQuery('/signs', { group }),
   sign: (signId: string) => `/signs/${signId}`,
-  markings: () => '/markings',
+  markings: (group?: string) => withQuery('/markings', { group }),
   marking: (markingId: string) => `/markings/${markingId}`,
   signals: () => '/signals',
   signal: (kind: 'light' | 'reg', id: string) => `/signals#${kind}-${id}`,
   search: (query?: string) => (query ? `/search?q=${encodeURIComponent(query)}` : '/search'),
   review: () => '/review',
-  trainer: (trainer: string) => `/trainers/${trainer}`,
+  reviewSession: (deck?: string) =>
+    deck ? `/review/session?deck=${encodeURIComponent(deck)}` : '/review/session',
+  trainer: (trainer: string, params: { group?: string | undefined; mode?: 'quiz' } = {}) =>
+    withQuery(`/trainers/${trainer}`, params),
   topicTests: () => '/tests',
   exam: () => '/exam',
   examRun: () => '/exam/run',

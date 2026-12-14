@@ -1,7 +1,8 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { loadAllModuleContent, loadAllSections } from '../content/load';
 import { createEmptyProgress } from '../progress/schema';
 import { flushProgress, useProgressStore } from '../progress/store';
 import { routes } from './routes';
@@ -13,13 +14,28 @@ function renderAt(path: string) {
 }
 
 const TIMEOUT = { timeout: 5000 };
+const WARM_UP_TIMEOUT_MS = 60_000;
+const TEST_TIMEOUT_MS = 15_000;
+
+async function loadLazyRoutes(routeObjects: RouteObject[]): Promise<void> {
+  await Promise.all(
+    routeObjects.map(async (route) => {
+      if (typeof route.lazy === 'function') await route.lazy();
+      await loadLazyRoutes(route.children ?? []);
+    }),
+  );
+}
+
+beforeAll(async () => {
+  await Promise.all([loadLazyRoutes(routes), loadAllSections(), loadAllModuleContent()]);
+}, WARM_UP_TIMEOUT_MS);
 
 beforeEach(() => {
   localStorage.clear();
   useProgressStore.setState({ progress: createEmptyProgress() });
 });
 
-describe('routes', () => {
+describe('routes', { timeout: TEST_TIMEOUT_MS }, () => {
   it('shows the course map with module states at the root', async () => {
     renderAt('/');
     expect(
