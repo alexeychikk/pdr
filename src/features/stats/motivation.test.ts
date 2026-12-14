@@ -11,7 +11,7 @@ import {
 } from './achievements';
 import { levelFor, totalXp } from './level';
 import { nextStep } from './nextStep';
-import { examReadiness } from './readiness';
+import { examCorrect, examReadiness } from './readiness';
 import { topicAccuracies, weakTopics } from './topics';
 
 const now = new Date('2026-12-14T10:00:00Z');
@@ -21,12 +21,13 @@ const context: AchievementContext = {
   signGroups: [{ id: '2', title: 'Пріоритет', refs: ['sign:2.1', 'sign:2.2'] }],
 };
 
-function exam(mistakes: number, passed = mistakes <= 2): ExamAttempt {
+function exam(mistakes: number, passed = mistakes <= 2, answered = 20): ExamAttempt {
+  const questionIds = Array.from({ length: 20 }, (_, index) => `q${String(index)}`);
   return {
     startedAt: now.toISOString(),
     finishedAt: now.toISOString(),
-    questionIds: Array.from({ length: 20 }, (_, index) => `q${String(index)}`),
-    answers: {},
+    questionIds,
+    answers: Object.fromEntries(questionIds.slice(0, answered).map((id) => [id, 'a'])),
     mistakes,
     passed,
     reason: passed ? 'finished' : 'too-many-mistakes',
@@ -126,6 +127,13 @@ describe('exam readiness', () => {
     const readiness = examReadiness([exam(20, false), exam(2), exam(0), exam(4, false)], 1, 2);
     expect(readiness.examScore).toBeCloseTo((18 + 20 + 16) / 60);
     expect(readiness.percent).toBe(Math.round((0.7 * (54 / 60) + 0.3 * 0.5) * 100));
+  });
+
+  it('counts unanswered questions of a stopped exam as wrong', () => {
+    const stopped = exam(3, false, 3);
+    expect(examCorrect(stopped)).toBe(0);
+    expect(examCorrect(exam(3, false, 10))).toBe(7);
+    expect(examReadiness([stopped], 0, 2).examScore).toBe(0);
   });
 });
 
