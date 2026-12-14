@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="uk" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1d4ed8" />
+    <link rel="icon" href="/pdr/icons/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/pdr/icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/pdr/icons/apple-touch-icon.png" />
+    <title>Тест модуля «Інформаційні знаки, знаки сервісу і таблички» — ПДР з нуля</title>
+    <meta name="description" content="Тест модуля «Інформаційні знаки, знаки сервісу і таблички» з поясненнями. Режими руху, населені пункти, сервіс і таблички до знаків." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:site_name" content="ПДР з нуля" />
+    <meta property="og:title" content="Тест модуля «Інформаційні знаки, знаки сервісу і таблички» — ПДР з нуля" />
+    <meta property="og:description" content="Тест модуля «Інформаційні знаки, знаки сервісу і таблички» з поясненнями. Режими руху, населені пункти, сервіс і таблички до знаків." />
+    <meta name="twitter:card" content="summary" />
+    <script>
+      (function () {
+        var KEY = 'pdr.theme';
+        var media = window.matchMedia('(prefers-color-scheme: dark)');
+        function preference() {
+          try {
+            var value = localStorage.getItem(KEY);
+            return value === 'light' || value === 'dark' ? value : 'system';
+          } catch (e) {
+            return 'system';
+          }
+        }
+        function apply() {
+          var pref = preference();
+          var theme = pref === 'system' ? (media.matches ? 'dark' : 'light') : pref;
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+        apply();
+        media.addEventListener('change', apply);
+        window.addEventListener('storage', function (event) {
+          if (event.key === KEY) apply();
+        });
+        window.__pdrApplyTheme = apply;
+      })();
+    </script>
+    <script type="module" crossorigin src="/pdr/assets/index-BbLGKpbo.js"></script>
+    <link rel="modulepreload" crossorigin href="/pdr/assets/rolldown-runtime-BLXQ4ufn.js">
+    <link rel="modulepreload" crossorigin href="/pdr/assets/vendor-weJzAiw9.js">
+    <link rel="modulepreload" crossorigin href="/pdr/assets/shell-CDPGVsPF.js">
+    <link rel="stylesheet" crossorigin href="/pdr/assets/shell-B8ZqtDFe.css">
+    <link rel="stylesheet" crossorigin href="/pdr/assets/index-C_8VlfI0.css">
+    <link rel="modulepreload" crossorigin href="/pdr/assets/contentIndex-4tdlBUnW.js">
+    <link rel="modulepreload" crossorigin href="/pdr/assets/load-Bap3CCXX.js">
+  <link rel="manifest" href="/pdr/manifest.webmanifest"></head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
