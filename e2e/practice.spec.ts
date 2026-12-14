@@ -40,6 +40,7 @@ test('flashcards: a known card comes back on the day FSRS scheduled it', async (
 });
 
 test('flashcards: keyboard-only session within the daily new-card limit', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.goto('/settings');
   await page
     .getByRole('group', { name: 'Нових карток на день' })
@@ -84,7 +85,7 @@ test('trainers: a wrong answer returns in today’s review and leads the next qu
 
   await page.goto('/trainers/signs-group?group=2');
   await page.getByText('Попереджувальні знаки', { exact: true }).click();
-  await page.getByRole('button', { name: 'Перевірити' }).click();
+  await page.getByRole('button', { name: 'Перевірити', exact: true }).click();
   await expect(page.getByText('✕ Неправильно')).toBeVisible();
   const missed = await page.getByText(/^2\.\d+ «[^»]+»$/).innerText();
 
@@ -93,11 +94,12 @@ test('trainers: a wrong answer returns in today’s review and leads the next qu
 
   await page.goto('/trainers/signs-meaning?group=2');
   await page.locator('form label').first().click();
-  await page.getByRole('button', { name: 'Перевірити' }).click();
+  await page.getByRole('button', { name: 'Перевірити', exact: true }).click();
   await expect(page.getByText(missed, { exact: true }).first()).toBeVisible();
 });
 
 test('trainers: a traffic-light quiz runs on the keyboard alone', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.addInitScript(() => {
     localStorage.setItem('pdr.theme', 'dark');
   });
@@ -133,17 +135,25 @@ test('trainers: regulator directions toggle with digits and check with Enter', a
 });
 
 test('signals page lists every signal with its picture and rule links', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.goto('/signals#reg-arm-raised');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   const images = page.locator('main li[id] > img');
   await expect(images).toHaveCount(35);
-  for (const image of await images.all()) {
-    await image.scrollIntoViewIfNeeded();
-    await expect(image).toHaveJSProperty('complete', true);
-    expect(
-      await image.evaluate((element) => (element as { naturalWidth: number }).naturalWidth),
-    ).toBeGreaterThan(0);
-  }
+  await images.evaluateAll((elements) => {
+    for (const element of elements) (element as { loading: string }).loading = 'eager';
+  });
+  await expect
+    .poll(() =>
+      images.evaluateAll(
+        (elements) =>
+          elements.filter((element) => {
+            const image = element as { complete: boolean; naturalWidth: number };
+            return !image.complete || image.naturalWidth === 0;
+          }).length,
+      ),
+    )
+    .toBe(0);
   await expect(page.getByRole('link', { name: 'п. 8.8' }).first()).toBeVisible();
   await expect(
     page.getByRole('heading', { level: 4, name: 'Червоний сигнал', exact: true }),

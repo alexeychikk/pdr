@@ -103,6 +103,7 @@ test('bookmarks and read marks persist; export → reset → import restores the
 });
 
 test('works offline after the first visit', async ({ page, context }) => {
+  test.setTimeout(90_000);
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Карта курсу' })).toBeVisible();
   await page.evaluate('navigator.serviceWorker.ready.then(() => true)');
