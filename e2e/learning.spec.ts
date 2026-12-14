@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { answerPractice, chooseAnswer, completeLesson, currentQuestionId } from './quiz';
+import {
+  answerPractice,
+  checkPractice,
+  chooseAnswer,
+  completeLesson,
+  currentQuestionId,
+} from './quiz';
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -75,8 +81,10 @@ test('mistakes leave the queue after two correct answers in a row', async ({ pag
   await expect(page.getByText(/Виправлено 0 з 1, у черзі лишилось 1/)).toBeVisible();
 
   await page.goto('/mistakes/session');
-  await answerPractice(page);
+  await checkPractice(page);
   await expect(page.getByText('Помилку виправлено +3 XP')).toBeVisible();
+  await expect(page.getByText('+5 XP')).toBeVisible();
+  await page.getByRole('button', { name: 'Далі' }).click();
   await expect(page.getByText(/Виправлено 1 з 1, у черзі лишилось 0/)).toBeVisible();
   await page.goto('/mistakes');
   await expect(page.getByRole('heading', { name: /Помилок немає/ })).toBeVisible();

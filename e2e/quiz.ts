@@ -77,8 +77,8 @@ export async function chooseAnswer(page: Page, correct = true): Promise<Question
   return question;
 }
 
-/** Answers the practice question on screen (with immediate feedback) and continues. */
-export async function answerPractice(page: Page, correct = true): Promise<void> {
+/** Answers the practice question on screen and waits for the feedback. */
+export async function checkPractice(page: Page, correct = true): Promise<void> {
   const question = await chooseAnswer(page, correct);
   if (question.type !== 'boolean') {
     await page.getByRole('button', { name: 'Перевірити' }).click();
@@ -86,6 +86,11 @@ export async function answerPractice(page: Page, correct = true): Promise<void> 
   await expect(
     page.getByRole('heading', { name: correct ? /Правильно!/ : /Неправильно|Майже!/ }),
   ).toBeVisible();
+}
+
+/** Answers the practice question on screen (with immediate feedback) and continues. */
+export async function answerPractice(page: Page, correct = true): Promise<void> {
+  await checkPractice(page, correct);
   await page.getByRole('button', { name: correct ? 'Далі' : 'Зрозуміло' }).click();
 }
 
