@@ -14,8 +14,9 @@ Status: accepted (2026-12-14)
   `mark:1.1`, `term:<slug>`, `light:<slug>`, `reg:<slug>` — both in `refs` arrays and inline in rich
   text as `[label](kind:id)`. The validator fails on any ref that does not resolve.
 - Rule point ids are their official numbers and are globally unique because they start with the
-  section number. Sections 33 (signs) and 34 (markings) list entries whose codes clash with point
-  numbers (`1.1`), so those entries live only in the catalogs; the section files keep their intro.
+  section number. Sections 33 (signs) and 34 (markings) keep their official text as points
+  (`33.1`…`33.7` per sign group); the individual signs and markings, whose codes clash with point
+  numbers (`1.1`), live only in the catalogs.
 - Learning item ids are `<moduleId>.<slug>`, globally unique and never reused: learner progress is
   keyed by them.
 - Rich text is plain text with `[label](ref)` links, `**emphasis**` and blank-line paragraphs —

@@ -2,24 +2,42 @@ import { z } from 'zod';
 import { mediaPathSchema, rulePointIdSchema, slugSchema } from './refs';
 import { richTextSchema } from './richText';
 
+/** Date a text was taken from its source, `YYYY-MM-DD`. */
+const retrievedAtSchema = z.iso.date();
+
 export const rulePointItemSchema = z.object({
   /** Sub-item label as printed in the rules: `а`, `б`, `1`. */
   label: z.string().min(1),
   text: richTextSchema,
+  /** Illustrations of the sub-item (tables, plates), shown after its text. */
+  images: z.array(mediaPathSchema).optional(),
+});
+
+export const videoSchema = z.object({
+  youtubeId: z.string().regex(/^[\w-]{11}$/),
+  title: z.string().min(1),
 });
 
 export const rulePointSchema = z.object({
   /** Global, unique rule point number: `10.3`, `8.7.3`. Must start with the section number. */
   id: rulePointIdSchema,
+  /** Text before the sub-items (the whole point when it has none). */
   text: richTextSchema,
   items: z.array(rulePointItemSchema).optional(),
+  /** Paragraphs that follow the sub-items. */
+  tail: richTextSchema.optional(),
+  /** «Примітка» / «Примітки» of the point. */
   note: richTextSchema.optional(),
-  image: mediaPathSchema.optional(),
+  /** Illustrations of the point, shown after its text. */
+  images: z.array(mediaPathSchema).optional(),
+  /** Videos the source publishes for the point (section 35). */
+  videos: z.array(videoSchema).optional(),
 });
 
 /**
  * One section of the rules (`rules/NN.json`). Sections 33 (signs) and 34 (markings) have
- * kind `signs` / `markings`: their list lives in the catalog, the section holds only its intro.
+ * kind `signs` / `markings`: their points hold the official text per sign group / marking kind,
+ * while the per-sign entries with images live in the catalogs (their codes clash with point ids).
  */
 export const rulesSectionSchema = z
   .object({
@@ -29,14 +47,9 @@ export const rulesSectionSchema = z
     intro: z.array(richTextSchema).default([]),
     points: z.array(rulePointSchema),
     sourceUrl: z.url(),
+    retrievedAt: retrievedAtSchema.optional(),
   })
   .superRefine((section, ctx) => {
-    if (section.kind !== 'rules' && section.points.length > 0) {
-      ctx.addIssue({
-        code: 'custom',
-        message: `Розділ ${section.number}: пункти знаків/розмітки зберігаються в каталозі`,
-      });
-    }
     section.points.forEach((point, index) => {
       if (!point.id.startsWith(`${section.number}.`)) {
         ctx.addIssue({
@@ -58,9 +71,14 @@ export const glossaryTermSchema = z.object({
   ref: z.string().regex(/^p:\d{1,2}(\.\d+)+$/),
 });
 
-export const glossarySchema = z.object({ terms: z.array(glossaryTermSchema) });
+export const glossarySchema = z.object({
+  sourceUrl: z.url().optional(),
+  retrievedAt: retrievedAtSchema.optional(),
+  terms: z.array(glossaryTermSchema),
+});
 
 export type RulePoint = z.infer<typeof rulePointSchema>;
 export type RulesSection = z.infer<typeof rulesSectionSchema>;
+export type Video = z.infer<typeof videoSchema>;
 export type GlossaryTerm = z.infer<typeof glossaryTermSchema>;
 export type Glossary = z.infer<typeof glossarySchema>;

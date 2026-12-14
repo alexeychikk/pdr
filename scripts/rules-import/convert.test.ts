@@ -1,0 +1,175 @@
+import { describe, expect, it } from 'vitest';
+import { convertInline, convertSnapshot, slugify, termForms, type Snapshot } from './convert';
+
+const targets = {
+  points: new Set(['1.1', '10.3', '33.2']),
+  signs: new Set(['5.16', '3.15', '3.16']),
+  markings: new Set(['1.1']),
+};
+
+function snapshotOf(sections: Snapshot['sections']): Snapshot {
+  return {
+    sourceUrl: 'https://pdr.infotech.gov.ua/theory/rules/{1…35}',
+    retrievedAt: '2026-12-14',
+    sections,
+    videoTitles: { UUTh_QjgfcA: 'Перша допомога - базові дії' },
+  };
+}
+
+describe('convertInline', () => {
+  it('turns source markup into refs', () => {
+    expect(
+      convertInline(
+        'Див. пункт {10.3|TRI_10.3}, розділ {11|TRT_11}, знак {5.16|RSS_5.16|https://x/RSS_5_16.png}, розмітку {1.1|RMM_1.1|https://x/a.png} і {знаки пріоритету|RSC_2}.',
+        '1.1',
+        targets,
+      ),
+    ).toBe(
+      'Див. пункт [10.3](p:10.3), розділ [11](sec:11), знак [5.16](sign:5.16), розмітку [1.1](mark:1.1) і [знаки пріоритету](p:33.2).',
+    );
+  });
+
+  it('keeps a link to the containing point as plain text, bold kept', () => {
+    expect(convertInline('**{Знаки пріоритету|RSC_2}**', '33.2', targets)).toBe(
+      '**Знаки пріоритету**',
+    );
+  });
+
+  it('takes the sign code from the label when the source id is mistyped', () => {
+    expect(convertInline('{7.29.6 «Напрямок»|RSS_7.7.29.6}', '33.7', targets)).toBe(
+      '[7.29.6 «Напрямок»](sign:7.29.6)',
+    );
+  });
+
+  it('drops bold around a link, which rich text cannot nest', () => {
+    expect(convertInline('**{Знаки|RSC_2}** далі', '1.1', targets)).toBe('[Знаки](p:33.2) далі');
+  });
+
+  it('reports markup pointing nowhere and keeps its label', () => {
+    const problems: string[] = [];
+    expect(convertInline('пункт {9.9|TRI_9.9}', '1.1', targets, problems)).toBe('пункт 9.9');
+    expect(problems).toEqual(['1.1: невідома розмітка {9.9|TRI_9.9}']);
+  });
+
+  it('strips external links and fixes quotes, apostrophes and dashes', () => {
+    expect(
+      convertInline(
+        'Закон [“Про дорожній рух”](https://zakon.rada.gov.ua/x) - об\'єкт "Місце зупинки" , так',
+        '1.1',
+        targets,
+      ),
+    ).toBe('Закон «Про дорожній рух» — об’єкт «Місце зупинки», так');
+  });
+
+  it('links plain mentions of existing points, signs and markings only', () => {
+    expect(
+      convertInline(
+        'згідно з пунктом 10.3, знаки 3.15 та 3.16, розмітки 1.1, пункту 99.1, знак 9.9, 1,5 м',
+        '1.1',
+        targets,
+      ),
+    ).toBe(
+      'згідно з пунктом [10.3](p:10.3), знаки [3.15](sign:3.15) та [3.16](sign:3.16), розмітки [1.1](mark:1.1), пункту 99.1, знак 9.9, 1,5 м',
+    );
+  });
+});
+
+describe('convertSnapshot', () => {
+  const result = convertSnapshot(
+    snapshotOf([
+      {
+        number: 1,
+        title: "Обов'язки",
+        points: [
+          {
+            number: '1.1',
+            content:
+              'Водій повинен:\r\n\r\nа)перше;\r\n\r\nпродовження першого;\r\n\r\nб) друге:\r\n![](https://x/table.png)\r\n\r\nПісля підпунктів.\r\n\r\nДетальніше про {знаки|RSC_2}\r\n\r\n**Примітка.** Текст примітки.\r\n\r\n\n\t\r\n',
+          },
+          {
+            number: '1.10',
+            content:
+              'Терміни, що наведені у цих Правилах, мають таке значення:\r\n\r\n**Автомагістраль** — автомобільна дорога, що:\r\n\r\n- має розділювальну смугу;\r\n- позначена знаком.\r\n\r\n**Особа, яка рухається в кріслі колісному** - особа з інвалідністю.',
+          },
+        ],
+      },
+      {
+        number: 35,
+        title: 'Медицина',
+        points: [
+          { number: '35.1', content: '#(https://www.youtube.com/embed/UUTh_QjgfcA?si=x)\n\t\r\n' },
+        ],
+      },
+    ]),
+  );
+
+  it('splits a point into text, sub-items with images, tail and note', () => {
+    expect(result.sections[0]?.points[0]).toEqual({
+      id: '1.1',
+      text: 'Водій повинен:',
+      items: [
+        { label: 'а', text: 'перше;\n\nпродовження першого;' },
+        { label: 'б', text: 'друге:', images: ['illustrations/rule-1-1-1.png'] },
+      ],
+      tail: 'Після підпунктів.',
+      note: 'Текст примітки.',
+    });
+    expect(result.images).toEqual([
+      { url: 'https://x/table.png', path: 'illustrations/rule-1-1-1.png' },
+    ]);
+    expect(result.sections[0]?.title).toBe('Обов’язки');
+  });
+
+  it('moves the terms of point 1.10 to the glossary', () => {
+    expect(result.sections[0]?.points[1]).toEqual({
+      id: '1.10',
+      text: 'Терміни, що наведені у цих Правилах, мають таке значення:',
+    });
+    expect(result.terms).toEqual([
+      {
+        id: 'avtomahistral',
+        term: 'Автомагістраль',
+        forms: ['автомагістраль'],
+        definition: 'Автомобільна дорога, що:\n– має розділювальну смугу;\n– позначена знаком.',
+        ref: 'p:1.10',
+      },
+      {
+        id: 'osoba-yaka-rukhaietsia-v-krisli-kolisnomu',
+        term: 'Особа, яка рухається в кріслі колісному',
+        forms: ['особа, яка рухається в кріслі колісному'],
+        definition: 'Особа з інвалідністю.',
+        ref: 'p:1.10',
+      },
+    ]);
+  });
+
+  it('keeps the videos of a video-only point', () => {
+    expect(result.sections[1]?.points[0]?.videos).toEqual([
+      { youtubeId: 'UUTh_QjgfcA', title: 'Перша допомога — базові дії' },
+    ]);
+    expect(result.problems).toEqual([]);
+  });
+});
+
+describe('glossary ids and forms', () => {
+  it('transliterates by the official Ukrainian system', () => {
+    expect(slugify('Велосипедист')).toBe('velosypedyst');
+    expect(slugify('Дорожньо-транспортна пригода')).toBe('dorozhno-transportna-pryhoda');
+    expect(slugify('Шляхопровід')).toBe('shliakhoprovid');
+  });
+
+  it('collects alternative names and short abbreviations', () => {
+    expect(termForms('Автомобільна дорога, вулиця (дорога)')).toEqual([
+      'автомобільна дорога',
+      'вулиця',
+      'дорога',
+    ]);
+    expect(termForms('Дорожньо-транспортна пригода (ДТП)')).toEqual([
+      'дорожньо-транспортна пригода',
+      'дтп',
+    ]);
+    expect(termForms('Край проїзної частини (для нерейкових транспортних засобів)')).toEqual([
+      'край проїзної частини',
+    ]);
+  });
+});

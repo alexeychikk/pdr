@@ -21,7 +21,8 @@
     "content:validate": "tsx scripts/validate-content.ts",
     "content:coverage": "tsx scripts/validate-content.ts --coverage",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm content:validate && pnpm test",
-    "deploy:pages": "bash scripts/deploy-pages.sh"
+    "deploy:pages": "bash scripts/deploy-pages.sh",
+    "content:import-rules": "tsx scripts/import-rules.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

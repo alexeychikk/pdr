@@ -71,6 +71,43 @@ describe('content validation', () => {
     expect(errorsOf(files)).toContain('basics.q1: посилання sign:3.1 не існує');
   });
 
+  it('accepts a sign the rules text refers to before the catalog lists it, with a warning', () => {
+    const files = baseFiles();
+    const section = files['rules/01.json'] as { points: Record<string, unknown>[] };
+    section.points.push({ id: '1.3', text: 'Див. [знак 5.1](sign:5.1).' });
+    question(files).explanation = 'Див. [знак 5.1](sign:5.1).';
+    const { bundle } = parseContent(files, ['signs/2.1.svg']);
+    const issues = checkContent(bundle);
+    expect(issues.filter((issue) => issue.severity === 'error')).toEqual([]);
+    expect(issues).toContainEqual(
+      expect.objectContaining({ severity: 'warning', file: 'catalog/signs.json' }),
+    );
+  });
+
+  it('requires catalog entries for media refs', () => {
+    const files = baseFiles();
+    const section = files['rules/01.json'] as { points: Record<string, unknown>[] };
+    section.points.push({ id: '1.3', text: 'Див. [знак 5.1](sign:5.1).' });
+    question(files).media = { ref: 'sign:5.1' };
+    expect(errorsOf(files)).toContain('basics.q1: посилання sign:5.1 не існує');
+  });
+
+  it('checks sub-item texts, tails and images of rule points', () => {
+    const files = baseFiles();
+    const section = files['rules/01.json'] as { points: Record<string, unknown>[] };
+    section.points.push({
+      id: '1.3',
+      text: 'Вступ:',
+      items: [{ label: 'а', text: 'див. [п. 9.9](p:9.9);', images: ['illustrations/x.png'] }],
+      tail: 'Див. [п. 9.8](p:9.8).',
+    });
+    expect(errorsOf(files)).toEqual([
+      'пункт 1.3 а): посилання p:9.9 не існує',
+      'пункт 1.3 а): файл media/illustrations/x.png не знайдено',
+      'пункт 1.3: посилання p:9.8 не існує',
+    ]);
+  });
+
   it('reports a correct answer missing from options', () => {
     const files = baseFiles();
     question(files).answer = 'c';
