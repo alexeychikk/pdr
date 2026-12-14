@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, useLoaderData, useSearchParams } from 'react-router';
 import { paths } from '../../app/paths';
+import { Icon } from '../../components/Icon/Icon';
 import {
   course,
   glossary,
@@ -19,6 +20,7 @@ import {
   type SearchHit,
   type SearchKind,
 } from './searchIndex';
+import { forgetSearch, rememberSearch, useRecentSearches } from './recentSearches';
 import styles from './search.module.css';
 
 let enginePromise: Promise<SearchEngine> | undefined;
@@ -50,6 +52,8 @@ const GROUP_PREVIEW = 5;
 const SNIPPET_RADIUS = 60;
 const DEBOUNCE_MS = 150;
 const SUGGESTIONS = ['обгін', '2.1', 'зупинка', 'пішохідний перехід'];
+const NAV_ITEM = 'data-search-nav';
+const navItemProps = { [NAV_ITEM]: '' };
 
 function Highlighted({ text, terms, radius }: { text: string; terms: string[]; radius?: number }) {
   return (
@@ -67,12 +71,12 @@ function Highlighted({ text, terms, radius }: { text: string; terms: string[]; r
   );
 }
 
-function ResultItem({ hit }: { hit: SearchHit }) {
+function ResultItem({ hit, onOpen }: { hit: SearchHit; onOpen: () => void }) {
   const { document, terms } = hit;
   const image = document.image ? mediaUrl(document.image) : undefined;
   return (
     <li>
-      <Link to={document.href} className={styles.result}>
+      <Link to={document.href} className={styles.result} onClick={onOpen} {...navItemProps}>
         {image && <img src={image} alt="" className={styles.thumb} loading="lazy" />}
         <span className={styles.resultText}>
           <span className={styles.resultTitle}>
@@ -90,7 +94,15 @@ function ResultItem({ hit }: { hit: SearchHit }) {
   );
 }
 
-function ResultGroup({ title, hits }: { title: string; hits: SearchHit[] }) {
+function ResultGroup({
+  title,
+  hits,
+  onOpen,
+}: {
+  title: string;
+  hits: SearchHit[];
+  onOpen: () => void;
+}) {
   const [expanded, setExpanded] = useState(false);
   const shown = expanded ? hits : hits.slice(0, GROUP_PREVIEW);
   return (
@@ -100,7 +112,7 @@ function ResultGroup({ title, hits }: { title: string; hits: SearchHit[] }) {
       </h2>
       <ul className={styles.results}>
         {shown.map((hit) => (
-          <ResultItem key={hit.document.id} hit={hit} />
+          <ResultItem key={hit.document.id} hit={hit} onOpen={onOpen} />
         ))}
       </ul>
       {hits.length > GROUP_PREVIEW && (
@@ -119,12 +131,61 @@ function ResultGroup({ title, hits }: { title: string; hits: SearchHit[] }) {
   );
 }
 
+function RecentSearches({ onRemoved }: { onRemoved: () => void }) {
+  const recent = useRecentSearches();
+  if (recent.length === 0) return null;
+  return (
+    <section className={styles.recent} aria-labelledby="recent-searches-title">
+      <h2 id="recent-searches-title" className={styles.groupTitle}>
+        Нещодавні пошуки
+      </h2>
+      <ul className={styles.recentList}>
+        {recent.map((item) => (
+          <li key={item} className={styles.recentItem}>
+            <Link to={paths.search(item)} className={styles.recentLink} {...navItemProps}>
+              {item}
+            </Link>
+            <button
+              type="button"
+              className={styles.recentRemove}
+              aria-label={`Видалити «${item}» з нещодавніх пошуків`}
+              onClick={() => {
+                forgetSearch(item);
+                onRemoved();
+              }}
+            >
+              <Icon name="close" size={20} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Moves focus between the input and the navigable items of the page with ↑ / ↓. */
+function moveFocus(
+  container: HTMLElement | null,
+  input: HTMLInputElement | null,
+  from: Element,
+  step: 1 | -1,
+): boolean {
+  const items = [...(container?.querySelectorAll<HTMLElement>(`[${NAV_ITEM}]`) ?? [])];
+  if (items.length === 0) return false;
+  const index = from === input ? -1 : items.indexOf(from as HTMLElement);
+  const next = index + step;
+  if (next < 0) input?.focus();
+  else items[Math.min(next, items.length - 1)]?.focus();
+  return true;
+}
+
 export function SearchPage() {
   const engine = useLoaderData<SearchEngine>();
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
   const [input, setInput] = useState(query);
   const inputRef = useRef<HTMLInputElement>(null);
+  const pageRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -149,15 +210,26 @@ export function SearchPage() {
   const results = useMemo(() => search(engine, query), [engine, query]);
   const total = GROUPS.reduce((sum, group) => sum + results[group.kind].length, 0);
   const active = query.trim().length >= MIN_QUERY_LENGTH;
+  const rememberQuery = () => {
+    rememberSearch(query);
+  };
+
+  const onArrowKey = (event: KeyboardEvent<HTMLElement>) => {
+    const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+    const target = event.target as Element;
+    if (step === 0 || (target !== inputRef.current && !target.hasAttribute(NAV_ITEM))) return;
+    if (moveFocus(pageRef.current, inputRef.current, target, step)) event.preventDefault();
+  };
 
   return (
-    <section className={styles.page}>
+    <section ref={pageRef} className={styles.page} onKeyDown={onArrowKey}>
       <h1>Пошук</h1>
       <form
         role="search"
         onSubmit={(event) => {
           event.preventDefault();
           setParams(input ? { q: input } : {}, { replace: true });
+          if (input.trim().length >= MIN_QUERY_LENGTH) rememberSearch(input);
         }}
       >
         <label htmlFor="search-input" className={styles.label}>
@@ -179,6 +251,13 @@ export function SearchPage() {
           }}
         />
       </form>
+      {!active && (
+        <RecentSearches
+          onRemoved={() => {
+            inputRef.current?.focus();
+          }}
+        />
+      )}
       {!active && (
         <div className={styles.suggestions}>
           <p className={styles.hint}>Введіть щонайменше 2 символи. Спробуйте:</p>
@@ -206,6 +285,7 @@ export function SearchPage() {
               key={`${group.kind}-${query}`}
               title={group.title}
               hits={results[group.kind]}
+              onOpen={rememberQuery}
             />
           ) : null,
         )}

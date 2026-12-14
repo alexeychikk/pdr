@@ -84,6 +84,7 @@
   --font-size-md: 1rem; /* 16 — body, buttons, answers */
   --font-size-lg: 1.125rem; /* 18 — reader body, question text */
   --font-size-xl: 1.25rem; /* 20 — card titles, h3 */
+  --font-size-reader-max: 1.375rem; /* 22 — largest reader text size */
   --font-size-2xl: 1.5rem; /* 24 — screen titles, h2 */
   --font-size-3xl: 1.875rem; /* 30 — h1 on desktop, exam score */
   --font-size-4xl: 2.5rem; /* 40 — hero numbers (timer, score) */
