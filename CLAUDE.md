@@ -38,7 +38,8 @@ src/
                            trainers, exam, mistakes, stats, settings); each exports its route pages
   pages/                   generic pages (not found, placeholders)
   components/              shared UI: Button, Icon, Modal, Popover (sheet < 768 px), ProgressBar,
-                           RichText (refs, sign/term popovers, glossary highlighting), Toast
+                           RichText (refs, sign/term popovers, glossary highlighting), Toast,
+                           Quiz (question renderers, grading, feedback, practice runner)
   content/
     schema/                Zod schemas = content types (refs, rich text, rules, catalog, learning)
     richText.ts            rich-text parser shared by the renderer and the validator
@@ -96,6 +97,16 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
 - Navigation: 5 items (Курс `/`, Практика `/review`, Правила, Знаки, Іспит) plus search and
   settings in the top bar; bottom bar < 768 px, rail 768–1023 px, sidebar ≥ 1024 px. Routes follow
   `paths.ts` (the architecture's URLs), not the design ticket's draft route list.
+- Questions: render with `components/Quiz` — `QuestionView` (every type, `revealed`/`locked`
+  states), `CheckStep` (practice: «Перевірити» → `FeedbackPanel`), `QuizRunner` (a practice
+  session over a question list). Answers are `string | string[] | boolean` and graded only by
+  `grading.ts` (`isCorrect`). Every frame carries `data-question-id` (e2e helpers in `e2e/quiz.ts`
+  answer from the content JSON by it). XP amounts live in `progress/xp.ts`.
+- Focus mode (lessons, tests, exam, mistakes session): give the route `handle: { focus: true }` in
+  `routes.tsx`; `AppLayout` then hides the navigation and narrows the column.
+- The exam in progress is kept in `sessionStorage['pdr.exam.run']` (`features/exam/runStorage.ts`)
+  so a reload resumes it with the same timer; only the finished attempt goes into the progress
+  (`recordExamAttempt`). The exam ends at the third mistake, on timeout or when finished.
 - Accessibility is part of done: keyboard operable, labelled controls, visible focus, alt text.
 
 ## Content

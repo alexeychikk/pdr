@@ -30,8 +30,13 @@ export const paths = {
     deck ? `/review/session?deck=${encodeURIComponent(deck)}` : '/review/session',
   trainer: (trainer: string, params: { group?: string | undefined; mode?: 'quiz' } = {}) =>
     withQuery(`/trainers/${trainer}`, params),
+  topicTests: () => '/tests',
   exam: () => '/exam',
+  examRun: () => '/exam/run',
+  examResult: (attemptId: string) => `/exam/results/${attemptId}`,
   mistakes: () => '/mistakes',
+  mistakesSession: (moduleId?: string) =>
+    moduleId ? `/mistakes/session?module=${encodeURIComponent(moduleId)}` : '/mistakes/session',
   stats: () => '/stats',
   bookmarks: () => '/bookmarks',
   settings: () => '/settings',

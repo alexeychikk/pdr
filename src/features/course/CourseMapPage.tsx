@@ -4,6 +4,7 @@ import { ButtonLink } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
 import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
 import { course } from '../../content/load';
+import { useProgress } from '../../progress/store';
 import { loadCourseData, moduleNumber, type CourseData } from './courseData';
 import styles from './course.module.css';
 import { lessonCountLabel, STATUS_LABEL } from './labels';
@@ -19,6 +20,7 @@ export function CourseMapPage() {
   const states = useModuleStates(lessons);
   const summary = summarizeCourse(states);
   const current = states.find((state) => state.status !== 'completed' && state.status !== 'locked');
+  const mistakes = useProgress((progress) => Object.keys(progress.mistakes).length);
 
   return (
     <section className={styles.page}>
@@ -31,6 +33,14 @@ export function CourseMapPage() {
         </p>
         <ProgressBar value={summary.percent} label="Прогрес курсу" />
       </header>
+      {mistakes > 0 && (
+        <div className={styles.notice}>
+          <p>
+            У роботі над помилками: <strong>{mistakes}</strong>{' '}
+            <Link to={paths.mistakes()}>Розібрати</Link>
+          </p>
+        </div>
+      )}
       <ol className={styles.route} aria-label="Модулі курсу">
         {course.modules.map((module, index) => {
           const state = states[index];

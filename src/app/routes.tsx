@@ -2,7 +2,9 @@ import type { RouteObject } from 'react-router';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { PageLoading, RouteErrorPage } from '../pages/RouteErrorPage';
-import { AppLayout } from './layout/AppLayout';
+import { AppLayout, type RouteHandle } from './layout/AppLayout';
+
+const focusHandle: RouteHandle = { focus: true };
 
 /**
  * Route table. Patterns mirror `paths.ts`. Feature pages load lazily (one chunk per page); a lazy
@@ -21,9 +23,15 @@ export const routes: RouteObject[] = [
           { path: 'modules/:moduleId', lazy: () => import('../features/course/ModulePage') },
           {
             path: 'modules/:moduleId/lessons/:lessonId',
-            element: <PlaceholderPage title="Урок" />,
+            handle: focusHandle,
+            lazy: () => import('../features/lessons/LessonPage'),
           },
-          { path: 'modules/:moduleId/test', element: <PlaceholderPage title="Тест модуля" /> },
+          {
+            path: 'modules/:moduleId/test',
+            handle: focusHandle,
+            lazy: () => import('../features/lessons/ModuleTestPage'),
+          },
+          { path: 'tests', lazy: () => import('../features/lessons/TopicTestsPage') },
           { path: 'rules', lazy: () => import('../features/reader/RulesIndexPage') },
           { path: 'rules/:section', lazy: () => import('../features/reader/SectionPage') },
           { path: 'glossary', lazy: () => import('../features/reader/GlossaryPage') },
@@ -36,8 +44,22 @@ export const routes: RouteObject[] = [
           { path: 'review', lazy: () => import('../features/review/PracticePage') },
           { path: 'review/session', lazy: () => import('../features/review/ReviewSessionPage') },
           { path: 'trainers/:trainer', lazy: () => import('../features/trainers/TrainerPage') },
-          { path: 'exam', element: <PlaceholderPage title="Іспит" /> },
-          { path: 'mistakes', element: <PlaceholderPage title="Робота над помилками" /> },
+          { path: 'exam', lazy: () => import('../features/exam/ExamIntroPage') },
+          {
+            path: 'exam/run',
+            handle: focusHandle,
+            lazy: () => import('../features/exam/ExamRunPage'),
+          },
+          {
+            path: 'exam/results/:attemptId',
+            lazy: () => import('../features/exam/ExamResultPage'),
+          },
+          { path: 'mistakes', lazy: () => import('../features/mistakes/MistakesPage') },
+          {
+            path: 'mistakes/session',
+            handle: focusHandle,
+            lazy: () => import('../features/mistakes/MistakesSessionPage'),
+          },
           { path: 'stats', element: <PlaceholderPage title="Статистика" /> },
           { path: 'bookmarks', lazy: () => import('../features/reader/BookmarksPage') },
           { path: 'settings', lazy: () => import('../features/settings/SettingsPage') },
