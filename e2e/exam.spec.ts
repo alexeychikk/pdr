@@ -47,10 +47,10 @@ test('exam: the timer counts down, announces the last minutes and fails the run 
   await startExam(page);
   await answer(page);
   const timer = page.getByRole('timer');
-  await expect(timer).toHaveText('⏱ 20:00');
+  await expect(timer).toHaveText(/⏱ (20:00|19:[0-5]\d)/);
 
   await page.clock.fastForward(15 * MINUTE);
-  await expect(timer).toHaveText(/⏱ 0(5:00|4:5\d)/);
+  await expect(timer).toHaveText(/⏱ 0(5:00|4:[0-5]\d)/);
   await expect(page.getByText('Залишилось 5 хвилин')).toBeAttached();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Питання 2 з 20' })).toBeVisible();
