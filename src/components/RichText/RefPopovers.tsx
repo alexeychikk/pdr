@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { paths, refHref } from '../../app/paths';
 import { glossary, markings, mediaUrl, signs } from '../../content/load';
 import type { Ref } from '../../content/schema';
+import { useCatalogText } from '../../content/useCatalogText';
 import { Popover } from '../Popover/Popover';
 import { RichText } from './RichText';
 import styles from './RichText.module.css';
@@ -38,6 +39,14 @@ function findCatalogEntry(kind: 'sign' | 'mark', id: string) {
   return marking && { ...marking, groupTitle: group?.title, noun: 'Розмітка' };
 }
 
+function CatalogEntryText({ entryRef }: { entryRef: Ref }) {
+  const text = useCatalogText(entryRef);
+  if (!text) return <p className={styles.cardText}>Завантаження…</p>;
+  return (
+    <RichText text={text.explanation ?? text.description} plainRefs className={styles.cardText} />
+  );
+}
+
 /**
  * Sign or marking in running text: a chip with a thumbnail that opens the catalog card.
  * Degrades to the plain label when the catalog does not list the code.
@@ -72,11 +81,7 @@ export function CatalogRef({
           {entry.id} {entry.name}
         </p>
         {entry.groupTitle && <p className={styles.cardGroup}>{entry.groupTitle}</p>}
-        <RichText
-          text={entry.explanation ?? entry.description}
-          plainRefs
-          className={styles.cardText}
-        />
+        <CatalogEntryText entryRef={`${kind}:${entry.id}`} />
         {entry.rules.length > 0 && (
           <p className={styles.popoverLinks}>
             Пов’язані пункти:{' '}

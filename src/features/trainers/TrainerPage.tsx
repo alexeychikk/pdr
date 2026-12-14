@@ -1,13 +1,17 @@
 import { useLoaderData, useSearchParams, type LoaderFunctionArgs } from 'react-router';
+import { loadCatalogTexts } from '../../content/load';
 import { CatalogQuiz } from './CatalogQuiz';
 import { parseCatalogTrainer } from './catalogTrainers';
 import { RegulatorTrainer } from './RegulatorTrainer';
 import { TrafficLightTrainer } from './TrafficLightTrainer';
 
-export function loader({ params }: LoaderFunctionArgs) {
+export async function loader({ params }: LoaderFunctionArgs) {
   const trainer = params.trainer ?? '';
   const catalog = parseCatalogTrainer(trainer);
-  if (catalog) return { trainer, catalog };
+  if (catalog) {
+    await loadCatalogTexts();
+    return { trainer, catalog };
+  }
   if (trainer === 'traffic-light' || trainer === 'regulator')
     return { trainer, catalog: undefined };
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- React Router renders thrown responses as 404

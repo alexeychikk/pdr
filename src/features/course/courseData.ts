@@ -1,4 +1,4 @@
-import { course, loadAllModuleContent } from '../../content/load';
+import { course, loadAllModuleContent, moduleOutline } from '../../content/load';
 import type { ModuleContent, Question } from '../../content/schema';
 import type { LessonIndex } from './moduleStatus';
 
@@ -7,20 +7,19 @@ export interface CourseData {
   lessons: LessonIndex;
 }
 
+/** Lesson ids of every module, known without loading the module content. */
+export const lessonIndex: LessonIndex = Object.fromEntries(
+  course.modules.map((module) => [module.id, moduleOutline(module.id).map((lesson) => lesson.id)]),
+);
+
 let cached: Promise<CourseData> | undefined;
 
 /** Learning content of every module, loaded once per session. */
 export function loadCourseData(): Promise<CourseData> {
-  cached ??= loadAllModuleContent().then((list) => {
-    const contents = Object.fromEntries(list.map((content) => [content.module, content]));
-    const lessons = Object.fromEntries(
-      course.modules.map((module) => [
-        module.id,
-        (contents[module.id]?.lessons ?? []).map((lesson) => lesson.id),
-      ]),
-    );
-    return { contents, lessons };
-  });
+  cached ??= loadAllModuleContent().then((list) => ({
+    contents: Object.fromEntries(list.map((content) => [content.module, content])),
+    lessons: lessonIndex,
+  }));
   return cached;
 }
 

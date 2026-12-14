@@ -93,3 +93,10 @@ export type TrafficLightSignal = z.infer<typeof trafficLightSignalSchema>;
 export type TrafficLightsCatalog = z.infer<typeof trafficLightsCatalogSchema>;
 export type RegulatorSignal = z.infer<typeof regulatorSignalSchema>;
 export type RegulatorCatalog = z.infer<typeof regulatorCatalogSchema>;
+
+/** Long texts of a sign or marking, loaded apart from the catalog index. */
+export type CatalogText = Pick<Sign, 'description' | 'explanation'>;
+export type SignSummary = Omit<Sign, keyof CatalogText>;
+export type MarkingSummary = Omit<Marking, keyof CatalogText>;
+export type SignsIndex = Omit<SignsCatalog, 'signs'> & { signs: SignSummary[] };
+export type MarkingsIndex = Omit<MarkingsCatalog, 'markings'> & { markings: MarkingSummary[] };

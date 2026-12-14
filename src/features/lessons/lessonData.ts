@@ -1,7 +1,7 @@
 import type { LoaderFunctionArgs } from 'react-router';
-import { course } from '../../content/load';
+import { course, loadModuleContent } from '../../content/load';
 import type { Lesson, ModuleContent, Question } from '../../content/schema';
-import { loadCourseData } from '../course/courseData';
+import { lessonIndex } from '../course/courseData';
 
 function notFound(): never {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- React Router renders thrown responses as 404
@@ -12,10 +12,7 @@ function notFound(): never {
 export async function loadModuleRoute({ params }: LoaderFunctionArgs) {
   const module = course.modules.find((candidate) => candidate.id === params.moduleId);
   if (!module) notFound();
-  const data = await loadCourseData();
-  const content = data.contents[module.id];
-  if (!content) notFound();
-  return { module, content, lessons: data.lessons };
+  return { module, content: await loadModuleContent(module.id), lessons: lessonIndex };
 }
 
 export async function loadLessonRoute(args: LoaderFunctionArgs) {

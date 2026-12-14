@@ -1,25 +1,66 @@
-import { Link, useLoaderData } from 'react-router';
+import { startTransition, useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { paths } from '../../app/paths';
 import { ButtonLink } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
 import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
-import { course } from '../../content/load';
+import { course, moduleOutline } from '../../content/load';
+import type { ModuleContent } from '../../content/schema';
 import { loadReviewCatalog } from '../review/reviewData';
-import { Dashboard } from '../stats/Dashboard';
-import { loadCourseData, moduleNumber } from './courseData';
+import type { ReviewCatalog } from '../review/reviewItems';
+import { Dashboard, DashboardPlaceholder } from '../stats/Dashboard';
+import { lessonIndex, loadCourseData, moduleNumber } from './courseData';
 import styles from './course.module.css';
 import { lessonCountLabel, STATUS_LABEL } from './labels';
 import { summarizeCourse } from './moduleStatus';
 import { useModuleStates } from './useModuleStates';
 
-export async function loader() {
-  const [data, catalog] = await Promise.all([loadCourseData(), loadReviewCatalog()]);
-  return { ...data, catalog };
+interface DashboardData {
+  contents: Readonly<Record<string, ModuleContent>>;
+  catalog: ReviewCatalog;
+}
+
+let loadedDashboardData: DashboardData | undefined;
+
+async function loadDashboardData(): Promise<DashboardData> {
+  const [{ contents }, catalog] = await Promise.all([loadCourseData(), loadReviewCatalog()]);
+  loadedDashboardData = { contents, catalog };
+  return loadedDashboardData;
+}
+
+/**
+ * The dashboard needs the content of every module. The course map renders from the outline first
+ * and the content starts loading only after that first paint.
+ */
+function useDashboardData(): DashboardData | undefined {
+  const [data, setData] = useState(loadedDashboardData);
+  useEffect(() => {
+    if (data) return;
+    let active = true;
+    let timer: number | undefined;
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => {
+        void loadDashboardData().then((value) => {
+          if (active) {
+            startTransition(() => {
+              setData(value);
+            });
+          }
+        });
+      });
+    });
+    return () => {
+      active = false;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [data]);
+  return data;
 }
 
 export function CourseMapPage() {
-  const { lessons, contents, catalog } = useLoaderData<typeof loader>();
-  const states = useModuleStates(lessons);
+  const dashboard = useDashboardData();
+  const states = useModuleStates(lessonIndex);
   const summary = summarizeCourse(states);
   const current = states.find((state) => state.status !== 'completed' && state.status !== 'locked');
 
@@ -34,15 +75,20 @@ export function CourseMapPage() {
         </p>
         <ProgressBar value={summary.percent} label="Прогрес курсу" />
       </header>
-      <Dashboard modules={states} contents={contents} catalog={catalog} />
+      {dashboard ? (
+        <Dashboard modules={states} contents={dashboard.contents} catalog={dashboard.catalog} />
+      ) : (
+        <DashboardPlaceholder />
+      )}
       <h2 className={styles.routeHeading}>Модулі курсу</h2>
       <ol className={styles.route} aria-label="Модулі курсу">
         {course.modules.map((module, index) => {
           const state = states[index];
           if (!state) return null;
           const isCurrent = state.id === current?.id;
-          const lessonList = contents[module.id]?.lessons ?? [];
-          const nextLesson = lessonList.find((lesson) => lesson.id === state.nextLessonId);
+          const nextLesson = moduleOutline(module.id).find(
+            (lesson) => lesson.id === state.nextLessonId,
+          );
           return (
             <li
               key={module.id}

@@ -3,11 +3,16 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { contentPlugin } from './scripts/content-plugin';
 
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
+  build: {
+    assetsInlineLimit: (file) => (file.includes('/src/content/data/media/') ? false : undefined),
+  },
   plugins: [
     react(),
+    contentPlugin(fileURLToPath(new URL('./src/content/data', import.meta.url))),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,

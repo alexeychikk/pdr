@@ -1,36 +1,64 @@
 import attributionsJson from './data/attributions.json';
 import courseJson from './data/course/course.json';
 import glossaryJson from './data/glossary.json';
-import markingsJson from './data/catalog/markings.json';
 import regulatorJson from './data/catalog/regulator.json';
-import signsJson from './data/catalog/signs.json';
 import trafficLightsJson from './data/catalog/traffic-lights.json';
-import {
-  attributionsSchema,
-  courseSchema,
-  glossarySchema,
-  markingsCatalogSchema,
-  moduleContentSchema,
-  regulatorCatalogSchema,
-  rulesSectionSchema,
-  signsCatalogSchema,
-  trafficLightsCatalogSchema,
-  type Media,
-  type ModuleContent,
-  type RulesSection,
+import catalogIndex from 'virtual:pdr-catalog-index';
+import outline from 'virtual:pdr-course-outline';
+import type {
+  Attributions,
+  CatalogText,
+  Course,
+  Glossary,
+  Media,
+  ModuleContent,
+  Ref,
+  RegulatorCatalog,
+  RulesSection,
+  TrafficLightsCatalog,
 } from './schema';
 
-/** Small, always-needed content is bundled eagerly and parsed once (schema defaults applied). */
-export const course = courseSchema.parse(courseJson);
-export const glossary = glossarySchema.parse(glossaryJson);
-export const signs = signsCatalogSchema.parse(signsJson);
-export const markings = markingsCatalogSchema.parse(markingsJson);
-export const trafficLights = trafficLightsCatalogSchema.parse(trafficLightsJson);
-export const regulator = regulatorCatalogSchema.parse(regulatorJson);
-export const attributions = attributionsSchema.parse(attributionsJson);
+/*
+ * Every content JSON file is parsed with its schema at build time (`scripts/content-plugin.ts`):
+ * the imported data is already valid and has the schema defaults applied.
+ */
+export const course = courseJson as unknown as Course;
+export const glossary = glossaryJson as unknown as Glossary;
+/** Sign and marking catalogs without their long texts (see `loadCatalogTexts`). */
+export const { signs, markings } = catalogIndex;
+export const trafficLights = trafficLightsJson as unknown as TrafficLightsCatalog;
+export const regulator = regulatorJson as unknown as RegulatorCatalog;
+export const attributions: Attributions = attributionsJson;
 
-const sectionFiles = import.meta.glob<unknown>('./data/rules/*.json', { import: 'default' });
-const moduleFiles = import.meta.glob<unknown>('./data/course/modules/*.json', {
+let catalogTexts: Readonly<Record<string, CatalogText>> | undefined;
+let catalogTextsRequest: Promise<Readonly<Record<string, CatalogText>>> | undefined;
+
+/** Loads the `description` / `explanation` of every sign and marking (a separate chunk). */
+export function loadCatalogTexts(): Promise<Readonly<Record<string, CatalogText>>> {
+  catalogTextsRequest ??= import('virtual:pdr-catalog-texts').then((module) => {
+    catalogTexts = module.default;
+    return catalogTexts;
+  });
+  return catalogTextsRequest;
+}
+
+/** Texts of a sign or marking once `loadCatalogTexts` has resolved, otherwise `undefined`. */
+export function catalogText(ref: Ref): CatalogText | undefined {
+  return catalogTexts?.[ref];
+}
+
+export interface LessonOutline {
+  id: string;
+  title: string;
+}
+
+/** Lesson ids and titles of a module, available without loading the module content. */
+export function moduleOutline(moduleId: string): readonly LessonOutline[] {
+  return outline[moduleId] ?? [];
+}
+
+const sectionFiles = import.meta.glob<RulesSection>('./data/rules/*.json', { import: 'default' });
+const moduleFiles = import.meta.glob<ModuleContent>('./data/course/modules/*.json', {
   import: 'default',
 });
 const mediaUrls = import.meta.glob<string>('./data/media/**/*.{svg,png,webp,jpg}', {
@@ -47,7 +75,7 @@ export const sectionNumbers: number[] = Object.keys(sectionFiles)
 /** Loads one rules section (code-split per section). */
 export async function loadSection(number: number): Promise<RulesSection | undefined> {
   const loader = sectionFiles[`./data/rules/${String(number).padStart(2, '0')}.json`];
-  return loader ? rulesSectionSchema.parse(await loader()) : undefined;
+  return loader ? await loader() : undefined;
 }
 
 export async function loadAllSections(): Promise<RulesSection[]> {
@@ -58,8 +86,8 @@ export async function loadAllSections(): Promise<RulesSection[]> {
 /** Loads the learning content of a module; a module without content yet yields empty lists. */
 export async function loadModuleContent(moduleId: string): Promise<ModuleContent> {
   const loader = moduleFiles[`./data/course/modules/${moduleId}.json`];
-  if (!loader) return moduleContentSchema.parse({ module: moduleId });
-  return moduleContentSchema.parse(await loader());
+  if (!loader) return { module: moduleId, lessons: [], mnemonics: [], cards: [], questions: [] };
+  return loader();
 }
 
 export async function loadAllModuleContent(): Promise<ModuleContent[]> {
