@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { localDayKey } from './exportImport';
 import { createEmptyProgress } from './schema';
 import {
+  addToReview,
   isDueToday,
   isLearned,
   newItemsLeftToday,
@@ -80,5 +81,15 @@ describe('spaced repetition', () => {
     const state = progress.srs['sign:2.1'];
     expect(state && isDueToday(state, start)).toBe(true);
     expect(progress.daily).toEqual({});
+  });
+});
+
+describe('adding to the review', () => {
+  it('schedules an item as due now, once', () => {
+    const added = addToReview(createEmptyProgress(start), 'sign:2.1', start);
+    const state = added.srs['sign:2.1'];
+    expect(state && isDueToday(state, start)).toBe(true);
+    expect(state?.reps).toBe(0);
+    expect(addToReview(added, 'sign:2.1', start)).toBe(added);
   });
 });

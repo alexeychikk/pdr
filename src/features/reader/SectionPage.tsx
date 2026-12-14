@@ -8,7 +8,7 @@ import { useProgress, useProgressStore } from '../../progress/store';
 import { loadSectionSummaries, pointAnchorId } from './readerData';
 import styles from './reader.module.css';
 import { RulePointView } from './RulePointView';
-import { useAnchorHighlight } from './useAnchorHighlight';
+import { useAnchorHighlight } from '../../components/AnchorHighlight/useAnchorHighlight';
 
 export async function loader({ params }: LoaderFunctionArgs) {
   const number = Number(params.section);

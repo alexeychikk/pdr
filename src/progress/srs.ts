@@ -132,3 +132,21 @@ export function scheduleAnswer(
   };
   return touch({ ...progress, srs }, now);
 }
+
+/** Puts an item into the schedule as due now (the learner asked to review it). */
+export function addToReview(progress: Progress, key: string, now: Date): Progress {
+  if (progress.srs[key]) return progress;
+  const card = createEmptyCard(now);
+  const unreviewed: SrsState = {
+    due: card.due.toISOString(),
+    stability: card.stability,
+    difficulty: card.difficulty,
+    elapsedDays: 0,
+    scheduledDays: card.scheduled_days,
+    learningSteps: card.learning_steps,
+    reps: card.reps,
+    lapses: card.lapses,
+    state: card.state,
+  };
+  return touch({ ...progress, srs: { ...progress.srs, [key]: unreviewed } }, now);
+}

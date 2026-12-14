@@ -50,6 +50,14 @@ export function catalogEntries(kind: CatalogKind): CatalogEntry[] {
   }));
 }
 
+/** The sign or marking with the given code. */
+export function findCatalogEntry(
+  kind: CatalogKind,
+  id: string | undefined,
+): CatalogEntry | undefined {
+  return catalogEntries(kind).find((entry) => entry.id === id);
+}
+
 export function catalogGroups(kind: CatalogKind): CatalogGroup[] {
   return kind === 'sign'
     ? signs.groups.map((group) => ({ id: String(group.id), title: group.title }))
