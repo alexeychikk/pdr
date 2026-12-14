@@ -1,4 +1,4 @@
-import { loadAllSections } from '../../content/load';
+import { course, loadAllSections, loadModuleContent } from '../../content/load';
 import type { RulesSection } from '../../content/schema';
 
 export interface SectionSummary {
@@ -21,6 +21,22 @@ export function loadSectionSummaries(): Promise<SectionSummary[]> {
     })),
   );
   return cachedSummaries;
+}
+
+export interface SectionTopicTest {
+  moduleId: string;
+  title: string;
+}
+
+/** Topic tests (course modules with questions) that cover a rules section, in course order. */
+export async function loadSectionTopicTests(sectionNumber: number): Promise<SectionTopicTest[]> {
+  const covering = course.modules.filter((module) =>
+    module.covers.sections.includes(sectionNumber),
+  );
+  const contents = await Promise.all(covering.map((module) => loadModuleContent(module.id)));
+  return covering
+    .filter((_, index) => (contents[index]?.questions.length ?? 0) > 0)
+    .map((module) => ({ moduleId: module.id, title: module.title }));
 }
 
 export function pointCountLabel(count: number): string {

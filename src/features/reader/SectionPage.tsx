@@ -12,7 +12,7 @@ import { Icon } from '../../components/Icon/Icon';
 import { RichText } from '../../components/RichText/RichText';
 import { course, loadSection, sectionNumbers } from '../../content/load';
 import { useProgress, useProgressStore } from '../../progress/store';
-import { loadSectionSummaries, pointAnchorId } from './readerData';
+import { loadSectionSummaries, loadSectionTopicTests, pointAnchorId } from './readerData';
 import styles from './reader.module.css';
 import { GoToPointDialog } from './GoToPointDialog';
 import { ReaderMenu } from './ReaderMenu';
@@ -26,15 +26,18 @@ export async function loader({ params }: LoaderFunctionArgs) {
   const section = Number.isInteger(number) ? await loadSection(number) : undefined;
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- React Router renders thrown responses as 404
   if (!section) throw new Response('Not found', { status: 404 });
-  const summaries = await loadSectionSummaries();
+  const [summaries, topicTests] = await Promise.all([
+    loadSectionSummaries(),
+    loadSectionTopicTests(number),
+  ]);
   const index = sectionNumbers.indexOf(number);
   const neighbour = (offset: number) =>
     summaries.find((summary) => summary.number === sectionNumbers[index + offset]);
-  return { section, previous: neighbour(-1), next: neighbour(1) };
+  return { section, topicTests, previous: neighbour(-1), next: neighbour(1) };
 }
 
 export function SectionPage() {
-  const { section, previous, next } = useLoaderData<typeof loader>();
+  const { section, topicTests, previous, next } = useLoaderData<typeof loader>();
   const highlighted = useAnchorHighlight(section);
   const read = useProgress(
     (progress) => progress.readSections[String(section.number)] !== undefined,
@@ -137,6 +140,18 @@ export function SectionPage() {
               pdr.infotech.gov.ua
             </a>
           </p>
+          {topicTests.map((test) => (
+            <Link
+              key={test.moduleId}
+              to={paths.moduleTest(test.moduleId)}
+              className={styles.selfCheck}
+            >
+              {topicTests.length === 1
+                ? 'Перевірте себе: тест за темою'
+                : `Перевірте себе: тест «${test.title}»`}
+              <span aria-hidden="true"> ▸</span>
+            </Link>
+          ))}
           <nav className={styles.pager} aria-label="Сусідні розділи">
             {previous ? (
               <Link to={paths.section(previous.number)} className={styles.pagerLink}>
