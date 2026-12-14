@@ -38,6 +38,33 @@ export function examPool(
     .flatMap(({ examQuestions }) => examQuestions);
 }
 
+/** Topic of a learning item: the module id its id starts with (`<moduleId>.<slug>`). */
+function topicOf(questionId: string): string {
+  return questionId.slice(0, questionId.indexOf('.'));
+}
+
+/**
+ * Draws the exam questions without repeats and spread over the topics, as in the service
+ * centre: topics take turns in a random order, each giving a random question of its own.
+ */
+export function pickExamQuestions(
+  pool: readonly string[],
+  random: () => number = Math.random,
+): string[] {
+  const byTopic = new Map<string, string[]>();
+  for (const id of new Set(pool)) {
+    byTopic.set(topicOf(id), [...(byTopic.get(topicOf(id)) ?? []), id]);
+  }
+  const queues = shuffled([...byTopic.values()], random).map((ids) => shuffled(ids, random));
+  const picked: string[] = [];
+  for (let round = 0; picked.length < EXAM_QUESTION_COUNT; round += 1) {
+    const drawn = queues.flatMap((queue) => queue[round] ?? []);
+    if (drawn.length === 0) break;
+    picked.push(...drawn.slice(0, EXAM_QUESTION_COUNT - picked.length));
+  }
+  return shuffled(picked, random);
+}
+
 export function startExam(
   pool: readonly string[],
   now: Date,
@@ -46,7 +73,7 @@ export function startExam(
 ): ExamRun {
   return {
     startedAt: now.toISOString(),
-    questionIds: shuffled(pool, random).slice(0, EXAM_QUESTION_COUNT),
+    questionIds: pickExamQuestions(pool, random),
     answers: {},
     skipped: [],
     current: 0,
@@ -54,8 +81,17 @@ export function startExam(
   };
 }
 
+function deadline(run: Pick<ExamRun, 'startedAt'>): number {
+  return Date.parse(run.startedAt) + EXAM_DURATION_MS;
+}
+
 export function remainingMs(run: ExamRun, now: Date): number {
-  return Math.max(0, Date.parse(run.startedAt) + EXAM_DURATION_MS - now.getTime());
+  return Math.max(0, deadline(run) - now.getTime());
+}
+
+/** Time is up while questions are still open; a fully answered run is never lost to the clock. */
+export function isTimedOut(run: ExamRun, now: Date): boolean {
+  return remainingMs(run, now) <= 0 && unansweredCount(run) > 0;
 }
 
 export function wrongAnswers(run: ExamRun, questions: ReadonlyMap<string, Question>): number {
@@ -136,7 +172,21 @@ export function examOutcome(
   return unansweredCount(run) === 0 ? 'all-answered' : undefined;
 }
 
-/** The stored attempt: unanswered questions count as mistakes; a timeout always fails. */
+function finishReason(
+  run: ExamRun,
+  questions: ReadonlyMap<string, Question>,
+  timedOut: boolean,
+  mistakes: number,
+): ExamAttempt['reason'] {
+  if (hasTooManyMistakes(run, questions)) return 'too-many-mistakes';
+  if (timedOut) return 'timeout';
+  return mistakes > EXAM_MAX_MISTAKES ? 'too-many-mistakes' : 'finished';
+}
+
+/**
+ * The stored attempt: unanswered questions count as mistakes; time running out with open
+ * questions fails it. It never lasts longer than the exam, however late the result is opened.
+ */
 export function finishExam(
   run: ExamRun,
   questions: ReadonlyMap<string, Question>,
@@ -144,15 +194,16 @@ export function finishExam(
   timedOut: boolean,
 ): ExamAttempt {
   const mistakes = wrongAnswers(run, questions) + unansweredCount(run);
-  const tooMany = mistakes > EXAM_MAX_MISTAKES;
+  const timeout = timedOut && unansweredCount(run) > 0;
+  const reason = finishReason(run, questions, timeout, mistakes);
   return {
     startedAt: run.startedAt,
-    finishedAt: now.toISOString(),
+    finishedAt: new Date(Math.min(now.getTime(), deadline(run))).toISOString(),
     questionIds: run.questionIds,
     answers: run.answers,
     mistakes,
-    passed: !timedOut && !tooMany,
-    reason: timedOut ? 'timeout' : tooMany ? 'too-many-mistakes' : 'finished',
+    passed: reason === 'finished',
+    reason,
   };
 }
 
