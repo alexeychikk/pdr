@@ -1,40 +1,130 @@
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
+import { Icon, type IconName } from '../../components/Icon/Icon';
+import { Toaster } from '../../components/Toast/Toaster';
+import { useProgressStore } from '../../progress/store';
+import { PwaStatus } from '../pwa/PwaStatus';
 import { paths } from '../paths';
 import styles from './AppLayout.module.css';
+import { ProgressNotices } from './ProgressNotices';
 
-const NAV_ITEMS = [
-  { to: paths.home(), label: 'Курс' },
-  { to: paths.rules(), label: 'Правила' },
-  { to: paths.signs(), label: 'Знаки' },
-  { to: paths.review(), label: 'Повторення' },
-  { to: paths.exam(), label: 'Іспит' },
-  { to: paths.search(), label: 'Пошук' },
-  { to: paths.settings(), label: 'Налаштування' },
+const NAV_ITEMS: { to: string; label: string; icon: IconName; end?: boolean }[] = [
+  { to: paths.home(), label: 'Курс', icon: 'course', end: true },
+  { to: paths.review(), label: 'Практика', icon: 'practice' },
+  { to: paths.rules(), label: 'Правила', icon: 'rules' },
+  { to: paths.signs(), label: 'Знаки', icon: 'signs' },
+  { to: paths.exam(), label: 'Іспит', icon: 'exam' },
 ];
 
-export function AppLayout() {
+function isTypingTarget(target: EventTarget | null): boolean {
   return (
-    <div className={styles.shell}>
-      <header className={styles.header}>
-        <Link to={paths.home()} className={styles.brand}>
-          ПДР з нуля
-        </Link>
+    target instanceof HTMLElement &&
+    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+  );
+}
+
+/** Moves focus to the screen heading after client-side navigation (not on first load). */
+function useRouteFocus(main: React.RefObject<HTMLElement | null>) {
+  const { pathname } = useLocation();
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const heading = main.current?.querySelector('h1');
+    const target = heading ?? main.current;
+    if (!target) return;
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  }, [pathname, main]);
+}
+
+export function AppLayout() {
+  const mainRef = useRef<HTMLElement>(null);
+  const navigate = useNavigate();
+  const storageAvailable = useProgressStore((state) => state.storageAvailable);
+  useRouteFocus(mainRef);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (isTypingTarget(event.target)) return;
+      event.preventDefault();
+      void navigate(paths.search());
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [navigate]);
+
+  return (
+    <>
+      <a href="#main" className={styles.skipLink}>
+        Перейти до вмісту
+      </a>
+      <div className={styles.shell}>
         <nav className={styles.nav} aria-label="Основна навігація">
-          <ul>
+          <Link to={paths.home()} className={styles.sidebarBrand}>
+            ПДР
+          </Link>
+          <ul className={styles.navList}>
             {NAV_ITEMS.map((item) => (
               <li key={item.to}>
-                <NavLink to={item.to} end={item.to === paths.home()}>
-                  {item.label}
+                <NavLink to={item.to} end={item.end} className={styles.navLink}>
+                  <span className={styles.navIcon}>
+                    <Icon name={item.icon} />
+                  </span>
+                  <span className={styles.navLabel}>{item.label}</span>
                 </NavLink>
               </li>
             ))}
           </ul>
+          <NavLink to={paths.settings()} className={`${styles.navLink} ${styles.sidebarSettings}`}>
+            <span className={styles.navIcon}>
+              <Icon name="settings" />
+            </span>
+            <span className={styles.navLabel}>Налаштування</span>
+          </NavLink>
         </nav>
-      </header>
-      <main className={styles.main}>
-        <Outlet />
-      </main>
+        <div className={styles.column}>
+          <header className={styles.topbar}>
+            <Link to={paths.home()} className={styles.brand}>
+              ПДР
+            </Link>
+            <div className={styles.topbarActions}>
+              <Link
+                to={paths.search()}
+                className={styles.iconButton}
+                aria-label="Пошук"
+                title="Пошук (/)"
+              >
+                <Icon name="search" />
+              </Link>
+              <Link
+                to={paths.settings()}
+                className={`${styles.iconButton} ${styles.topbarSettings}`}
+                aria-label="Налаштування"
+              >
+                <Icon name="settings" />
+              </Link>
+            </div>
+          </header>
+          {!storageAvailable && (
+            <p className={styles.storageBanner} role="alert">
+              Браузер не дозволяє зберігати прогрес — він зникне після закриття вкладки.
+            </p>
+          )}
+          <PwaStatus />
+          <main id="main" ref={mainRef} tabIndex={-1} className={styles.main}>
+            <Outlet />
+          </main>
+        </div>
+      </div>
+      <ProgressNotices />
+      <Toaster />
       <ScrollRestoration />
-    </div>
+    </>
   );
 }

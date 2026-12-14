@@ -1,0 +1,96 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createExport, exportFileName, parseProgressExport } from './exportImport';
+import { migrateProgress, ProgressFormatError, runMigrations } from './migrations';
+import { createEmptyProgress, PROGRESS_STORAGE_KEY } from './schema';
+import { loadStoredProgress, saveStoredProgress } from './storage';
+import { flushProgress, useProgressStore } from './store';
+
+const now = new Date('2026-12-14T10:00:00Z');
+
+beforeEach(() => {
+  localStorage.clear();
+  useProgressStore.setState({ progress: createEmptyProgress(now) });
+});
+
+describe('migrations', () => {
+  it('runs migrations in order up to the target version', () => {
+    const v1 = { ...createEmptyProgress(now), schemaVersion: 1 };
+    const migrated = runMigrations(
+      v1,
+      { 1: (doc) => ({ ...doc, bookmarks: ['p:1.1'] }), 2: (doc) => ({ ...doc, extra: true }) },
+      3,
+    );
+    expect(migrated).toMatchObject({ schemaVersion: 3, bookmarks: ['p:1.1'], extra: true });
+    expect(() => runMigrations(v1, {}, 2)).toThrow(ProgressFormatError);
+  });
+
+  it('rejects documents that are invalid, too new or not migratable', () => {
+    expect(() => migrateProgress('x')).toThrow(ProgressFormatError);
+    expect(() => migrateProgress({ schemaVersion: 99 })).toThrow(ProgressFormatError);
+    expect(() => migrateProgress({ ...createEmptyProgress(now), bookmarks: 'no' })).toThrow(
+      ProgressFormatError,
+    );
+  });
+});
+
+describe('storage', () => {
+  it('round-trips the document', () => {
+    const progress = { ...createEmptyProgress(now), bookmarks: ['p:10.3'] };
+    expect(saveStoredProgress(progress)).toBe(true);
+    expect(loadStoredProgress(now).progress).toEqual(progress);
+  });
+
+  it('sets an unreadable document aside and starts fresh', () => {
+    localStorage.setItem(PROGRESS_STORAGE_KEY, '{broken');
+    const loaded = loadStoredProgress(now);
+    expect(loaded.progress.bookmarks).toEqual([]);
+    expect(loaded.corruptBackupKey).toBe(`pdr.progress.corrupt-${String(now.getTime())}`);
+    expect(localStorage.getItem(loaded.corruptBackupKey ?? '')).toBe('{broken');
+    expect(localStorage.getItem(PROGRESS_STORAGE_KEY)).toBeNull();
+  });
+});
+
+describe('export and import', () => {
+  it('names the file by the local day and round-trips progress', () => {
+    expect(exportFileName(new Date(2026, 11, 4))).toBe('pdr-progress-2026-12-04.json');
+    const progress = { ...createEmptyProgress(now), lessons: { 'basics.one': now.toISOString() } };
+    const parsed = parseProgressExport(JSON.stringify(createExport(progress, now)));
+    expect(parsed).toEqual({ exportedAt: now.toISOString(), progress });
+  });
+
+  it('rejects files that are not a PDR export', () => {
+    expect(() => parseProgressExport('nope')).toThrow(ProgressFormatError);
+    expect(() =>
+      parseProgressExport('{"app":"other","exportedAt":"2026-12-14T10:00:00Z"}'),
+    ).toThrow(ProgressFormatError);
+    const bad = { ...createExport(createEmptyProgress(now), now), progress: { schemaVersion: 1 } };
+    expect(() => parseProgressExport(JSON.stringify(bad))).toThrow(ProgressFormatError);
+  });
+});
+
+describe('progress store', () => {
+  it('persists changes after a flush and restores them on reload', () => {
+    useProgressStore.getState().toggleBookmark('p:10.3');
+    useProgressStore.getState().setSectionRead(10, true);
+    flushProgress();
+    const reloaded = loadStoredProgress().progress;
+    expect(reloaded.bookmarks).toEqual(['p:10.3']);
+    expect(reloaded.readSections['10']).toBeDefined();
+  });
+
+  it('export → reset → import restores the state', () => {
+    const store = useProgressStore.getState();
+    store.toggleBookmark('p:1.1');
+    store.completeLesson('basics.one', 'basics');
+    const file = JSON.stringify(createExport(useProgressStore.getState().progress, now));
+    const before = useProgressStore.getState().progress;
+
+    store.resetProgress();
+    expect(useProgressStore.getState().progress.bookmarks).toEqual([]);
+    expect(loadStoredProgress().progress.lessons).toEqual({});
+
+    store.replaceProgress(parseProgressExport(file).progress);
+    expect(useProgressStore.getState().progress).toEqual(before);
+    expect(loadStoredProgress().progress).toEqual(before);
+  });
+});

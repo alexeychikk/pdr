@@ -31,3 +31,19 @@ img,
 svg {
   max-width: 100%;
 }
+
+h1 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-tight);
+}
+
+@media (min-width: 1024px) {
+  h1 {
+    font-size: var(--font-size-3xl);
+  }
+}
+
+h1:focus {
+  outline: none;
+}

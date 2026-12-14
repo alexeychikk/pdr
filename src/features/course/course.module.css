@@ -1,0 +1,225 @@
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.header h1 {
+  margin: 0;
+}
+
+.overline {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.route {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+.stop::before {
+  content: '';
+  position: absolute;
+  top: 32px;
+  bottom: 0;
+  left: 15px;
+  width: 2px;
+  background: var(--color-border-strong);
+}
+
+.stop:last-child::before {
+  display: none;
+}
+
+.stop.completed::before {
+  background: var(--color-success);
+}
+
+.node {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: var(--border-width-strong) solid var(--color-primary);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.completed .node {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  color: var(--color-on-success);
+}
+
+.locked .node {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+}
+
+.current .node {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+}
+
+.current .card {
+  border: var(--border-width-strong) solid var(--color-primary);
+}
+
+.locked .card {
+  background: var(--color-surface-2);
+  box-shadow: none;
+}
+
+.moduleTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-snug);
+}
+
+.moduleTitle a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.moduleTitle a:hover {
+  text-decoration: underline;
+}
+
+.locked .moduleTitle a,
+.locked .summary {
+  color: var(--color-text-muted);
+}
+
+.status {
+  color: var(--color-text);
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.notice {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+}
+
+.notice p {
+  margin: 0;
+}
+
+.listTitle {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: var(--font-size-xl);
+}
+
+.lessons {
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+}
+
+.lessonRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.lessonRow:last-child {
+  border-bottom: 0;
+}
+
+.lessonMarker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.lessonDone {
+  background: var(--color-success);
+  color: var(--color-on-success);
+}
+
+.lessonLocked {
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+}
+
+.lessonText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lessonText a {
+  font-weight: var(--font-weight-semibold);
+}
