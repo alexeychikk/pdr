@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { convertInline, convertSnapshot, slugify, termForms, type Snapshot } from './convert';
+import {
+  convertInline,
+  convertSnapshot,
+  slugify,
+  termForms,
+  unusedImageTexts,
+  type Snapshot,
+} from './convert';
+import { IMAGE_TEXTS } from './image-texts';
 
 const targets = {
   points: new Set(['1.1', '10.3', '33.2']),
@@ -164,6 +172,39 @@ describe('convertSnapshot', () => {
       { youtubeId: 'UUTh_QjgfcA', title: 'Перша допомога — базові дії' },
     ]);
     expect(result.problems).toEqual([]);
+  });
+});
+
+describe('image transcriptions', () => {
+  const [tableUrl = '', otherUrl = ''] = Object.keys(IMAGE_TEXTS);
+  const snapshot = snapshotOf([
+    {
+      number: 22,
+      title: 'Перевезення вантажу',
+      points: [
+        {
+          number: '22.5',
+          content: `Параметри:\r\n\r\nа) габарити:\r\n\r\n![](${tableUrl})\r\n\r\nПісля підпунктів.`,
+        },
+      ],
+    },
+  ]);
+  const result = convertSnapshot(snapshot);
+
+  it('puts the transcription of a text-only image in place of the image', () => {
+    const item = result.sections[0]?.points[0]?.items?.[0];
+    expect(item?.images).toBeUndefined();
+    expect(item?.text).toMatch(/^габарити:\n\nМаксимальне значення параметра, метрів:\n\n/);
+    expect(item?.text).toContain('**Довжина:**\n– вантажного автомобіля — 12;\n– автопоїзда — 22;');
+    expect(result.sections[0]?.points[0]?.tail).toBe('Після підпунктів.');
+    expect(result.images).toEqual([]);
+  });
+
+  it('reports transcriptions whose image the source no longer shows', () => {
+    expect(unusedImageTexts(snapshot)).toContain(
+      `транскрипції зображення ${otherUrl} немає в джерелі`,
+    );
+    expect(unusedImageTexts(snapshot).join()).not.toContain(tableUrl);
   });
 });
 

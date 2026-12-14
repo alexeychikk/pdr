@@ -3,6 +3,8 @@
  * (`rules/NN.json`, `glossary.json`). No I/O: `scripts/import-rules.ts` fetches and writes.
  */
 
+import { IMAGE_TEXTS } from './image-texts';
+
 export interface SnapshotPoint {
   number: string;
   /** Raw Ukrainian text as served by the source, with its `{label|CODE|image}` markup. */
@@ -161,12 +163,21 @@ export function convertSnapshot(snapshot: Snapshot): ConversionResult {
   return result;
 }
 
+/** Transcriptions whose image the source no longer shows: the table may have changed. */
+export function unusedImageTexts(snapshot: Snapshot): string[] {
+  const contents = snapshot.sections.flatMap((section) => section.points.map((p) => p.content));
+  return Object.keys(IMAGE_TEXTS)
+    .filter((url) => !contents.some((content) => content.includes(`(${url})`)))
+    .map((url) => `транскрипції зображення ${url} немає в джерелі`);
+}
+
 type Line =
   | { type: 'text'; text: string }
   | { type: 'bullet'; text: string }
   | { type: 'item'; label: string; text: string }
   | { type: 'note'; text: string }
   | { type: 'image'; url: string }
+  | { type: 'imageText'; lines: TextLine[] }
   | { type: 'video'; youtubeId: string };
 
 const ITEM_LINE = /^([а-щьюяґєії])\)\s*(.*)$/u;
@@ -187,7 +198,12 @@ function convertLines(raw: string, pointId: string, targets: Targets, problems: 
     const image = IMAGE_LINE.exec(line);
     const video = VIDEO_LINE.exec(line);
     if (image?.[1]) {
-      lines.push({ type: 'image', url: image[1] });
+      const transcription = IMAGE_TEXTS[image[1]];
+      lines.push(
+        transcription
+          ? { type: 'imageText', lines: transcription.map(imageTextLine) }
+          : { type: 'image', url: image[1] },
+      );
       continue;
     }
     if (video?.[1]) {
@@ -206,6 +222,10 @@ function convertLines(raw: string, pointId: string, targets: Targets, problems: 
   return lines;
 }
 
+function imageTextLine(text: string): TextLine {
+  return { type: BULLET_LINE.test(text) ? 'bullet' : 'text', text };
+}
+
 /** Joins lines into rich text: bullets stay on their own line, everything else is a paragraph. */
 function joinLines(lines: { type: string; text: string }[]): string {
   return lines
@@ -214,7 +234,7 @@ function joinLines(lines: { type: string; text: string }[]): string {
     .join('');
 }
 
-type TextLine = Extract<Line, { text: string }>;
+type TextLine = Extract<Line, { type: 'text' | 'bullet' | 'item' | 'note' }>;
 
 /**
  * Lead paragraphs become `text`; `а)`, `б)` … lines start sub-items (with the paragraphs and images
@@ -247,6 +267,7 @@ function structurePoint(
 
   lines.forEach((line, index) => {
     const currentItem = items.at(-1);
+    const belongsToItem = currentItem && !inNote && (index < lastItemIndex || tail.length === 0);
     if (line.type === 'item') {
       inNote = false;
       items.push({ label: line.label, lines: [{ type: 'text', text: line.text }], images: [] });
@@ -259,9 +280,18 @@ function structurePoint(
       return;
     }
     if (line.type === 'image') {
-      const path = imagePath(line.url);
-      const belongsToItem = currentItem && !inNote && (index < lastItemIndex || tail.length === 0);
-      (belongsToItem ? currentItem.images : pointImages).push(path);
+      (belongsToItem ? currentItem.images : pointImages).push(imagePath(line.url));
+      return;
+    }
+    if (line.type === 'imageText') {
+      const target = belongsToItem
+        ? currentItem.lines
+        : inNote
+          ? noteLines
+          : !currentItem
+            ? lead
+            : tail;
+      target.push(...line.lines);
       return;
     }
     if (line.type === 'note') {
