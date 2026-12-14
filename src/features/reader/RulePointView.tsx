@@ -1,8 +1,9 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { Link } from 'react-router';
 import { paths } from '../../app/paths';
 import { Icon } from '../../components/Icon/Icon';
 import { RichText } from '../../components/RichText/RichText';
+import { planTermHighlights } from '../../components/RichText/termHighlights';
 import { showToast } from '../../components/Toast/toastStore';
 import { glossary, mediaUrl } from '../../content/load';
 import type { RulePoint } from '../../content/schema';
@@ -90,6 +91,24 @@ function PointImages({
   );
 }
 
+function usePointTermHighlights(point: RulePoint) {
+  return useMemo(() => {
+    const items = point.items ?? [];
+    const [text, ...rest] = planTermHighlights([
+      point.text,
+      ...items.map((item) => item.text),
+      point.tail ?? '',
+      point.note ?? '',
+    ]);
+    return {
+      text,
+      items: rest.slice(0, items.length),
+      tail: rest[items.length],
+      note: rest[items.length + 1],
+    };
+  }, [point]);
+}
+
 /** One rule point with its sub-items, notes, illustrations and actions. */
 export const RulePointView = memo(function RulePointView({
   point,
@@ -98,7 +117,7 @@ export const RulePointView = memo(function RulePointView({
   point: RulePoint;
   highlighted: boolean;
 }) {
-  const seen = new Set<string>();
+  const terms = usePointTermHighlights(point);
   return (
     <article
       id={pointAnchorId(point.id)}
@@ -112,26 +131,26 @@ export const RulePointView = memo(function RulePointView({
         <PointActions pointId={point.id} />
       </div>
       <div className={styles.pointBody}>
-        <RichText text={point.text} highlightTerms={seen} />
+        <RichText text={point.text} highlightTerms={terms.text} />
         <PointImages images={point.images} pointId={point.id} />
         {point.items && (
           <ul className={styles.items}>
-            {point.items.map((item) => (
+            {point.items.map((item, index) => (
               <li key={item.label}>
                 <span className={styles.itemLabel}>{item.label})</span>
                 <div>
-                  <RichText text={item.text} highlightTerms={seen} />
+                  <RichText text={item.text} highlightTerms={terms.items[index]} />
                   <PointImages images={item.images} pointId={point.id} />
                 </div>
               </li>
             ))}
           </ul>
         )}
-        {point.tail && <RichText text={point.tail} highlightTerms={seen} />}
+        {point.tail && <RichText text={point.tail} highlightTerms={terms.tail} />}
         {point.note && (
           <aside className={styles.note}>
             <p className={styles.noteTitle}>Примітка</p>
-            <RichText text={point.note} highlightTerms={seen} />
+            <RichText text={point.note} highlightTerms={terms.note} />
           </aside>
         )}
         {point.videos && (

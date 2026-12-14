@@ -36,18 +36,19 @@ export function createGlossaryMatcher(terms: readonly GlossaryTerm[]): GlossaryM
 
 /**
  * Splits plain text into segments, marking the first occurrence of each term not yet in `seen`
- * (and adding it there), so a term is highlighted once per rule point.
+ * (and adding it there). With `only`, terms outside it are left unmarked.
  */
 export function splitByTerms(
   text: string,
   matcher: GlossaryMatcher,
   seen: Set<string>,
+  only?: ReadonlySet<string>,
 ): TermSegment[] {
   const segments: TermSegment[] = [];
   let cursor = 0;
   for (const match of text.matchAll(matcher.pattern)) {
     const termId = matcher.termByForm.get(normalizeForm(match[0]));
-    if (!termId || seen.has(termId)) continue;
+    if (!termId || seen.has(termId) || (only && !only.has(termId))) continue;
     seen.add(termId);
     if (match.index > cursor) segments.push({ text: text.slice(cursor, match.index) });
     segments.push({ text: match[0], termId });

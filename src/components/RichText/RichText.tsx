@@ -1,26 +1,20 @@
 import { Fragment, useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { refHref } from '../../app/paths';
-import { glossary } from '../../content/load';
 import { parseRichText, type RichTextInline } from '../../content/richText';
 import { parseRef } from '../../content/schema';
-import { createGlossaryMatcher, splitByTerms } from './glossaryMatcher';
+import { splitByTerms } from './glossaryMatcher';
 import { CatalogRef, GlossaryTermRef } from './RefPopovers';
 import styles from './RichText.module.css';
-
-let sharedMatcher: ReturnType<typeof createGlossaryMatcher> | undefined;
-function getMatcher() {
-  sharedMatcher ??= createGlossaryMatcher(glossary.terms);
-  return sharedMatcher;
-}
+import { glossaryMatcher } from './termHighlights';
 
 export interface RichTextProps {
   text: string;
   /**
-   * Glossary terms already highlighted in the surrounding block. When given, the first new
-   * occurrence of each glossary term in plain text becomes a definition popover.
+   * Glossary term ids to underline in this text: the first occurrence of each becomes a definition
+   * popover. Compute them for a whole block with `planTermHighlights`.
    */
-  highlightTerms?: Set<string>;
+  highlightTerms?: ReadonlySet<string>;
   /** Render refs as plain links (no popovers), e.g. inside a popover. */
   plainRefs?: boolean;
   /** Render as inline content without paragraph wrappers. */
@@ -37,12 +31,15 @@ export function RichText({
   className,
 }: RichTextProps) {
   const paragraphs = useMemo(() => parseRichText(text), [text]);
+  const termsSeen = new Set<string>();
   const renderLines = (lines: RichTextInline[][]) =>
     lines.map((tokens, lineIndex) => (
       <Fragment key={lineIndex}>
         {lineIndex > 0 && <br />}
         {tokens.map((token, tokenIndex) => (
-          <Fragment key={tokenIndex}>{renderInline(token, highlightTerms, plainRefs)}</Fragment>
+          <Fragment key={tokenIndex}>
+            {renderInline(token, highlightTerms, termsSeen, plainRefs)}
+          </Fragment>
         ))}
       </Fragment>
     ));
@@ -70,14 +67,15 @@ export function RichText({
 
 function renderInline(
   token: RichTextInline,
-  highlightTerms: Set<string> | undefined,
+  highlightTerms: ReadonlySet<string> | undefined,
+  termsSeen: Set<string>,
   plainRefs: boolean,
 ): ReactNode {
   switch (token.type) {
     case 'strong':
       return <strong>{token.text}</strong>;
     case 'text':
-      return highlightTerms ? renderTerms(token.text, highlightTerms) : token.text;
+      return highlightTerms?.size ? renderTerms(token.text, highlightTerms, termsSeen) : token.text;
     case 'ref': {
       const { kind, id } = parseRef(token.ref);
       if (!plainRefs && (kind === 'sign' || kind === 'mark')) {
@@ -95,8 +93,8 @@ function renderInline(
   }
 }
 
-function renderTerms(text: string, seen: Set<string>): ReactNode {
-  return splitByTerms(text, getMatcher(), seen).map((segment, index) =>
+function renderTerms(text: string, only: ReadonlySet<string>, seen: Set<string>): ReactNode {
+  return splitByTerms(text, glossaryMatcher(), seen, only).map((segment, index) =>
     segment.termId ? (
       <GlossaryTermRef key={index} termId={segment.termId} label={segment.text} />
     ) : (

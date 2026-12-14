@@ -70,8 +70,8 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   `progress/updates.ts`) and applies them with `update(recipe)`. Changing the `Progress` shape
   means bumping `PROGRESS_SCHEMA_VERSION` and adding an entry to `MIGRATIONS` (ADR 0004).
 - Module lock state and percentages are derived by `features/course/moduleStatus.ts`; never store
-  them. Render content text with `components/RichText/RichText` (pass `highlightTerms` to underline
-  glossary terms once per block).
+  them. Render content text with `components/RichText/RichText`; to underline glossary terms once
+  per block, pass each text its `highlightTerms` from `planTermHighlights` (`RichText/termHighlights.ts`).
 - A lazy route module exports `Component` and, when it needs data, `loader`; loaders throw a 404
   `Response` for unknown ids so `RouteErrorPage` shows the not-found screen.
 - PWA: `vite-plugin-pwa` (`registerType: 'prompt'`) precaches every asset, so the whole app works

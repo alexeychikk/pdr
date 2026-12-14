@@ -1,4 +1,5 @@
 import { localDayKey } from './exportImport';
+import { passesModuleTest } from './moduleCompletion';
 import type { DailyActivity, Progress } from './schema';
 
 /** Pure progress transitions used by the store; each returns a new document. */
@@ -78,7 +79,7 @@ export function recordModuleTest(
   const started = startModule(progress, moduleId, now);
   const current = started.modules[moduleId] ?? {};
   const bestTestScore = Math.max(current.bestTestScore ?? 0, score);
-  const passes = score >= 0.9 || (allLessonsCompleted && score >= 0.8);
+  const passes = passesModuleTest(score, allLessonsCompleted);
   const completedAt = current.completedAt ?? (passes ? now.toISOString() : undefined);
   return touch(
     {

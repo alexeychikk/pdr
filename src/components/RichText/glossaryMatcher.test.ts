@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GlossaryTerm } from '../../content/schema';
 import { createGlossaryMatcher, splitByTerms } from './glossaryMatcher';
+import { planTermHighlights } from './termHighlights';
 
 const terms: GlossaryTerm[] = [
   {
@@ -40,5 +41,15 @@ describe('glossary matcher', () => {
     const segments = splitByTerms("дорога та об'єкт", matcher, seen);
     expect(segments).toEqual([{ text: 'дорога та ' }, { text: "об'єкт", termId: 'obiekt' }]);
     expect(seen.has('obiekt')).toBe(true);
+  });
+});
+
+describe('planTermHighlights', () => {
+  it('assigns each term to the text of its first occurrence in the block', () => {
+    const plan = planTermHighlights(
+      ['Головна дорога і [п. 1.10](p:1.10)', 'дорогу та **дорога**', 'ще дорогу й об’єкт'],
+      matcher,
+    );
+    expect(plan.map((terms) => [...terms])).toEqual([['holovna-doroha'], ['doroha'], ['obiekt']]);
   });
 });

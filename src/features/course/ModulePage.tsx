@@ -7,7 +7,7 @@ import { course } from '../../content/load';
 import { useProgress } from '../../progress/store';
 import { loadCourseData, moduleNumber } from './courseData';
 import styles from './course.module.css';
-import { lessonCountLabel, STATUS_LABEL } from './labels';
+import { lessonCountLabel, moduleTestCaption, STATUS_LABEL } from './labels';
 import { useModuleStates } from './useModuleStates';
 
 export async function loader({ params }: LoaderFunctionArgs) {
@@ -136,13 +136,7 @@ export function ModulePage() {
             ) : (
               <span>Тест модуля</span>
             )}
-            <span className={styles.meta}>
-              {state.bestTestScore !== undefined
-                ? `Найкращий результат: ${String(Math.round(state.bestTestScore * 100))}%`
-                : allLessonsDone
-                  ? 'Поріг — 80% правильних'
-                  : 'Відкриється після всіх уроків'}
-            </span>
+            <span className={styles.meta}>{moduleTestCaption(state, allLessonsDone)}</span>
           </span>
         </li>
         {(content?.cards.length ?? 0) > 0 && (

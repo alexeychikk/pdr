@@ -1,12 +1,8 @@
 import type { Course } from '../../content/schema';
+import { passesModuleTest } from '../../progress/moduleCompletion';
 import type { Progress } from '../../progress/schema';
 
 export type ModuleStatus = 'locked' | 'available' | 'in_progress' | 'completed';
-
-/** Share of the module test needed to complete a module after its lessons. */
-export const TEST_PASS_SCORE = 0.8;
-/** Share of the module test that completes a module without its lessons (test-out). */
-export const TEST_OUT_SCORE = 0.9;
 
 export interface ModuleState {
   id: string;
@@ -59,9 +55,7 @@ export function computeModuleStates(
     const best = record?.bestTestScore;
     const completed =
       record?.completedAt !== undefined ||
-      (best !== undefined &&
-        (best >= TEST_OUT_SCORE ||
-          (allLessonsDone && lessonIds.length > 0 && best >= TEST_PASS_SCORE)));
+      (best !== undefined && passesModuleTest(best, allLessonsDone && lessonIds.length > 0));
     const empty = lessonIds.length === 0;
     const nextLessonId = lessonIds.find((id) => progress.lessons[id] === undefined);
 
