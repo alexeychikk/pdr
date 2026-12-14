@@ -151,6 +151,27 @@ test('exam: a run whose questions left the course is dropped instead of offered 
   await expect(page.getByText('У вас є незавершений іспит.')).toBeHidden();
 });
 
+test('exam: the intro drops a stale run instead of offering to resume it', async ({ page }) => {
+  await page.goto('/exam');
+  await page.evaluate(() => {
+    sessionStorage.setItem(
+      'pdr.exam.run',
+      JSON.stringify({
+        startedAt: new Date().toISOString(),
+        questionIds: ['basics.retired-question'],
+        answers: {},
+        skipped: [],
+        current: 0,
+        practice: false,
+      }),
+    );
+  });
+  await page.goto('/exam');
+  await expect(page.getByRole('button', { name: 'Почати іспит' })).toBeVisible();
+  await expect(page.getByText('У вас є незавершений іспит.')).toBeHidden();
+  expect(await page.evaluate(() => sessionStorage.getItem('pdr.exam.run'))).toBeNull();
+});
+
 test('exam: keyboard only, then the result opens by its link; an unknown attempt is not found', async ({
   page,
 }) => {
