@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { paths } from '../../app/paths';
 import { getThemePreference, setThemePreference, type ThemePreference } from '../../app/theme';
 import { Button } from '../../components/Button/Button';
+import { ExternalLink } from '../../components/ContentLink/ContentLink';
 import { Modal } from '../../components/Modal/Modal';
 import { showToast } from '../../components/Toast/toastStore';
 import {
@@ -210,9 +211,9 @@ export function SettingsPage() {
         </p>
         <p className={styles.note}>
           Текст Правил дорожнього руху:{' '}
-          <a href="https://pdr.infotech.gov.ua/theory/rules/1" target="_blank" rel="noreferrer">
+          <ExternalLink href="https://pdr.infotech.gov.ua/theory/rules/1">
             pdr.infotech.gov.ua
-          </a>
+          </ExternalLink>
         </p>
         <p className={styles.note}>
           <Link to={paths.sources()}>Джерела та ліцензії</Link> — звідки тексти й зображення та хто
