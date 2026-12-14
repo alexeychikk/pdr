@@ -61,8 +61,21 @@ describe('content validation', () => {
 
   it('reports a ref to a missing rule point', () => {
     const files = baseFiles();
-    question(files).refs = ['p:9.9'];
-    expect(errorsOf(files)).toContain('basics.q1: посилання p:9.9 не існує');
+    question(files).refs = ['p:1.9'];
+    expect(errorsOf(files)).toContain('basics.q1: посилання p:1.9 не існує');
+  });
+
+  it('only warns about refs into rules sections not added yet', () => {
+    const files = baseFiles();
+    question(files).refs = ['p:9.9', 'sec:12', 'p:12.4'];
+    const { bundle, issues } = parseContent(files, ['signs/2.1.svg']);
+    const all = [...issues, ...checkContent(bundle)];
+    expect(all.filter((issue) => issue.severity === 'error')).toEqual([]);
+    expect(all).toContainEqual({
+      severity: 'warning',
+      file: 'course/modules/basics.json',
+      message: 'Посилання на розділи правил, яких ще не додано: 9, 12',
+    });
   });
 
   it('reports a missing rich-text link target', () => {

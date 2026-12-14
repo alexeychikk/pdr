@@ -25,9 +25,17 @@ export function checkContent(bundle: ContentBundle): ContentIssue[] {
     issues.push({ severity: 'error', file, message });
   const index = buildRefIndex(bundle);
 
+  const refsToPendingSections = new Map<string, Set<string>>();
   const checkRef = (file: string, where: string, ref: Ref) => {
     const { kind, id } = parseRef(ref);
-    if (!index[kind].has(id)) error(file, `${where}: посилання ${ref} не існує`);
+    if (index[kind].has(id)) return;
+    const section = sectionOfRuleRef(kind, id);
+    if (section !== undefined && !index.sec.has(section)) {
+      const pending = refsToPendingSections.get(file) ?? new Set<string>();
+      refsToPendingSections.set(file, pending.add(section));
+      return;
+    }
+    error(file, `${where}: посилання ${ref} не існує`);
   };
   const checkText = (file: string, where: string, text: string | undefined) => {
     if (text === undefined) return;
@@ -216,7 +224,23 @@ export function checkContent(bundle: ContentBundle): ContentIssue[] {
     }
   }
 
+  for (const [file, sections] of refsToPendingSections) {
+    const list = [...sections].sort((a, b) => Number(a) - Number(b)).join(', ');
+    issues.push({
+      severity: 'warning',
+      file,
+      message: `Посилання на розділи правил, яких ще не додано: ${list}`,
+    });
+  }
+
   return issues;
+}
+
+/** Section number a `p:`/`sec:` ref points into; undefined for other ref kinds. */
+function sectionOfRuleRef(kind: RefKind, id: string): string | undefined {
+  if (kind === 'sec') return id;
+  if (kind === 'p') return id.split('.')[0];
+  return undefined;
 }
 
 /** Answer-key consistency of a single question. */

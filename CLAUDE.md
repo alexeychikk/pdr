@@ -20,6 +20,7 @@ pnpm test:e2e            # Playwright against a production preview (chromium + m
 pnpm content:validate    # schema + cross-reference checks of src/content/data
 pnpm content:coverage    # same, plus per-module coverage of rule points / signs / terms
 pnpm format              # Prettier
+pnpm media:optimize      # SVGO over src/content/data/media (run after adding/editing SVGs)
 pnpm deploy:pages        # release: build and publish dist/ to the gh-pages branch
 ```
 
@@ -98,9 +99,14 @@ Everything lives in `src/content/data/` as JSON validated by the schemas in
   `exam: false` keeps a question out of the exam simulation.
 - Sections 33 and 34 have `kind: "signs"` / `"markings"`: only their intro is in `rules/`, the
   entries are in the catalogs.
-- To add content: edit/add the JSON file, add media files, run `pnpm content:coverage`, and keep
-  `pnpm content:validate` at zero errors. `basics.json`, `rules/01.json` and the one-entry
-  catalogs are samples to be replaced by the full content.
+- To add content: edit/add the JSON file, add media files (`pnpm media:optimize`), run
+  `pnpm content:coverage`, and keep `pnpm content:validate` at zero errors. A `p:`/`sec:` ref into a
+  rules section whose `rules/NN.json` does not exist yet is only a warning, so catalogs and modules
+  can land before their sections; once the section exists, a missing point is an error.
+- Catalogs (`catalog/*.json`) are complete for sections 33/34 and points 8.7–8.9; sources, licenses
+  and required attributions of texts and images are in `docs/content-sources.md` — update it with
+  every new image set. `basics.json` and `rules/01.json` are samples to be replaced by the
+  full content.
 
 ## Decisions
 
