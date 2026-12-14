@@ -5,7 +5,11 @@ import { Button, ButtonLink } from '../../components/Button/Button';
 import { QuizRunner } from '../../components/Quiz/QuizRunner';
 import { pickTestQuestions, quizScore, type QuizSession } from '../../components/Quiz/quizSession';
 import { course } from '../../content/load';
-import { passesModuleTest, TEST_PASS_SCORE } from '../../progress/moduleCompletion';
+import {
+  correctAnswersToPass,
+  passesModuleTest,
+  TEST_PASS_SCORE,
+} from '../../progress/moduleCompletion';
 import { useProgressStore } from '../../progress/store';
 import { XP } from '../../progress/xp';
 import { computeModuleStates } from '../course/moduleStatus';
@@ -96,7 +100,7 @@ function TestSummary({
     if (outcome.passed && !outcome.completedBefore) addXp(XP.moduleTestPassed);
   }, [addXp, module.id, outcome, recordModuleTest, score.share]);
 
-  const needed = Math.ceil(TEST_PASS_SCORE * score.total);
+  const needed = correctAnswersToPass(score.total, outcome.allLessonsDone);
   const wrongIds = session.queue.filter((id) => session.results[id] === false);
   const lessonsToRepeat = lessonsUsing(content, wrongIds);
   const moduleIndex = course.modules.findIndex((candidate) => candidate.id === module.id);
@@ -113,7 +117,10 @@ function TestSummary({
         {outcome.passed ? 'тест складено ✓' : `потрібно ${String(needed)}`}
       </h1>
       {!outcome.passed && !outcome.allLessonsDone && score.share >= TEST_PASS_SCORE && (
-        <p>Результат зараховано. Щоб завершити модуль, пройдіть усі його уроки.</p>
+        <p>
+          Результат зараховано. Щоб завершити модуль, пройдіть усі його уроки або дайте {needed}{' '}
+          правильних відповідей.
+        </p>
       )}
       {newlyCompleted && (
         <p className={styles.success}>
@@ -144,11 +151,14 @@ function TestSummary({
             До наступного модуля ▸
           </ButtonLink>
         ) : (
-          !outcome.passed && (
-            <Button variant="primary" size="lg" block onClick={onRetry}>
-              Пройти тест ще раз
-            </Button>
-          )
+          <Button
+            variant={outcome.passed ? 'secondary' : 'primary'}
+            size="lg"
+            block
+            onClick={onRetry}
+          >
+            Пройти тест ще раз
+          </Button>
         )}
         <ButtonLink variant="ghost" size="lg" block to={paths.module(module.id)}>
           До модуля

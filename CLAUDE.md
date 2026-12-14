@@ -151,6 +151,8 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   time running out fails a run only while questions are still open, and an attempt never
   lasts longer than 20 minutes.
 - Accessibility is part of done: keyboard operable, labelled controls, visible focus, alt text.
+  `e2e/course-a11y.spec.ts` runs axe (`@axe-core/playwright`, WCAG 2.1 AA) over the learning
+  screens in both themes; extend it when a screen joins the learning path.
 
 ## Content
 
