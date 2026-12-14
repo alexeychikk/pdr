@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="uk" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1d4ed8" />
+    <link rel="icon" href="/zin_pdr/icons/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/zin_pdr/icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/zin_pdr/icons/apple-touch-icon.png" />
+    <title>Зупинка і стоянка — ПДР з нуля</title>
+    <meta name="description" content="Урок модуля «Заборонні знаки»: Зупинка і стоянка. Що забороняють знаки і де закінчується їхня дія." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:site_name" content="ПДР з нуля" />
+    <meta property="og:title" content="Зупинка і стоянка — ПДР з нуля" />
+    <meta property="og:description" content="Урок модуля «Заборонні знаки»: Зупинка і стоянка. Що забороняють знаки і де закінчується їхня дія." />
+    <meta name="twitter:card" content="summary" />
+    <script>
+      (function () {
+        var KEY = 'pdr.theme';
+        var media = window.matchMedia('(prefers-color-scheme: dark)');
+        function preference() {
+          try {
+            var value = localStorage.getItem(KEY);
+            return value === 'light' || value === 'dark' ? value : 'system';
+          } catch (e) {
+            return 'system';
+          }
+        }
+        function apply() {
+          var pref = preference();
+          var theme = pref === 'system' ? (media.matches ? 'dark' : 'light') : pref;
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+        apply();
+        media.addEventListener('change', apply);
+        window.addEventListener('storage', function (event) {
+          if (event.key === KEY) apply();
+        });
+        window.__pdrApplyTheme = apply;
+      })();
+    </script>
+    <script type="module" crossorigin src="/zin_pdr/assets/index-eUvpluNN.js"></script>
+    <link rel="stylesheet" crossorigin href="/zin_pdr/assets/index-DQyTvQGI.css">
+  <link rel="manifest" href="/zin_pdr/manifest.webmanifest"></head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
