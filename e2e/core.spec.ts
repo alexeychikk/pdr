@@ -134,4 +134,8 @@ test('settings: sources and licenses page is reachable with the keyboard', async
   await expect(
     table.getByRole('link', { name: /UA road sign 7\.25 \(2021\)\.svg/ }),
   ).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:UA_road_sign_7.25_(2021).svg');
+  const overflow = await page.evaluate(
+    'document.documentElement.scrollWidth - document.documentElement.clientWidth',
+  );
+  expect(overflow).toBe(0);
 });
