@@ -39,7 +39,8 @@ src/
   pages/                   generic pages (not found, route errors)
   components/              shared UI: Button, Icon, Modal, Popover (sheet < 768 px), ProgressBar,
                            RichText (refs, sign/term popovers, glossary highlighting), Toast,
-                           Quiz (question renderers, grading, feedback, practice runner)
+                           Quiz (question renderers, grading, feedback, practice runner, useQuizKeys),
+                           RuleLinks (chips of the `p:`/`sec:` refs)
   content/
     schema/                Zod schemas = content types (refs, rich text, rules, catalog, learning)
     richText.ts            rich-text parser shared by the renderer and the validator
@@ -123,6 +124,9 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   content-dependent code lazily. Check the entry's `modulepreload` links in `dist/index.html` after
   such changes.
 - Unit tests sit next to the code (`*.test.ts(x)`); user journeys go to `e2e/`.
+- Keyboard in quizzes and trainers goes through `useQuizKeys` (digits pick, Enter checks /
+  continues). A control that unmounts on its own action (flip, «Далі», rating) hands focus to the
+  next thing to read or press, so Tab never falls back to the top of the page.
 - Navigation: 5 items (Курс `/`, Практика `/review`, Правила, Знаки, Іспит) plus search and
   settings in the top bar; bottom bar < 768 px, rail 768–1023 px, sidebar ≥ 1024 px. Routes follow
   `paths.ts` (the architecture's URLs), not the design ticket's draft route list.
@@ -159,8 +163,9 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   so a reload resumes it with the same timer; only the finished attempt goes into the progress
   (`recordExamAttempt`). The exam ends at the third mistake, on timeout or when finished.
 - Accessibility is part of done: keyboard operable, labelled controls, visible focus, alt text.
-  `e2e/course-a11y.spec.ts` runs axe (`@axe-core/playwright`, WCAG 2.1 AA) over the learning
-  screens in both themes; extend it when a screen joins the learning path.
+  Check it in e2e with axe (`@axe-core/playwright`, WCAG 2.1 AA): `e2e/course-a11y.spec.ts`
+  covers the learning screens in both themes (extend it when a screen joins the learning path),
+  `e2e/practice.spec.ts` the practice and trainer screens.
 
 ## Content
 

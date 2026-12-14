@@ -12,7 +12,7 @@ import {
 import { nextSrsState, reviewItem } from '../../progress/srs';
 import { createEmptyProgress } from '../../progress/schema';
 import { startModule } from '../../progress/updates';
-import { buildQueue, dueForecast, sessionOrder, todayQueue } from './queue';
+import { buildQueue, dueForecast, nextReviewDay, sessionOrder, todayQueue } from './queue';
 import { recordDrill } from '../trainers/trainerUpdates';
 import { SIGNALS_DECK, SIGNS_DECK } from './reviewIndex';
 import { buildReviewCatalog } from './reviewItems';
@@ -21,6 +21,13 @@ const now = new Date('2026-12-14T10:00:00');
 const tomorrow = new Date('2026-12-15T10:00:00');
 
 describe('review queue', () => {
+  it('finds the first day with reviews, skipping empty days', () => {
+    const inThreeDays = { ...nextSrsState(undefined, 'good', now), due: '2026-12-17T09:00:00' };
+    const srs = { a: inThreeDays, b: inThreeDays, c: nextSrsState(undefined, 'again', now) };
+    expect(nextReviewDay(srs, ['a', 'b', 'c'], now)).toEqual({ offset: 2, count: 2 });
+    expect(nextReviewDay(srs, ['c'], now)).toBeUndefined();
+  });
+
   it('takes due items most overdue first and new items up to the allowance', () => {
     const srs = {
       a: nextSrsState(undefined, 'again', new Date('2026-12-14T08:00:00')),
