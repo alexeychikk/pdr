@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { loadAllModuleContent, loadAllSections } from '../content/load';
+import { useCelebrations } from '../features/stats/achievementTracker';
 import { createEmptyProgress } from '../progress/schema';
 import { flushProgress, useProgressStore } from '../progress/store';
 import { routes } from './routes';
@@ -33,6 +34,7 @@ beforeAll(async () => {
 beforeEach(() => {
   localStorage.clear();
   useProgressStore.setState({ progress: createEmptyProgress() });
+  useCelebrations.setState({ pending: [] });
 });
 
 describe('routes', { timeout: TEST_TIMEOUT_MS }, () => {
@@ -61,6 +63,48 @@ describe('routes', { timeout: TEST_TIMEOUT_MS }, () => {
     );
     expect(within(items[0] as HTMLElement).getByText('Завершено')).toBeInTheDocument();
     expect(within(items[1] as HTMLElement).getByText('Доступно')).toBeInTheDocument();
+  });
+
+  it('leads from the dashboard to the next lesson and shows the daily goal', async () => {
+    renderAt('/');
+    await screen.findByRole('heading', { level: 1, name: 'Карта курсу' }, TIMEOUT);
+    const next = screen.getByRole('region', { name: 'Продовжити' });
+    expect(within(next).getByRole('link', { name: /Почати/ })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/modules\/basics\/lessons\//) as string,
+    );
+    expect(screen.getByRole('img', { name: 'Щоденна мета: 0 з 50 XP' })).toBeInTheDocument();
+  });
+
+  it('celebrates an unlocked achievement once and lists it on the achievements page', async () => {
+    const router = renderAt('/');
+    await screen.findByRole('heading', { level: 1, name: 'Карта курсу' }, TIMEOUT);
+    act(() => {
+      useProgressStore.getState().completeLesson('basics.why-rules', 'basics');
+    });
+    const dialog = await screen.findByRole('dialog', { name: 'Нове досягнення!' }, TIMEOUT);
+    expect(within(dialog).getByText('Перший урок')).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Чудово' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const unlockedAt = useProgressStore.getState().progress.achievements['first-lesson'];
+    expect(unlockedAt).toBeDefined();
+
+    await act(() => router.navigate('/achievements'));
+    await screen.findByRole('heading', { level: 1, name: 'Досягнення' }, TIMEOUT);
+    expect(screen.getByText('Отримано 1 з 14')).toBeInTheDocument();
+    expect(useProgressStore.getState().progress.achievements['first-lesson']).toBe(unlockedAt);
+  });
+
+  it('shows statistics with accuracy per module and sign group', async () => {
+    useProgressStore.getState().recordAnswer('basics.missing', false);
+    renderAt('/stats');
+    await screen.findByRole('heading', { level: 1, name: 'Статистика' }, TIMEOUT);
+    expect(screen.getByRole('table', { name: 'Точність за модулями' })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('table', { name: 'Точність за групами знаків' })).getByRole('link', {
+        name: 'Потренувати: Знаки пріоритету',
+      }),
+    ).toHaveAttribute('href', '/trainers/signs-meaning?group=2');
   });
 
   it('shows a module page with its lessons', async () => {
