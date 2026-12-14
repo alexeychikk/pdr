@@ -17,15 +17,15 @@ specifications live on the design ticket, not here.
 
 ## Colour usage
 
-| Purpose | Token |
-| --- | --- |
-| Page background / cards / inset areas | `--color-bg` / `--color-surface` / `--color-surface-2` |
-| Decorative dividers only | `--color-border` (below 3:1 — never the only boundary of a control) |
-| Input, option and checkbox boundaries | `--color-border-strong` (≥ 3:1) |
-| Primary action, current item, progress | `--color-primary` + `--color-on-primary` |
-| Correct / wrong / caution feedback | `--color-success*` / `--color-danger*` / `--color-warning*` |
-| XP, streak, achievements only | `--color-accent` + `--color-on-accent` |
-| Traffic light / regulator simulators | `--color-signal-*` (same in both themes) |
+| Purpose                                | Token                                                               |
+| -------------------------------------- | ------------------------------------------------------------------- |
+| Page background / cards / inset areas  | `--color-bg` / `--color-surface` / `--color-surface-2`              |
+| Decorative dividers only               | `--color-border` (below 3:1 — never the only boundary of a control) |
+| Input, option and checkbox boundaries  | `--color-border-strong` (≥ 3:1)                                     |
+| Primary action, current item, progress | `--color-primary` + `--color-on-primary`                            |
+| Correct / wrong / caution feedback     | `--color-success*` / `--color-danger*` / `--color-warning*`         |
+| XP, streak, achievements only          | `--color-accent` + `--color-on-accent`                              |
+| Traffic light / regulator simulators   | `--color-signal-*` (same in both themes)                            |
 
 - Text on a `*-soft` background always uses the matching `--color-on-*-soft`.
 - Never convey state by colour alone: correct/wrong answers also carry an icon (✓ / ✕) and a text

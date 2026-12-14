@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+import { checkContent, parseContent } from '.';
+
+function baseFiles(): Record<string, unknown> {
+  return {
+    'rules/01.json': {
+      number: 1,
+      title: 'Загальні положення',
+      sourceUrl: 'https://pdr.infotech.gov.ua/theory/rules/1',
+      points: [{ id: '1.2', text: 'В Україні установлено правосторонній рух.' }],
+    },
+    'glossary.json': { terms: [] },
+    'catalog/signs.json': {
+      groups: [{ id: 2, title: 'Знаки пріоритету' }],
+      signs: [
+        { id: '2.1', group: 2, name: 'Дати дорогу', image: 'signs/2.1.svg', description: 'Опис.' },
+      ],
+    },
+    'catalog/markings.json': { groups: [], markings: [] },
+    'catalog/traffic-lights.json': { signals: [] },
+    'catalog/regulator.json': { signals: [] },
+    'course/course.json': {
+      modules: [{ id: 'basics', title: 'Основи', summary: 'Основи.', covers: { sections: [1] } }],
+    },
+    'course/modules/basics.json': {
+      module: 'basics',
+      questions: [
+        {
+          id: 'basics.q1',
+          type: 'single',
+          prompt: 'Який рух?',
+          options: [
+            { id: 'a', text: 'Лівосторонній' },
+            { id: 'b', text: 'Правосторонній' },
+          ],
+          answer: 'b',
+          explanation: 'Див. [п. 1.2](p:1.2).',
+          refs: ['p:1.2'],
+        },
+      ],
+    },
+  };
+}
+
+function errorsOf(files: Record<string, unknown>, media = ['signs/2.1.svg']) {
+  const { bundle, issues } = parseContent(files, media);
+  return [...issues, ...checkContent(bundle)]
+    .filter((issue) => issue.severity === 'error')
+    .map((issue) => issue.message);
+}
+
+function question(files: Record<string, unknown>) {
+  const content = files['course/modules/basics.json'] as { questions: Record<string, unknown>[] };
+  return content.questions[0] as Record<string, unknown>;
+}
+
+describe('content validation', () => {
+  it('accepts consistent content', () => {
+    expect(errorsOf(baseFiles())).toEqual([]);
+  });
+
+  it('reports a ref to a missing rule point', () => {
+    const files = baseFiles();
+    question(files).refs = ['p:9.9'];
+    expect(errorsOf(files)).toContain('basics.q1: посилання p:9.9 не існує');
+  });
+
+  it('reports a missing rich-text link target', () => {
+    const files = baseFiles();
+    question(files).explanation = 'Див. [знак](sign:3.1).';
+    expect(errorsOf(files)).toContain('basics.q1: посилання sign:3.1 не існує');
+  });
+
+  it('reports a correct answer missing from options', () => {
+    const files = baseFiles();
+    question(files).answer = 'c';
+    expect(errorsOf(files)).toContain('basics.q1: правильної відповіді "c" немає серед варіантів');
+  });
+
+  it('reports duplicate ids across modules and wrong prefixes', () => {
+    const files = baseFiles();
+    question(files).id = 'other.q1';
+    expect(errorsOf(files)).toContain('other.q1: id має починатися з "basics."');
+  });
+
+  it('reports a missing media file', () => {
+    expect(errorsOf(baseFiles(), [])).toContain('знак 2.1: файл media/signs/2.1.svg не знайдено');
+  });
+
+  it('reports a rule point outside its section', () => {
+    const files = baseFiles();
+    (files['rules/01.json'] as { points: { id: string }[] }).points.push({
+      id: '2.1',
+      text: 'Х',
+    } as never);
+    expect(
+      errorsOf(files).some((message) => message.includes('має починатися з номера розділу 1')),
+    ).toBe(true);
+  });
+
+  it('reports schema errors with their path', () => {
+    const files = baseFiles();
+    question(files).refs = [];
+    expect(errorsOf(files)).toContain(
+      'questions.0.refs: Потрібне хоча б одне посилання на пункт ПДР або знак',
+    );
+  });
+});

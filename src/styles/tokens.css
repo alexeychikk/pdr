@@ -74,17 +74,19 @@
   --shadow-3: 0 12px 32px rgb(15 23 42 / 0.18);
 
   /* Typography */
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    ui-monospace, 'SFMono-Regular', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
 
-  --font-size-xs: 0.75rem;   /* 12 — badges, captions only */
-  --font-size-sm: 0.875rem;  /* 14 — secondary text, labels */
-  --font-size-md: 1rem;      /* 16 — body, buttons, answers */
-  --font-size-lg: 1.125rem;  /* 18 — reader body, question text */
-  --font-size-xl: 1.25rem;   /* 20 — card titles, h3 */
-  --font-size-2xl: 1.5rem;   /* 24 — screen titles, h2 */
+  --font-size-xs: 0.75rem; /* 12 — badges, captions only */
+  --font-size-sm: 0.875rem; /* 14 — secondary text, labels */
+  --font-size-md: 1rem; /* 16 — body, buttons, answers */
+  --font-size-lg: 1.125rem; /* 18 — reader body, question text */
+  --font-size-xl: 1.25rem; /* 20 — card titles, h3 */
+  --font-size-2xl: 1.5rem; /* 24 — screen titles, h2 */
   --font-size-3xl: 1.875rem; /* 30 — h1 on desktop, exam score */
-  --font-size-4xl: 2.5rem;   /* 40 — hero numbers (timer, score) */
+  --font-size-4xl: 2.5rem; /* 40 — hero numbers (timer, score) */
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;
@@ -101,15 +103,15 @@
   /* Spacing (4 px grid) */
   --space-0: 0;
   --space-1: 0.25rem; /* 4 */
-  --space-2: 0.5rem;  /* 8 */
+  --space-2: 0.5rem; /* 8 */
   --space-3: 0.75rem; /* 12 */
-  --space-4: 1rem;    /* 16 */
+  --space-4: 1rem; /* 16 */
   --space-5: 1.25rem; /* 20 */
-  --space-6: 1.5rem;  /* 24 */
-  --space-8: 2rem;    /* 32 */
+  --space-6: 1.5rem; /* 24 */
+  --space-8: 2rem; /* 32 */
   --space-10: 2.5rem; /* 40 */
-  --space-12: 3rem;   /* 48 */
-  --space-16: 4rem;   /* 64 */
+  --space-12: 3rem; /* 48 */
+  --space-16: 4rem; /* 64 */
 
   /* Radii */
   --radius-sm: 4px;
@@ -158,7 +160,7 @@
   --z-toast: 600;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   color-scheme: dark;
 
   --color-bg: #0d1117;

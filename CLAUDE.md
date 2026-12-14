@@ -1,0 +1,108 @@
+# PDR — learn the Ukrainian traffic rules from scratch
+
+Static web app (no backend) that teaches the Ukrainian Rules of the Road (ПДР) step by step:
+a guided course of modules with micro-lessons, flashcards with spaced repetition, sign/marking/
+signal trainers, topic tests, an exam simulation and a full rules reader. UI language is
+Ukrainian; code, comments, commits and docs are English.
+
+Rule source: https://pdr.infotech.gov.ua/theory/rules/N (N = 1…35) and `/theory/road-signs`,
+`/theory/road-markings`, `/theory/regulator`, `/theory/traffic-light`.
+
+## Commands
+
+```bash
+pnpm install
+pnpm dev                 # dev server
+pnpm build               # typecheck + production build into dist/ (+ 404.html fallback)
+pnpm check               # typecheck, lint, format check, content validation, unit tests
+pnpm test                # unit tests (Vitest, jsdom)
+pnpm test:e2e            # Playwright against a production preview (chromium + mobile)
+pnpm content:validate    # schema + cross-reference checks of src/content/data
+pnpm content:coverage    # same, plus per-module coverage of rule points / signs / terms
+pnpm format              # Prettier
+pnpm deploy:pages        # release: build and publish dist/ to the gh-pages branch
+```
+
+There is no CI: run `pnpm check` (and `pnpm test:e2e` for UI changes) before every merge.
+Install the e2e browser once with `pnpm exec playwright install chromium`.
+
+## Layout
+
+```text
+src/
+  main.tsx                 entry: router, global styles
+  app/                     shell: routes.tsx (route table), paths.ts (all URLs), layout/, theme.ts
+  features/<feature>/      one folder per feature (course, reader, search, lessons, review,
+                           trainers, exam, mistakes, stats, settings); each exports its route pages
+  pages/                   generic pages (not found, placeholders)
+  components/              shared UI components used by several features
+  content/
+    schema/                Zod schemas = content types (refs, rich text, rules, catalog, learning)
+    richText.ts            rich-text parser shared by the renderer and the validator
+    load.ts                runtime loaders (eager catalogs/course, lazy sections and modules, media URLs)
+    validation/            validator and coverage report (pure, unit-tested)
+    data/                  THE CONTENT (see below)
+  progress/                learner progress schema (and store, migrations, export/import)
+  styles/                  tokens.css (design tokens), global.css
+scripts/                   validate-content.ts, spa-fallback.mjs, deploy-pages.sh
+e2e/                       Playwright specs
+docs/decisions/            ADRs; docs/design-system.md — UI rules
+```
+
+## Conventions
+
+- TypeScript strict; no `any`. ESLint (typescript-eslint strict-type-checked) and Prettier must pass.
+- Build every in-app URL with `paths` / `refHref` from `src/app/paths.ts`; never hand-write routes.
+- A feature registers its pages in `src/app/routes.tsx`, preferably lazily
+  (`lazy: () => import('../features/<feature>/route')`); keep feature code inside its folder and
+  move something to `components/` only when a second feature needs it.
+- Styles: CSS Modules per component, values only from `src/styles/tokens.css`. Read
+  `docs/design-system.md` before any UI work (tokens, theming, breakpoints, accessibility).
+- Theme: `<html data-theme>` is set by the inline script in `index.html` from
+  `localStorage['pdr.theme']`; change it only via `setThemePreference` (`src/app/theme.ts`).
+- Learner progress is read and written only through the progress store (`src/progress/`), never
+  via localStorage directly. Changing the `Progress` shape means bumping
+  `PROGRESS_SCHEMA_VERSION` and adding a migration (ADR 0004).
+- Components and features never import JSON from `content/data` directly — use `content/load.ts`.
+- Unit tests sit next to the code (`*.test.ts(x)`); user journeys go to `e2e/`.
+- Accessibility is part of done: keyboard operable, labelled controls, visible focus, alt text.
+
+## Content
+
+Everything lives in `src/content/data/` as JSON validated by the schemas in
+`src/content/schema/` (ADR 0002):
+
+| File                                                    | Content                                                                                           |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `rules/NN.json`                                         | one rules section (`01`…`35`): number, title, intro, points `{ id: "10.3", text, items?, note? }` |
+| `glossary.json`                                         | terms of point 1.10: `{ id, term, forms[], definition, ref: "p:1.10" }`                           |
+| `catalog/signs.json`                                    | sign groups 1–7 and signs `{ id: "2.1", group, name, image, description, rules[] }`               |
+| `catalog/markings.json`                                 | markings `{ id: "1.1", group: horizontal/vertical, … }`                                           |
+| `catalog/traffic-lights.json`, `catalog/regulator.json` | signals for the reader and trainers                                                               |
+| `course/course.json`                                    | module order, what each module covers, `requires`                                                 |
+| `course/modules/<moduleId>.json`                        | lessons, mnemonics, cards, questions of one module                                                |
+| `media/{signs,markings,signals,illustrations}/`         | images referenced by `image` / `media.src`                                                        |
+
+- **Refs** link content: `p:10.3`, `sec:10`, `sign:2.1`, `mark:1.1`, `term:<slug>`, `light:<slug>`,
+  `reg:<slug>`. In text write `[пункт 10.3](p:10.3)`; `**bold**` and blank-line paragraphs are the
+  only other markup.
+- **Ids**: rule points use their official number (must start with the section number); signs and
+  markings their official code; terms and signals a Latin slug; learning items
+  `<moduleId>.<slug>`. Ids are permanent — progress is keyed by them. Never rename or reuse one;
+  to retire an item, delete it.
+- Every lesson step, card, mnemonic and question needs at least one ref to what it teaches; every
+  explanation should link the rule point.
+- Question types: `single` (`answer`), `multiple` (`answers`), `boolean` (`answer`), `order`
+  (`items` in the correct order). Image questions add `media` (`{ "ref": "sign:2.1" }` or
+  `{ "src": "illustrations/x.svg", "alt": "…" }`); situational questions add `situation`.
+  `exam: false` keeps a question out of the exam simulation.
+- Sections 33 and 34 have `kind: "signs"` / `"markings"`: only their intro is in `rules/`, the
+  entries are in the catalogs.
+- To add content: edit/add the JSON file, add media files, run `pnpm content:coverage`, and keep
+  `pnpm content:validate` at zero errors. `basics.json`, `rules/01.json` and the one-entry
+  catalogs are samples to be replaced by the full content.
+
+## Decisions
+
+See `docs/decisions/`: 0001 stack, 0002 content format, 0003 learning model, 0004 progress
+storage, 0005 release without CI.

@@ -1,0 +1,12 @@
+{
+  "signals": [
+    {
+      "id": "vehicle-red",
+      "category": "vehicle",
+      "name": "Червоний сигнал",
+      "image": "signals/vehicle-red.svg",
+      "meaning": "Червоний сигнал, у тому числі миготливий, забороняє рух.",
+      "rules": []
+    }
+  ]
+}
