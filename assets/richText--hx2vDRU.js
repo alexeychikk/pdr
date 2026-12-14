@@ -1,2 +1,2 @@
-import{E as e}from"./index-Hv__woup.js";var t=/\[([^\]\n]+)\]\(([^)\s]+)\)|\*\*([^*\n]+)\*\*/g;function n(e){return e.trim().split(/\n\s*\n/).map(e=>e.split(`
+import{k as e}from"./index-BCFaMhoE.js";var t=/\[([^\]\n]+)\]\(([^)\s]+)\)|\*\*([^*\n]+)\*\*/g;function n(e){return e.trim().split(/\n\s*\n/).map(e=>e.split(`
 `).map(r))}function r(n){let r=[],i=0;for(let a of n.matchAll(t)){let[t,o,s,c]=a,l=o!==void 0&&s!==void 0&&e.test(s);(c!==void 0||l)&&(a.index>i&&r.push({type:`text`,text:n.slice(i,a.index)}),r.push(l?{type:`ref`,text:o,ref:s}:{type:`strong`,text:c??``}),i=a.index+t.length)}return i<n.length&&r.push({type:`text`,text:n.slice(i)}),r}export{n as t};
