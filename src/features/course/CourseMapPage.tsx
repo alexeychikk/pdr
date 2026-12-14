@@ -1,11 +1,13 @@
 import { startTransition, useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, redirect } from 'react-router';
 import { paths } from '../../app/paths';
 import { ButtonLink } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
 import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
 import { course, moduleOutline } from '../../content/load';
 import type { ModuleContent } from '../../content/schema';
+import { useProgressStore } from '../../progress/store';
+import { onboardingSeenAt, shouldShowOnboarding } from '../onboarding/onboarding';
 import { loadReviewCatalog } from '../review/reviewData';
 import type { ReviewCatalog } from '../review/reviewItems';
 import { Dashboard, DashboardPlaceholder } from '../stats/Dashboard';
@@ -14,6 +16,14 @@ import styles from './course.module.css';
 import { lessonCountLabel, STATUS_LABEL } from './labels';
 import { summarizeCourse } from './moduleStatus';
 import { useModuleStates } from './useModuleStates';
+
+export function loader(): null {
+  if (shouldShowOnboarding(useProgressStore.getState().progress, onboardingSeenAt())) {
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- React Router follows a thrown redirect
+    throw redirect(paths.welcome());
+  }
+  return null;
+}
 
 interface DashboardData {
   contents: Readonly<Record<string, ModuleContent>>;
@@ -30,23 +40,30 @@ async function loadDashboardData(): Promise<DashboardData> {
 
 /**
  * The dashboard needs the content of every module. The course map renders from the outline first
- * and the content starts loading only after that first paint.
+ * and the content starts loading only after that first paint; a failed load is rethrown during
+ * render so the route's error boundary shows it.
  */
 function useDashboardData(): DashboardData | undefined {
   const [data, setData] = useState(loadedDashboardData);
+  const [error, setError] = useState<Error>();
   useEffect(() => {
     if (data) return;
     let active = true;
     let timer: number | undefined;
     const frame = requestAnimationFrame(() => {
       timer = window.setTimeout(() => {
-        void loadDashboardData().then((value) => {
-          if (active) {
-            startTransition(() => {
-              setData(value);
-            });
-          }
-        });
+        loadDashboardData().then(
+          (value) => {
+            if (active) {
+              startTransition(() => {
+                setData(value);
+              });
+            }
+          },
+          (reason: unknown) => {
+            if (active) setError(reason instanceof Error ? reason : new Error(String(reason)));
+          },
+        );
       });
     });
     return () => {
@@ -55,6 +72,7 @@ function useDashboardData(): DashboardData | undefined {
       window.clearTimeout(timer);
     };
   }, [data]);
+  if (error) throw error;
   return data;
 }
 

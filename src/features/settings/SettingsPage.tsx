@@ -11,6 +11,7 @@ import {
   type ParsedImport,
 } from '../../progress/exportImport';
 import { useProgress, useProgressStore } from '../../progress/store';
+import { DAILY_GOAL_OPTIONS, goalLabel } from '../stats/goals';
 import styles from './settings.module.css';
 
 const RESET_CONFIRMATION = 'СКИНУТИ';
@@ -136,11 +137,10 @@ export function SettingsPage() {
         <Segmented
           label="Щоденна мета"
           value={settings.dailyGoalXp}
-          options={[
-            { value: 20, label: '5 хв · 20 XP' },
-            { value: 50, label: '10 хв · 50 XP' },
-            { value: 100, label: '20 хв · 100 XP' },
-          ]}
+          options={DAILY_GOAL_OPTIONS.map((option) => ({
+            value: option.xp,
+            label: goalLabel(option),
+          }))}
           onChange={(value) => {
             updateSettings({ dailyGoalXp: value });
           }}

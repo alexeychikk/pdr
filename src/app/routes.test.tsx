@@ -3,9 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { loadAllModuleContent, loadAllSections } from '../content/load';
+import { markOnboardingSeen, ONBOARDING_SEEN_KEY } from '../features/onboarding/onboarding';
 import { useCelebrations } from '../features/stats/achievementTracker';
 import { createEmptyProgress } from '../progress/schema';
 import { flushProgress, useProgressStore } from '../progress/store';
+import { writeDeviceValue } from './deviceStorage';
 import { routes } from './routes';
 
 function renderAt(path: string) {
@@ -33,6 +35,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   localStorage.clear();
+  markOnboardingSeen();
   useProgressStore.setState({ progress: createEmptyProgress() });
   useCelebrations.setState({ pending: [] });
 });
@@ -63,6 +66,44 @@ describe('routes', { timeout: TEST_TIMEOUT_MS }, () => {
     );
     expect(within(items[0] as HTMLElement).getByText('Завершено')).toBeInTheDocument();
     expect(within(items[1] as HTMLElement).getByText('Доступно')).toBeInTheDocument();
+  });
+
+  it('welcomes a first-time learner once and saves the chosen daily goal', async () => {
+    const user = userEvent.setup();
+    writeDeviceValue(ONBOARDING_SEEN_KEY, null);
+    const router = renderAt('/');
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'Вивчайте ПДР крок за кроком' },
+        TIMEOUT,
+      ),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/welcome');
+    const goals = screen.getByRole('group', { name: 'Скільки часу на день?' });
+    expect(within(goals).getByRole('radio', { name: /Звичайно/ })).toBeChecked();
+    await user.click(within(goals).getByRole('radio', { name: /Серйозно/ }));
+    expect(useProgressStore.getState().progress.settings.dailyGoalXp).toBe(100);
+    expect(screen.getByRole('link', { name: 'Почати перший урок' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/modules\/basics\/lessons\//) as string,
+    );
+
+    await user.click(screen.getByRole('link', { name: 'Спершу роздивлюся' }));
+    await screen.findByRole('heading', { level: 1, name: 'Карта курсу' }, TIMEOUT);
+    expect(
+      await screen.findByRole('img', { name: 'Щоденна мета: 0 з 100 XP' }, TIMEOUT),
+    ).toBeInTheDocument();
+    await act(() => router.navigate('/'));
+    expect(router.state.location.pathname).toBe('/');
+  });
+
+  it('never welcomes a learner who already has progress', async () => {
+    writeDeviceValue(ONBOARDING_SEEN_KEY, null);
+    useProgressStore.getState().toggleBookmark('p:10.1');
+    const router = renderAt('/');
+    await screen.findByRole('heading', { level: 1, name: 'Карта курсу' }, TIMEOUT);
+    expect(router.state.location.pathname).toBe('/');
   });
 
   it('leads from the dashboard to the next lesson and shows the daily goal', async () => {

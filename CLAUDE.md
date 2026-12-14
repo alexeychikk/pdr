@@ -82,7 +82,8 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   (`reviewPriority` + `pickTargets` in `trainers/catalogQuiz.ts`). Signal verdicts and regulator directions
   are curated in `features/trainers/signals.ts` (a test keeps them complete for section 8).
 - Device preferences that are not learner progress (reader text size `pdr.readerTextSize`, last
-  read point `pdr.lastReadPoint`, recent searches `pdr.recentSearches`) go through
+  read point `pdr.lastReadPoint`, recent searches `pdr.recentSearches`, onboarding seen
+  `pdr.onboardingSeen`) go through
   `src/app/deviceStorage.ts` (`useDeviceValue` / `writeDeviceValue`); they are not exported with
   the progress.
 - Module lock state and percentages are derived by `features/course/moduleStatus.ts`; never store
@@ -118,6 +119,10 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   `level.ts`, `readiness.ts`, `topics.ts`, `nextStep.ts`); never store them. The home page `/`
   renders `Dashboard` above the course map. Add an achievement to `ACHIEVEMENTS` with a `measure`;
   `trackAchievements` unlocks it once and the celebration dialog shows outside focus mode.
+- Onboarding (`features/onboarding`): the loader of `/` redirects to `/welcome` while the progress
+  holds no learning activity and `pdr.onboardingSeen` is unset; the welcome screen sets it on
+  mount, so it shows once. Playwright's default `storageState` sets it, so specs start on `/`;
+  `e2e/onboarding.spec.ts` clears it. Unit route tests call `markOnboardingSeen()` likewise.
 - The exam in progress is kept in `sessionStorage['pdr.exam.run']` (`features/exam/runStorage.ts`)
   so a reload resumes it with the same timer; only the finished attempt goes into the progress
   (`recordExamAttempt`). The exam ends at the third mistake, on timeout or when finished.
