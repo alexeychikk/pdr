@@ -21,6 +21,7 @@ pnpm content:validate    # schema + cross-reference checks of src/content/data
 pnpm content:coverage    # same, plus per-module coverage of rule points / signs / terms
 pnpm content:import-rules  # re-import rules 1–35 + glossary from the source (--offline: from snapshot)
 pnpm format              # Prettier
+pnpm media:optimize      # SVGO over src/content/data/media (run after adding/editing SVGs)
 pnpm deploy:pages        # release: build and publish dist/ to the gh-pages branch
 ```
 
@@ -105,10 +106,13 @@ Everything lives in `src/content/data/` as JSON validated by the schemas in
 - Sections 33 and 34 have `kind: "signs"` / `"markings"`: their points hold the official text per
   sign group / marking kind (`33.1`…`33.7`, `34.1`, `34.2`); per-sign entries with images live in
   the catalogs. A `sign:`/`mark:` ref the rules text uses is accepted with a warning until the
-  catalog lists that code; any other unresolved ref is an error.
-- To add content: edit/add the JSON file, add media files, run `pnpm content:coverage`, and keep
-  `pnpm content:validate` at zero errors. `basics.json` and the one-entry catalogs are samples to
-  be replaced by the full content.
+  catalog lists that code; any other unresolved ref is an error, except that a `p:`/`sec:` ref into
+  a rules section whose `rules/NN.json` does not exist is only a warning.
+- To add content: edit/add the JSON file, add media files (`pnpm media:optimize`), run
+  `pnpm content:coverage`, and keep `pnpm content:validate` at zero errors.
+- Catalogs (`catalog/*.json`) are complete for sections 33/34 and points 8.7–8.9; sources, licenses
+  and required attributions of texts and images are in `docs/content-sources.md` — update it with
+  every new image set. `basics.json` is a sample to be replaced by the full content.
 
 ## Decisions
 

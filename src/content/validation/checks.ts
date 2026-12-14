@@ -67,11 +67,18 @@ export function checkContent(bundle: ContentBundle): ContentIssue[] {
   const official = officialCatalogCodes(bundle);
   const notInCatalog = { sign: new Set<string>(), mark: new Set<string>() };
 
+  const refsToPendingSections = new Map<string, Set<string>>();
   const checkRef = (file: string, where: string, ref: Ref, allowOfficial = true) => {
     const { kind, id } = parseRef(ref);
     if (index[kind].has(id)) return;
     if (allowOfficial && (kind === 'sign' || kind === 'mark') && official[kind].has(id)) {
       notInCatalog[kind].add(id);
+      return;
+    }
+    const section = sectionOfRuleRef(kind, id);
+    if (section !== undefined && !index.sec.has(section)) {
+      const pending = refsToPendingSections.get(file) ?? new Set<string>();
+      refsToPendingSections.set(file, pending.add(section));
       return;
     }
     error(file, `${where}: посилання ${ref} не існує`);
@@ -279,8 +286,23 @@ export function checkContent(bundle: ContentBundle): ContentIssue[] {
       message: `Текст правил посилається на ${String(codes.size)} ${label}, яких ще немає в каталозі: ${[...codes].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).join(', ')}`,
     });
   }
+  for (const [file, sections] of refsToPendingSections) {
+    const list = [...sections].sort((a, b) => Number(a) - Number(b)).join(', ');
+    issues.push({
+      severity: 'warning',
+      file,
+      message: `Посилання на розділи правил, яких ще не додано: ${list}`,
+    });
+  }
 
   return issues;
+}
+
+/** Section number a `p:`/`sec:` ref points into; undefined for other ref kinds. */
+function sectionOfRuleRef(kind: RefKind, id: string): string | undefined {
+  if (kind === 'sec') return id;
+  if (kind === 'p') return id.split('.')[0];
+  return undefined;
 }
 
 /** Answer-key consistency of a single question. */

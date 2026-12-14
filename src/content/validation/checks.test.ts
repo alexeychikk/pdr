@@ -61,8 +61,21 @@ describe('content validation', () => {
 
   it('reports a ref to a missing rule point', () => {
     const files = baseFiles();
-    question(files).refs = ['p:9.9'];
-    expect(errorsOf(files)).toContain('basics.q1: посилання p:9.9 не існує');
+    question(files).refs = ['p:1.9'];
+    expect(errorsOf(files)).toContain('basics.q1: посилання p:1.9 не існує');
+  });
+
+  it('only warns about refs into rules sections not added yet', () => {
+    const files = baseFiles();
+    question(files).refs = ['p:9.9', 'sec:12', 'p:12.4'];
+    const { bundle, issues } = parseContent(files, ['signs/2.1.svg']);
+    const all = [...issues, ...checkContent(bundle)];
+    expect(all.filter((issue) => issue.severity === 'error')).toEqual([]);
+    expect(all).toContainEqual({
+      severity: 'warning',
+      file: 'course/modules/basics.json',
+      message: 'Посилання на розділи правил, яких ще не додано: 9, 12',
+    });
   });
 
   it('reports a missing rich-text link target', () => {
@@ -98,13 +111,13 @@ describe('content validation', () => {
     section.points.push({
       id: '1.3',
       text: 'Вступ:',
-      items: [{ label: 'а', text: 'див. [п. 9.9](p:9.9);', images: ['illustrations/x.png'] }],
-      tail: 'Див. [п. 9.8](p:9.8).',
+      items: [{ label: 'а', text: 'див. [п. 1.9](p:1.9);', images: ['illustrations/x.png'] }],
+      tail: 'Див. [п. 1.8](p:1.8).',
     });
     expect(errorsOf(files)).toEqual([
-      'пункт 1.3 а): посилання p:9.9 не існує',
+      'пункт 1.3 а): посилання p:1.9 не існує',
       'пункт 1.3 а): файл media/illustrations/x.png не знайдено',
-      'пункт 1.3: посилання p:9.8 не існує',
+      'пункт 1.3: посилання p:1.8 не існує',
     ]);
   });
 

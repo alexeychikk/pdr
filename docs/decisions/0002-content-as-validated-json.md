@@ -12,7 +12,9 @@ Status: accepted (2026-12-14)
   `pnpm content:validate` runs them plus cross-file checks.
 - Content points at entities with typed refs `<kind>:<id>` — `p:10.3`, `sec:10`, `sign:2.1`,
   `mark:1.1`, `term:<slug>`, `light:<slug>`, `reg:<slug>` — both in `refs` arrays and inline in rich
-  text as `[label](kind:id)`. The validator fails on any ref that does not resolve.
+  text as `[label](kind:id)`. The validator fails on any ref that does not resolve, except that a
+  `p:`/`sec:` ref into a rules section not added yet is a warning, so content tickets built in
+  parallel can land in any order.
 - Rule point ids are their official numbers and are globally unique because they start with the
   section number. Sections 33 (signs) and 34 (markings) keep their official text as points
   (`33.1`…`33.7` per sign group); the individual signs and markings, whose codes clash with point
