@@ -5,7 +5,7 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "types": ["vite/client", "@testing-library/jest-dom"],
+    "types": ["vite/client", "vite-plugin-pwa/react", "@testing-library/jest-dom"],
     "jsx": "react-jsx",
     "strict": true,
     "noUncheckedIndexedAccess": true,

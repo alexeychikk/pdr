@@ -1,0 +1,104 @@
+.richText > p {
+  margin: 0 0 var(--space-3);
+}
+
+.richText > p:last-child {
+  margin-bottom: 0;
+}
+
+.ref {
+  color: var(--color-link);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.ref:hover {
+  text-decoration: underline;
+}
+
+.ref:focus-visible,
+.term:focus-visible,
+.catalogChip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.term {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted var(--color-term-underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: help;
+  border-radius: var(--radius-sm);
+}
+
+.catalogChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 28px;
+  padding: 0 var(--space-2) 0 var(--space-1);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-link);
+  font: inherit;
+  font-size: 0.95em;
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  vertical-align: baseline;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chipImage {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.missingRef {
+  font-weight: var(--font-weight-semibold);
+}
+
+.popoverTitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+
+.popoverLinks {
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-size-sm);
+}
+
+.catalogCard {
+  display: flex;
+  flex-direction: column;
+}
+
+.cardImage {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  margin-bottom: var(--space-3);
+}
+
+.cardGroup {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.cardText {
+  font-size: var(--font-size-sm);
+}

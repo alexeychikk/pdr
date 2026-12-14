@@ -1,0 +1,8 @@
+.offline {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-warning-soft);
+  color: var(--color-on-warning-soft);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}

@@ -1,24 +1,118 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createEmptyProgress } from '../progress/schema';
+import { flushProgress, useProgressStore } from '../progress/store';
 import { routes } from './routes';
 
 function renderAt(path: string) {
-  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />);
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(<RouterProvider router={router} />);
+  return router;
 }
 
+const TIMEOUT = { timeout: 5000 };
+
+beforeEach(() => {
+  localStorage.clear();
+  useProgressStore.setState({ progress: createEmptyProgress() });
+});
+
 describe('routes', () => {
-  it('shows the course map at the root', () => {
+  it('shows the course map with module states at the root', async () => {
     renderAt('/');
-    expect(screen.getByRole('heading', { level: 1, name: 'Карта курсу' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Карта курсу' }, TIMEOUT),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Загальні положення і терміни' })).toHaveAttribute(
       'href',
       '/modules/basics',
+    );
+    const items = within(screen.getByRole('list', { name: 'Модулі курсу' })).getAllByRole(
+      'listitem',
+    );
+    expect(within(items[0] as HTMLElement).getByText('Доступно')).toBeInTheDocument();
+    expect(within(items[1] as HTMLElement).getByText('Заблоковано')).toBeInTheDocument();
+  });
+
+  it('unlocks the next module once the first one is completed', async () => {
+    useProgressStore.getState().completeModule('basics');
+    renderAt('/');
+    await screen.findByRole('heading', { level: 1, name: 'Карта курсу' }, TIMEOUT);
+    const items = within(screen.getByRole('list', { name: 'Модулі курсу' })).getAllByRole(
+      'listitem',
+    );
+    expect(within(items[0] as HTMLElement).getByText('Завершено')).toBeInTheDocument();
+    expect(within(items[1] as HTMLElement).getByText('Доступно')).toBeInTheDocument();
+  });
+
+  it('shows a module page with its lessons', async () => {
+    renderAt('/modules/basics');
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'Загальні положення і терміни' },
+        TIMEOUT,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Уроки' })).toBeInTheDocument();
+  });
+
+  it('renders a rules section with glossary popovers and bookmarks', async () => {
+    const user = userEvent.setup();
+    renderAt('/rules/10');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^10\. Початок руху/ }, TIMEOUT),
+    ).toBeInTheDocument();
+    const point = screen.getByRole('article', { name: '10.1' });
+    const term = within(point).getAllByRole('button', { expanded: false })[0];
+    if (!term) throw new Error('No glossary term in 10.1');
+    await user.click(term);
+    expect(await screen.findByRole('dialog', { name: /^Термін/ })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(within(point).getByRole('button', { name: 'Закладка на п. 10.1' }));
+    expect(useProgressStore.getState().progress.bookmarks).toEqual(['p:10.1']);
+    act(() => {
+      flushProgress();
+    });
+    expect(localStorage.getItem('pdr.progress')).toContain('p:10.1');
+  });
+
+  it('marks a section as read', async () => {
+    const user = userEvent.setup();
+    renderAt('/rules/2');
+    await user.click(
+      await screen.findByRole('button', { name: 'Позначити розділ прочитаним' }, TIMEOUT),
+    );
+    expect(useProgressStore.getState().progress.readSections['2']).toBeDefined();
+  });
+
+  it('finds rules by search with highlighted matches', async () => {
+    renderAt('/search?q=перестроювання');
+    expect(
+      await screen.findByRole('heading', { name: /Пункти правил/ }, TIMEOUT),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText((_, element) => element?.tagName === 'MARK').length).toBeGreaterThan(
+      0,
+    );
+    expect(screen.getByRole('link', { name: /п\. 10\.3/ })).toHaveAttribute(
+      'href',
+      '/rules/10#p10.3',
     );
   });
 
   it('shows a not-found page for unknown paths', () => {
     renderAt('/nope');
     expect(screen.getByRole('heading', { name: 'Сторінку не знайдено' })).toBeInTheDocument();
+  });
+
+  it('shows a not-found page for unknown sections', async () => {
+    renderAt('/rules/99');
+    expect(
+      await screen.findByRole('heading', { name: 'Сторінку не знайдено' }, TIMEOUT),
+    ).toBeInTheDocument();
   });
 });

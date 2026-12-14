@@ -37,14 +37,15 @@ src/
   features/<feature>/      one folder per feature (course, reader, search, lessons, review,
                            trainers, exam, mistakes, stats, settings); each exports its route pages
   pages/                   generic pages (not found, placeholders)
-  components/              shared UI components used by several features
+  components/              shared UI: Button, Icon, Modal, Popover (sheet < 768 px), ProgressBar,
+                           RichText (refs, sign/term popovers, glossary highlighting), Toast
   content/
     schema/                Zod schemas = content types (refs, rich text, rules, catalog, learning)
     richText.ts            rich-text parser shared by the renderer and the validator
     load.ts                runtime loaders (eager catalogs/course, lazy sections and modules, media URLs)
     validation/            validator and coverage report (pure, unit-tested)
     data/                  THE CONTENT (see below)
-  progress/                learner progress schema (and store, migrations, export/import)
+  progress/                schema, migrations, storage, store (Zustand), pure updates, export/import
   styles/                  tokens.css (design tokens), global.css
 scripts/                   validate-content.ts, spa-fallback.mjs, deploy-pages.sh
 e2e/                       Playwright specs
@@ -63,10 +64,24 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
 - Theme: `<html data-theme>` is set by the inline script in `index.html` from
   `localStorage['pdr.theme']`; change it only via `setThemePreference` (`src/app/theme.ts`).
 - Learner progress is read and written only through the progress store (`src/progress/`), never
-  via localStorage directly. Changing the `Progress` shape means bumping
-  `PROGRESS_SCHEMA_VERSION` and adding a migration (ADR 0004).
+  via localStorage directly: read with `useProgress(selector)`, write with the actions of
+  `useProgressStore` (`completeLesson`, `recordModuleTest`, `recordAnswer`, `addXp`, …). A feature
+  with its own transitions writes them as pure `(progress, now) => progress` functions (like
+  `progress/updates.ts`) and applies them with `update(recipe)`. Changing the `Progress` shape
+  means bumping `PROGRESS_SCHEMA_VERSION` and adding an entry to `MIGRATIONS` (ADR 0004).
+- Module lock state and percentages are derived by `features/course/moduleStatus.ts`; never store
+  them. Render content text with `components/RichText/RichText`; to underline glossary terms once
+  per block, pass each text its `highlightTerms` from `planTermHighlights` (`RichText/termHighlights.ts`).
+- A lazy route module exports `Component` and, when it needs data, `loader`; loaders throw a 404
+  `Response` for unknown ids so `RouteErrorPage` shows the not-found screen.
+- PWA: `vite-plugin-pwa` (`registerType: 'prompt'`) precaches every asset, so the whole app works
+  offline after the first visit; `app/pwa/PwaStatus.tsx` shows the offline banner and the update
+  toast. Tests alias `virtual:pwa-register/react` to `src/test/stubs/`.
 - Components and features never import JSON from `content/data` directly — use `content/load.ts`.
 - Unit tests sit next to the code (`*.test.ts(x)`); user journeys go to `e2e/`.
+- Navigation: 5 items (Курс `/`, Практика `/review`, Правила, Знаки, Іспит) plus search and
+  settings in the top bar; bottom bar < 768 px, rail 768–1023 px, sidebar ≥ 1024 px. Routes follow
+  `paths.ts` (the architecture's URLs), not the design ticket's draft route list.
 - Accessibility is part of done: keyboard operable, labelled controls, visible focus, alt text.
 
 ## Content

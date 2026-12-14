@@ -1,0 +1,101 @@
+import { Link } from 'react-router';
+import { paths, refHref } from '../../app/paths';
+import { glossary, markings, mediaUrl, signs } from '../../content/load';
+import type { Ref } from '../../content/schema';
+import { Popover } from '../Popover/Popover';
+import { RichText } from './RichText';
+import styles from './RichText.module.css';
+
+/** Glossary term in running text: dotted underline, definition in a popover. */
+export function GlossaryTermRef({ termId, label }: { termId: string; label: string }) {
+  const term = glossary.terms.find((candidate) => candidate.id === termId);
+  if (!term) return <>{label}</>;
+  return (
+    <Popover trigger={label} triggerClassName={styles.term} label={`Термін «${term.term}»`}>
+      <p className={styles.popoverTitle}>{term.term}</p>
+      <RichText text={term.definition} plainRefs />
+      <p className={styles.popoverLinks}>
+        <Link to={paths.term(term.id)} className={styles.ref}>
+          Глосарій
+        </Link>
+        {' · '}
+        <Link to={refHref(term.ref as Ref)} className={styles.ref}>
+          п.&nbsp;1.10 — Терміни
+        </Link>
+      </p>
+    </Popover>
+  );
+}
+
+function findCatalogEntry(kind: 'sign' | 'mark', id: string) {
+  if (kind === 'sign') {
+    const sign = signs.signs.find((candidate) => candidate.id === id);
+    const group = signs.groups.find((candidate) => candidate.id === sign?.group);
+    return sign && { ...sign, groupTitle: group?.title, noun: 'Знак' };
+  }
+  const marking = markings.markings.find((candidate) => candidate.id === id);
+  const group = markings.groups.find((candidate) => candidate.id === marking?.group);
+  return marking && { ...marking, groupTitle: group?.title, noun: 'Розмітка' };
+}
+
+/**
+ * Sign or marking in running text: a chip with a thumbnail that opens the catalog card.
+ * Degrades to the plain label when the catalog does not list the code.
+ */
+export function CatalogRef({
+  kind,
+  id,
+  label,
+}: {
+  kind: 'sign' | 'mark';
+  id: string;
+  label: string;
+}) {
+  const entry = findCatalogEntry(kind, id);
+  if (!entry) return <span className={styles.missingRef}>{label}</span>;
+  const image = mediaUrl(entry.image);
+  const title = `${entry.noun} ${entry.id} «${entry.name}»`;
+  return (
+    <Popover
+      label={title}
+      triggerClassName={styles.catalogChip}
+      trigger={
+        <>
+          {image && <img src={image} alt="" className={styles.chipImage} loading="lazy" />}
+          <span>{label}</span>
+        </>
+      }
+    >
+      <div className={styles.catalogCard}>
+        {image && <img src={image} alt={title} className={styles.cardImage} />}
+        <p className={styles.popoverTitle}>
+          {entry.id} {entry.name}
+        </p>
+        {entry.groupTitle && <p className={styles.cardGroup}>{entry.groupTitle}</p>}
+        <RichText
+          text={entry.explanation ?? entry.description}
+          plainRefs
+          className={styles.cardText}
+        />
+        {entry.rules.length > 0 && (
+          <p className={styles.popoverLinks}>
+            Пов’язані пункти:{' '}
+            {entry.rules.map((ref, index) => (
+              <span key={ref}>
+                {index > 0 && ', '}
+                <Link to={refHref(ref)} className={styles.ref}>
+                  п.&nbsp;{ref.slice(ref.indexOf(':') + 1)}
+                </Link>
+              </span>
+            ))}
+          </p>
+        )}
+        <p className={styles.popoverLinks}>
+          <Link to={refHref(`${kind}:${entry.id}`)} className={styles.ref}>
+            Детальніше
+          </Link>
+        </p>
+      </div>
+    </Popover>
+  );
+}
