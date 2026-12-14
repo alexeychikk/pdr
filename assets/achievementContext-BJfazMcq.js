@@ -1,1 +1,0 @@
-import{g as e,r as t}from"./load-CwTcuq3a.js";var n;function r(){return n??={moduleIds:t.modules.map(e=>e.id),signGroups:e.groups.map(t=>({id:String(t.id),title:t.title,refs:e.signs.filter(e=>e.group===t.id).map(e=>`sign:${e.id}`)}))}}export{r as t};

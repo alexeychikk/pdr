@@ -25,7 +25,9 @@
       (function () {
         var KEY = 'pdr.theme';
         var media = window.matchMedia('(prefers-color-scheme: dark)');
+        var chosen;
         function preference() {
+          if (chosen) return chosen;
           try {
             var value = localStorage.getItem(KEY);
             return value === 'light' || value === 'dark' ? value : 'system';
@@ -41,19 +43,25 @@
         apply();
         media.addEventListener('change', apply);
         window.addEventListener('storage', function (event) {
-          if (event.key === KEY) apply();
+          if (event.key === KEY || event.key === null) {
+            chosen = undefined;
+            apply();
+          }
         });
-        window.__pdrApplyTheme = apply;
+        window.__pdrApplyTheme = function (pref) {
+          chosen = pref;
+          apply();
+        };
       })();
     </script>
-    <script type="module" crossorigin src="/pdr/assets/index-CRvF7YD3.js"></script>
+    <script type="module" crossorigin src="/pdr/assets/index-Dp54LUWd.js"></script>
     <link rel="modulepreload" crossorigin href="/pdr/assets/rolldown-runtime-BLXQ4ufn.js">
     <link rel="modulepreload" crossorigin href="/pdr/assets/vendor-weJzAiw9.js">
-    <link rel="modulepreload" crossorigin href="/pdr/assets/shell-CDPGVsPF.js">
+    <link rel="modulepreload" crossorigin href="/pdr/assets/shell-Mw3plhKg.js">
     <link rel="stylesheet" crossorigin href="/pdr/assets/shell-B8ZqtDFe.css">
     <link rel="stylesheet" crossorigin href="/pdr/assets/index-C_8VlfI0.css">
     <link rel="modulepreload" crossorigin href="/pdr/assets/contentIndex-4tdlBUnW.js">
-    <link rel="modulepreload" crossorigin href="/pdr/assets/load-CwTcuq3a.js">
+    <link rel="modulepreload" crossorigin href="/pdr/assets/load-BxG3dFQb.js">
   <link rel="manifest" href="/pdr/manifest.webmanifest"></head>
   <body>
     <div id="root"></div>
