@@ -1,23 +1,6 @@
 import { Link } from 'react-router';
-import { paths, refHref } from '../../app/paths';
-import { parseRef, type Ref } from '../../content/schema/refs';
+import { paths } from '../../app/paths';
 import styles from './trainers.module.css';
-
-export function RuleLinks({ refs }: { refs: readonly Ref[] }) {
-  if (refs.length === 0) return null;
-  return (
-    <p className={styles.chips}>
-      {refs.map((ref) => {
-        const { kind, id } = parseRef(ref);
-        return (
-          <Link key={ref} to={refHref(ref)} className={styles.chip}>
-            {kind === 'sec' ? `розділ ${id}` : `п. ${id}`}
-          </Link>
-        );
-      })}
-    </p>
-  );
-}
 
 /** «Дослідити» / «Перевірити себе» switch of the signal trainers (`?mode=quiz`). */
 export function ModeSwitch({ quiz, trainer }: { quiz: boolean; trainer: string }) {

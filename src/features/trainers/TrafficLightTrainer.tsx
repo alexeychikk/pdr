@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Link } from 'react-router';
 import { paths, refHref } from '../../app/paths';
 import { RichText } from '../../components/RichText/RichText';
+import { RuleLinks } from '../../components/RuleLinks/RuleLinks';
 import { mediaUrl, trafficLights } from '../../content/load';
 import type { TrafficLightSignal } from '../../content/schema';
 import { useProgressStore } from '../../progress/store';
@@ -9,7 +10,7 @@ import { pickTargets, reviewPriority } from './catalogQuiz';
 import { ROUNDS_PER_SESSION, useDrillSession } from './drillSession';
 import { ChoiceList, FeedbackPanel, QuizFrame, QuizSummary } from './quiz';
 import { isFlashing, lightCategories, VERDICT_ANSWERS, VERDICT_LABEL, verdictOf } from './signals';
-import { ModeSwitch, RuleLinks } from './TrainerParts';
+import { ModeSwitch } from './TrainerParts';
 import styles from './trainers.module.css';
 
 function SignalImage({ signal, alt }: { signal: TrafficLightSignal; alt: string }) {
