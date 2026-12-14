@@ -11,6 +11,8 @@ import {
   examPool,
   finishExam,
   goToNextOpen,
+  isTimedOut,
+  pickExamQuestions,
   hasTooManyMistakes,
   nextOpenIndex,
   remainingMs,
@@ -48,6 +50,31 @@ describe('exam pool', () => {
     const run = startExam(ids, start, false);
     expect(run.questionIds).toHaveLength(EXAM_QUESTION_COUNT);
     expect(new Set(run.questionIds).size).toBe(EXAM_QUESTION_COUNT);
+  });
+
+  it('spreads the questions over the topics', () => {
+    const topics = Array.from({ length: 23 }, (_, topic) =>
+      Array.from(
+        { length: topic === 0 ? 200 : 5 },
+        (_, index) => `t${String(topic)}.q${String(index)}`,
+      ),
+    );
+    const picked = pickExamQuestions(topics.flat());
+    expect(new Set(picked.map((id) => id.split('.')[0])).size).toBe(EXAM_QUESTION_COUNT);
+
+    const few = pickExamQuestions(
+      ['a', 'b', 'c'].flatMap((topic) => topics[0]?.map((id) => `${topic}${id}`) ?? []),
+    );
+    const perTopic = ['a', 'b', 'c'].map(
+      (topic) => few.filter((id) => id.startsWith(topic)).length,
+    );
+    expect(perTopic.sort()).toEqual([6, 7, 7]);
+  });
+
+  it('never repeats a question, even when the pool lists it twice', () => {
+    const picked = pickExamQuestions([...ids.slice(0, 15), ...ids.slice(0, 15)]);
+    expect(picked).toHaveLength(15);
+    expect(new Set(picked).size).toBe(15);
   });
 });
 
@@ -121,6 +148,33 @@ describe('exam run', () => {
       mistakes: 1,
       passed: false,
       reason: 'timeout',
+    });
+  });
+
+  it('does not fail a fully answered run on timeout and caps its duration at 20 minutes', () => {
+    let run = startExam(ids, start, false);
+    run.questionIds.forEach((_, index) => {
+      run = answerExamQuestion({ ...run, current: index }, true);
+    });
+    const late = new Date(start.getTime() + EXAM_DURATION_MS + 3_600_000);
+    expect(isTimedOut(run, late)).toBe(false);
+    expect(finishExam(run, questions, late, true)).toMatchObject({
+      passed: true,
+      reason: 'finished',
+      finishedAt: new Date(start.getTime() + EXAM_DURATION_MS).toISOString(),
+    });
+  });
+
+  it('reports the third mistake rather than the timeout when both happened', () => {
+    let run = startExam(ids, start, true);
+    for (let index = 0; index < 3; index += 1) {
+      run = answerExamQuestion({ ...run, current: index }, false);
+    }
+    const late = new Date(start.getTime() + EXAM_DURATION_MS);
+    expect(isTimedOut(run, late)).toBe(true);
+    expect(finishExam(run, questions, late, true)).toMatchObject({
+      passed: false,
+      reason: 'too-many-mistakes',
     });
   });
 });

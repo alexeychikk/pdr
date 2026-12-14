@@ -1,3 +1,5 @@
+import { useDeviceValue, writeDeviceValue } from './deviceStorage';
+
 export type ThemePreference = 'system' | 'light' | 'dark';
 
 /** Device-level setting read by the inline script in index.html before first paint. */
@@ -5,17 +7,21 @@ export const THEME_STORAGE_KEY = 'pdr.theme';
 
 declare global {
   interface Window {
-    __pdrApplyTheme?: () => void;
+    /** Defined by the inline script in index.html; applies the given (or stored) preference. */
+    __pdrApplyTheme?: (preference?: ThemePreference) => void;
   }
 }
 
-export function getThemePreference(): ThemePreference {
-  const value = localStorage.getItem(THEME_STORAGE_KEY);
+function parseThemePreference(value: string | null): ThemePreference {
   return value === 'light' || value === 'dark' ? value : 'system';
 }
 
+/** The theme preference, updated when it changes here or in another tab. */
+export function useThemePreference(): ThemePreference {
+  return parseThemePreference(useDeviceValue(THEME_STORAGE_KEY));
+}
+
 export function setThemePreference(preference: ThemePreference): void {
-  if (preference === 'system') localStorage.removeItem(THEME_STORAGE_KEY);
-  else localStorage.setItem(THEME_STORAGE_KEY, preference);
-  window.__pdrApplyTheme?.();
+  writeDeviceValue(THEME_STORAGE_KEY, preference === 'system' ? null : preference);
+  window.__pdrApplyTheme?.(preference);
 }

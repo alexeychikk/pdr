@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { paths } from '../../app/paths';
-import { getThemePreference, setThemePreference, type ThemePreference } from '../../app/theme';
+import { setThemePreference, useThemePreference } from '../../app/theme';
 import { Button } from '../../components/Button/Button';
 import { ExternalLink } from '../../components/ContentLink/ContentLink';
 import { Modal } from '../../components/Modal/Modal';
@@ -12,6 +12,7 @@ import {
   type ParsedImport,
 } from '../../progress/exportImport';
 import { useProgress, useProgressStore } from '../../progress/store';
+import { setReaderTextSize, TEXT_SIZES, useReaderTextSize } from '../reader/readerPreferences';
 import { DAILY_GOAL_OPTIONS, goalLabel } from '../stats/goals';
 import styles from './settings.module.css';
 
@@ -79,7 +80,8 @@ function useOfflineReady(): boolean {
 }
 
 export function SettingsPage() {
-  const [theme, setTheme] = useState<ThemePreference>(getThemePreference);
+  const theme = useThemePreference();
+  const textSize = useReaderTextSize();
   const settings = useProgress((progress) => progress.settings);
   const progress = useProgress((value) => value);
   const updateSettings = useProgressStore((state) => state.updateSettings);
@@ -127,10 +129,13 @@ export function SettingsPage() {
             { value: 'light', label: 'Світла' },
             { value: 'dark', label: 'Темна' },
           ]}
-          onChange={(value) => {
-            setTheme(value);
-            setThemePreference(value);
-          }}
+          onChange={setThemePreference}
+        />
+        <Segmented
+          label="Розмір тексту правил"
+          value={textSize}
+          options={TEXT_SIZES.map((size) => ({ value: size, label: `${String(size)} px` }))}
+          onChange={setReaderTextSize}
         />
       </Group>
 

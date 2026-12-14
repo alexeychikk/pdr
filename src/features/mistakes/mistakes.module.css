@@ -87,6 +87,7 @@
 }
 
 .empty h1,
+.empty h2,
 .empty p {
   margin: 0;
 }

@@ -33,7 +33,8 @@ export function MistakesSessionPage() {
   if (questions.length === 0) {
     return (
       <section className={styles.empty}>
-        <h1>Помилок немає 🎉</h1>
+        <h1>Робота над помилками</h1>
+        <h2>Помилок немає 🎉</h2>
         <ButtonLink variant="primary" size="lg" to={paths.mistakes()}>
           До роботи над помилками
         </ButtonLink>
@@ -59,13 +60,28 @@ export function MistakesSessionPage() {
         }
         return xp;
       }}
-      summary={() => <SessionSummary total={questions.length} fixed={fixed.length} />}
+      summary={() => (
+        <SessionSummary
+          total={questions.length}
+          fixed={fixed.length}
+          moduleOf={(id) => bank.get(id)?.moduleId}
+        />
+      )}
     />
   );
 }
 
-function SessionSummary({ total, fixed }: { total: number; fixed: number }) {
-  const left = useProgress((progress) => Object.keys(progress.mistakes).length);
+function SessionSummary({
+  total,
+  fixed,
+  moduleOf,
+}: {
+  total: number;
+  fixed: number;
+  moduleOf: (questionId: string) => string | undefined;
+}) {
+  const mistakes = useProgress((progress) => progress.mistakes);
+  const left = mistakesQueue(mistakes, moduleOf).length;
   return (
     <section className={styles.empty}>
       <p className={styles.emptyIcon} aria-hidden="true">

@@ -75,3 +75,18 @@ test('an unknown address still shows the not-found page', async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1, name: 'Сторінку не знайдено' })).toBeVisible();
 });
+
+test('every known route gets its own title and description', async ({ request }) => {
+  const pages: [string, string, RegExp][] = [
+    ['/settings', 'Налаштування — ПДР з нуля', /розмір тексту/],
+    ['/sources', 'Джерела та ліцензії — ПДР з нуля', /ліцензії/],
+    ['/signs/2.1', 'Дати дорогу — ПДР з нуля', /^Знак 2\.1/],
+    ['/rules/10', '10. Початок руху та зміна його напрямку — ПДР з нуля', /^Розділ 10/],
+  ];
+  for (const [path, title, description] of pages) {
+    const html = await (await request.get(`${origin}${path}`)).text();
+    expect(html, path).toContain(`<title>${title}</title>`);
+    const content = /<meta\s+name="description"\s+content="([^"]*)"/.exec(html)?.[1] ?? '';
+    expect(content, path).toMatch(description);
+  }
+});
