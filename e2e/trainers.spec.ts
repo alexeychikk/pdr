@@ -51,7 +51,7 @@ test('signs trainer: every sign is listed and the meaning quiz records answers',
   await answerAll(
     page,
     async () => {
-      await page.getByRole('radio').first().check({ force: true });
+      await page.locator('form label').first().click();
       await page.getByRole('button', { name: 'Перевірити' }).click();
     },
     6,
@@ -81,7 +81,7 @@ test('traffic light: explore signals and pass the quiz', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Перевірити себе' }).click();
   await answerAll(page, async () => {
-    await page.getByRole('radio').last().check({ force: true });
+    await page.getByText('Ні, рух заборонено', { exact: true }).click();
     await page.getByRole('button', { name: 'Перевірити' }).click();
   });
   expect(errors).toEqual([]);
