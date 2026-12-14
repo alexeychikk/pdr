@@ -223,7 +223,8 @@ test('reaching the daily goal is announced once and shown on the dashboard', asy
   const goal = page.getByRole('region', { name: 'Щоденна мета' });
   await expect(goal.getByRole('img', { name: 'Щоденна мета: 21 з 20 XP' })).toBeVisible();
   await expect(goal.getByText('Мету виконано ✓')).toBeVisible();
-  await expect(page.getByRole('link', { name: '21 XP. Досягнення' })).toBeVisible();
+  await page.goto('/achievements');
+  await expect(page.getByText('21 XP', { exact: true })).toBeVisible();
 });
 
 function activeLearner(today: Date): SeedProgress {
@@ -276,7 +277,7 @@ test('statistics add up to the stored progress and follow reset and import', asy
   const resetDialog = page.getByRole('dialog', { name: 'Скинути весь прогрес?' });
   await resetDialog.getByLabel(/Введіть СКИНУТИ/).fill('СКИНУТИ');
   await resetDialog.getByRole('button', { name: 'Скинути' }).click();
-  await expect(page.getByRole('link', { name: '0 XP. Досягнення' })).toBeVisible();
+  await expect(resetDialog).toBeHidden();
   await page.goto('/stats');
   await expect(tiles.getByText('0 XP')).toBeVisible();
   await expect(tiles.getByText('ще немає')).toBeVisible();
@@ -296,7 +297,7 @@ test('statistics add up to the stored progress and follow reset and import', asy
     .getByRole('dialog', { name: 'Замінити прогрес?' })
     .getByRole('button', { name: 'Замінити' })
     .click();
-  await expect(page.getByRole('link', { name: '270 XP. Досягнення' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Замінити прогрес?' })).toBeHidden();
   await page.goto('/stats');
   await expect(tiles.getByText('270 XP')).toBeVisible();
   await expect(
