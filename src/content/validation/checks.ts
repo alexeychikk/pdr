@@ -1,5 +1,12 @@
 import { extractRefs, findMalformedLinks } from '../richText';
-import { parseRef, type Media, type Question, type Ref, type RefKind } from '../schema';
+import {
+  parseRef,
+  type Media,
+  type Question,
+  type Ref,
+  type RefKind,
+  type RulePoint,
+} from '../schema';
 import { CONTENT_PATHS, type ContentBundle, type ContentIssue } from './bundle';
 
 /** Every addressable id in the bundle, per ref kind. */
@@ -18,17 +25,56 @@ export function buildRefIndex(bundle: ContentBundle): RefIndex {
   };
 }
 
+/** Every rich text of a rule point, in reading order. */
+export function pointTexts(point: RulePoint): string[] {
+  return [
+    point.text,
+    ...(point.items ?? []).map((item) => item.text),
+    ...(point.tail === undefined ? [] : [point.tail]),
+    ...(point.note === undefined ? [] : [point.note]),
+  ];
+}
+
+/**
+ * Sign and marking codes the official text refers to (rule sections and glossary definitions).
+ * A ref to such a code is valid before the catalog lists it; the catalog must list them all.
+ */
+export function officialCatalogCodes(bundle: ContentBundle): {
+  sign: Set<string>;
+  mark: Set<string>;
+} {
+  const codes = { sign: new Set<string>(), mark: new Set<string>() };
+  const texts = [
+    ...[...bundle.sections.values()].flatMap((section) => [
+      ...section.intro,
+      ...section.points.flatMap(pointTexts),
+    ]),
+    ...bundle.glossary.terms.map((term) => term.definition),
+  ];
+  for (const ref of texts.flatMap(extractRefs)) {
+    const { kind, id } = parseRef(ref);
+    if (kind === 'sign' || kind === 'mark') codes[kind].add(id);
+  }
+  return codes;
+}
+
 /** Cross-file checks: unique ids, resolvable refs and media, consistent answers and course order. */
 export function checkContent(bundle: ContentBundle): ContentIssue[] {
   const issues: ContentIssue[] = [];
   const error = (file: string, message: string) =>
     issues.push({ severity: 'error', file, message });
   const index = buildRefIndex(bundle);
+  const official = officialCatalogCodes(bundle);
+  const notInCatalog = { sign: new Set<string>(), mark: new Set<string>() };
 
   const refsToPendingSections = new Map<string, Set<string>>();
-  const checkRef = (file: string, where: string, ref: Ref) => {
+  const checkRef = (file: string, where: string, ref: Ref, allowOfficial = true) => {
     const { kind, id } = parseRef(ref);
     if (index[kind].has(id)) return;
+    if (allowOfficial && (kind === 'sign' || kind === 'mark') && official[kind].has(id)) {
+      notInCatalog[kind].add(id);
+      return;
+    }
     const section = sectionOfRuleRef(kind, id);
     if (section !== undefined && !index.sec.has(section)) {
       const pending = refsToPendingSections.get(file) ?? new Set<string>();
@@ -49,7 +95,7 @@ export function checkContent(bundle: ContentBundle): ContentIssue[] {
   const checkMedia = (file: string, where: string, media: Media | undefined) => {
     if (!media) return;
     if ('src' in media) checkMediaPath(file, where, media.src);
-    else checkRef(file, where, media.ref);
+    else checkRef(file, where, media.ref, false);
   };
   const checkUnique = (file: string, label: string, ids: string[], seen = new Set<string>()) => {
     for (const id of ids) {
@@ -76,9 +122,13 @@ export function checkContent(bundle: ContentBundle): ContentIssue[] {
     for (const point of section.points) {
       const where = `пункт ${point.id}`;
       checkText(file, where, point.text);
+      for (const item of point.items ?? []) {
+        checkText(file, `${where} ${item.label})`, item.text);
+        for (const path of item.images ?? []) checkMediaPath(file, `${where} ${item.label})`, path);
+      }
+      checkText(file, where, point.tail);
       checkText(file, where, point.note);
-      for (const item of point.items ?? []) checkText(file, `${where} ${item.label})`, item.text);
-      if (point.image) checkMediaPath(file, where, point.image);
+      for (const path of point.images ?? []) checkMediaPath(file, where, path);
     }
   }
 
@@ -224,6 +274,18 @@ export function checkContent(bundle: ContentBundle): ContentIssue[] {
     }
   }
 
+  const pendingCatalog = [
+    { file: CONTENT_PATHS.signs, label: 'знаків', codes: notInCatalog.sign },
+    { file: CONTENT_PATHS.markings, label: 'ліній розмітки', codes: notInCatalog.mark },
+  ];
+  for (const { file, label, codes } of pendingCatalog) {
+    if (codes.size === 0) continue;
+    issues.push({
+      severity: 'warning',
+      file,
+      message: `Текст правил посилається на ${String(codes.size)} ${label}, яких ще немає в каталозі: ${[...codes].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).join(', ')}`,
+    });
+  }
   for (const [file, sections] of refsToPendingSections) {
     const list = [...sections].sort((a, b) => Number(a) - Number(b)).join(', ');
     issues.push({

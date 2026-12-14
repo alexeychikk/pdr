@@ -22,6 +22,7 @@
     "content:coverage": "tsx scripts/validate-content.ts --coverage",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm content:validate && pnpm test",
     "deploy:pages": "bash scripts/deploy-pages.sh",
+    "content:import-rules": "tsx scripts/import-rules.ts",
     "media:optimize": "svgo -r -q --config svgo.config.mjs src/content/data/media"
   },
   "dependencies": {
