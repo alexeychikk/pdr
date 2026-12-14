@@ -432,12 +432,27 @@ export function convertInline(
       if (!ref || ref === `p:${pointId}`) return hold(cleanLabel) + trailingSpace;
       return hold(`[${cleanLabel}](${ref})`) + trailingSpace;
     })
-    .replace(/(?<!!)\[([^\]]*)\]\((?:https?:)?[^)\s]*\)/g, (_, label: string) => label.trim())
+    .replace(/(?<!!)\[([^\]]*)\]\((?:https?:)?[^)\s]*\)/g, (_, label: string) =>
+      keepOuterSpace(label),
+    )
     .replace(/\[\s*([^\]]+?)\s*\]/g, '$1');
 
   text = linkPlainMentions(typography(text), pointId, targets, hold);
   text = text.replace(PLACEHOLDER, (_, index: string) => links[Number(index)] ?? '');
-  return tidyEmphasis(text);
+  return tidyEmphasis(spaceLinks(text));
+}
+
+function keepOuterSpace(label: string): string {
+  const leading = /^\s/.test(label) ? ' ' : '';
+  const trailing = /\s$/.test(label) ? ' ' : '';
+  return leading + label.trim() + trailing;
+}
+
+/** Separates links glued to a preceding word or comma and joins link ranges with a dash. */
+function spaceLinks(text: string): string {
+  return text
+    .replace(/([\p{L},])(?=\[[^\]]*\]\()/gu, '$1 ')
+    .replace(/(\]\([^)\s]+\)) ?[-–] ?(?=\[[^\]]*\]\()/g, '$1—');
 }
 
 function markupRef(label: string, code: string, targets: Targets): string | undefined {

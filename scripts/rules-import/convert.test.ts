@@ -61,6 +61,22 @@ describe('convertInline', () => {
     ).toBe('Закон «Про дорожній рух» — об’єкт «Місце зупинки», так');
   });
 
+  it('keeps the space around an external link label', () => {
+    expect(convertInline('Директиви[ 2008/68/ЄС](https://x/y) Європейського', '1.1', targets)).toBe(
+      'Директиви 2008/68/ЄС Європейського',
+    );
+  });
+
+  it('separates links glued to a word or comma and joins link ranges with a dash', () => {
+    expect(
+      convertInline(
+        'табличок{5.16|RSS_5.16},{3.15|RSS_3.15} і {3.15|RSS_3.15} -{3.16|RSS_3.16}',
+        '1.1',
+        targets,
+      ),
+    ).toBe('табличок [5.16](sign:5.16), [3.15](sign:3.15) і [3.15](sign:3.15)—[3.16](sign:3.16)');
+  });
+
   it('links plain mentions of existing points, signs and markings only', () => {
     expect(
       convertInline(
