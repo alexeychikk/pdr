@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Icon } from '../Icon/Icon';
 import styles from './Toaster.module.css';
 import { TOAST_DURATION_MS, useToastStore } from './toastStore';
 
@@ -42,7 +43,7 @@ export function Toaster() {
                 dismiss(toast.id);
               }}
             >
-              ✕
+              <Icon name="close" size={20} />
             </button>
           )}
         </div>

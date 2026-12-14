@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { Icon } from '../Icon/Icon';
 import styles from './Popover.module.css';
 
 const PANEL_WIDTH = 320;
@@ -112,7 +113,7 @@ export function Popover({ trigger, triggerClassName, label, children }: PopoverP
                   close(true);
                 }}
               >
-                ✕
+                <Icon name="close" size={20} />
               </button>
               {children}
             </div>

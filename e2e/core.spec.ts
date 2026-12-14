@@ -71,7 +71,7 @@ test('bookmarks and read marks persist; export → reset → import restores the
   await page.getByRole('button', { name: 'Експортувати прогрес' }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^pdr-progress-\d{4}-\d{2}-\d{2}\.json$/);
-  const file = await readFile((await download.path()) ?? '');
+  const file = await readFile(await download.path());
 
   await page.getByRole('button', { name: 'Скинути весь прогрес' }).click();
   const resetDialog = page.getByRole('dialog', { name: 'Скинути весь прогрес?' });

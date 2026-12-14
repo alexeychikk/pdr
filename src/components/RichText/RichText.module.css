@@ -27,7 +27,7 @@
 .term {
   display: inline;
   margin: 0;
-  padding: var(--space-1) 0;
+  padding: 0;
   border: 0;
   background: transparent;
   color: inherit;

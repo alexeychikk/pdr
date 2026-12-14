@@ -109,8 +109,8 @@
   border-top: var(--border-width) solid var(--color-border);
 }
 
-.sidebarBrand,
-.sidebarSettings {
+.nav .sidebarBrand,
+.nav .sidebarSettings {
   display: none;
 }
 
@@ -191,7 +191,7 @@
     padding: var(--space-6) var(--space-3);
   }
 
-  .sidebarBrand {
+  .nav .sidebarBrand {
     display: block;
     margin: 0 var(--space-3) var(--space-6);
     font-size: var(--font-size-2xl);
@@ -206,6 +206,7 @@
     flex-direction: row;
     justify-content: flex-start;
     gap: var(--space-3);
+    height: auto;
     min-height: var(--size-touch-target);
     padding: 0 var(--space-3);
     font-size: var(--font-size-md);
@@ -226,7 +227,7 @@
     color: var(--color-on-primary-soft);
   }
 
-  .sidebarSettings {
+  .nav .sidebarSettings {
     display: flex;
     margin-top: auto;
   }
