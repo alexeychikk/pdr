@@ -1,10 +1,12 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { paths, refHref } from '../../app/paths';
 import { Button } from '../../components/Button/Button';
 import { RichText } from '../../components/RichText/RichText';
 import { mediaUrl, regulator } from '../../content/load';
 import type { RegulatorSignal } from '../../content/schema';
+import { useProgressStore } from '../../progress/store';
+import { pickTargets, reviewPriority } from './catalogQuiz';
 import { ROUNDS_PER_SESSION, useDrillSession } from './drillSession';
 import { FeedbackPanel, QuizFrame, QuizSummary } from './quiz';
 import {
@@ -142,10 +144,12 @@ interface Round {
   side: RegulatorSide;
 }
 
-function randomRounds(): Round[] {
+function prioritizedRounds(): Round[] {
+  const priority = reviewPriority(useProgressStore.getState().progress.srs, new Date());
   const signals = intersectionSignals();
-  return Array.from({ length: ROUNDS_PER_SESSION }, () => ({
-    signal: signals[Math.floor(Math.random() * signals.length)] as RegulatorSignal,
+  const ordered = pickTargets(signals, signals.length, (signal) => priority(`reg:${signal.id}`));
+  return Array.from({ length: ROUNDS_PER_SESSION }, (_, index) => ({
+    signal: ordered[index % ordered.length] as RegulatorSignal,
     side: (SIDES[Math.floor(Math.random() * SIDES.length)] ?? SIDES[0])?.side ?? 'left',
   }));
 }
@@ -214,8 +218,7 @@ function QuizRound({ round, onAnswer }: { round: Round; onAnswer: (correct: bool
 }
 
 function Quiz() {
-  const createRounds = useCallback(() => randomRounds(), []);
-  const session = useDrillSession(createRounds);
+  const session = useDrillSession(prioritizedRounds);
   if (session.finished || !session.round) {
     return (
       <QuizSummary

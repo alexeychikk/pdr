@@ -17,9 +17,13 @@ Status: accepted (2026-12-14)
   checks are repeated at the end of the lesson.
 - Spaced repetition uses FSRS via `ts-fsrs` (desired retention 0.9, fuzz on). Reviewable items are
   flashcards (`card:<id>`), questions (`q:<id>`) and catalog entries drilled by trainers
-  (`sign:2.1`, …). Items enter the schedule when first seen in a lesson or trainer; new items are
-  capped per day (`settings.newCardsPerDay`). Flashcards are self-rated Again/Hard/Good/Easy;
-  questions map wrong → Again, correct → Good.
+  (`sign:2.1`, `mark:1.1`, `light:<slug>`, `reg:<slug>`); every catalog entry is also a flashcard,
+  so a missed trainer answer comes back in the daily review. Items enter the schedule when first
+  seen in a lesson or trainer; new items are capped per day (`settings.newCardsPerDay`).
+  Flashcards are self-rated with two buttons, «Не знаю» → Again and «Знаю» → Good (the design's
+  choice: beginners cannot tell Hard from Good reliably, and two big buttons fit one thumb); the
+  scheduler keeps all four FSRS grades. Questions and trainer answers map wrong → Again,
+  correct → Good.
 - Mistakes queue: a wrongly answered question enters it; it leaves after 2 consecutive correct
   answers in the mistakes mode.
 - Exam simulation follows the service-centre format: 20 random exam-eligible questions (`exam:

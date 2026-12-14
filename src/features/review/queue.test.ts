@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { course, glossary, loadAllModuleContent, markings, signs } from '../../content/load';
+import {
+  course,
+  glossary,
+  loadAllModuleContent,
+  markings,
+  regulator,
+  signs,
+  trafficLights,
+} from '../../content/load';
 import { nextSrsState, reviewItem } from '../../progress/srs';
 import { createEmptyProgress } from '../../progress/schema';
 import { startModule } from '../../progress/updates';
 import { buildQueue, dueForecast, sessionOrder, todayQueue } from './queue';
-import { buildReviewCatalog, SIGNS_DECK } from './reviewItems';
+import { recordDrill } from '../trainers/trainerUpdates';
+import { buildReviewCatalog, SIGNALS_DECK, SIGNS_DECK } from './reviewItems';
 
 const now = new Date('2026-12-14T10:00:00');
 const tomorrow = new Date('2026-12-15T10:00:00');
@@ -22,14 +31,19 @@ describe('review queue', () => {
     expect(sessionOrder(queue).slice(0, 2).sort()).toEqual(['a', 'b']);
   });
 
-  it('builds cards for every module card, term, sign and marking', async () => {
+  it('builds cards for every module card, term, sign, marking and signal', async () => {
     const catalog = buildReviewCatalog(await loadAllModuleContent());
     const moduleCards = (await loadAllModuleContent()).reduce(
       (sum, content) => sum + content.cards.length,
       0,
     );
     expect(catalog.cards.size).toBe(
-      moduleCards + glossary.terms.length + signs.signs.length + markings.markings.length,
+      moduleCards +
+        glossary.terms.length +
+        signs.signs.length +
+        markings.markings.length +
+        trafficLights.signals.length +
+        regulator.signals.length,
     );
     expect(catalog.decks.find((deck) => deck.id === SIGNS_DECK)?.keys).toHaveLength(
       signs.signs.length,
@@ -59,5 +73,18 @@ describe('review queue', () => {
     expect(queue.due).toEqual([failed]);
     expect(todayQueue(catalog, progress, tomorrow).due).toContain(failed);
     expect(dueForecast(progress.srs, catalog.cards.keys(), now).reduce((a, b) => a + b)).toBe(1);
+  });
+
+  it('brings a missed traffic light or regulator drill back in today’s review', async () => {
+    const catalog = buildReviewCatalog(await loadAllModuleContent());
+    const signalKeys = catalog.decks.find((deck) => deck.id === SIGNALS_DECK)?.keys ?? [];
+    expect(signalKeys).toHaveLength(trafficLights.signals.length + regulator.signals.length);
+    expect(catalog.moduleKeys['traffic-control']).toEqual(expect.arrayContaining(signalKeys));
+    const light = `light:${trafficLights.signals[0]?.id ?? ''}`;
+    const reg = `reg:${regulator.signals[0]?.id ?? ''}`;
+    let progress = recordDrill(createEmptyProgress(now), light, false, now);
+    progress = recordDrill(progress, reg, false, now);
+    expect(todayQueue(catalog, progress, now).due.sort()).toEqual([light, reg].sort());
+    expect(todayQueue(catalog, progress, now, SIGNALS_DECK).due).toHaveLength(2);
   });
 });

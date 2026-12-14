@@ -2,13 +2,13 @@ import { useCallback } from 'react';
 import { Link } from 'react-router';
 import { RichText } from '../../components/RichText/RichText';
 import { mediaUrl } from '../../content/load';
-import { isDueToday } from '../../progress/srs';
 import { useProgressStore } from '../../progress/store';
 import {
   buildCatalogQuestion,
   catalogEntries,
   catalogGroups,
   pickTargets,
+  reviewPriority,
   type CatalogEntry,
   type CatalogKind,
   type CatalogQuizMode,
@@ -43,14 +43,8 @@ export function CatalogQuiz({
     const pool = catalogEntries(kind);
     const groups = catalogGroups(kind);
     const scope = group ? pool.filter((entry) => entry.group === group) : pool;
-    const { srs } = useProgressStore.getState().progress;
-    const now = new Date();
-    const priority = (entry: CatalogEntry) => {
-      const state = srs[entry.ref];
-      if (!state) return 1;
-      return isDueToday(state, now) ? 2 : 0;
-    };
-    return pickTargets(scope, ROUNDS_PER_SESSION, priority).map((target) =>
+    const priority = reviewPriority(useProgressStore.getState().progress.srs, new Date());
+    return pickTargets(scope, ROUNDS_PER_SESSION, (entry) => priority(entry.ref)).map((target) =>
       buildCatalogQuestion(mode, target, pool, groups),
     );
   }, [kind, mode, group]);

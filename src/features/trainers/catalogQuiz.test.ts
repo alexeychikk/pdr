@@ -6,8 +6,10 @@ import {
   FIND_OPTIONS,
   MEANING_OPTIONS,
   pickTargets,
+  reviewPriority,
   type CatalogKind,
 } from './catalogQuiz';
+import { nextSrsState } from '../../progress/srs';
 
 function seeded(seed: number): () => number {
   let state = seed;
@@ -55,5 +57,19 @@ describe.each<CatalogKind>(['sign', 'mark'])('catalog quiz (%s)', (kind) => {
     const picked = pickTargets(pool, 5, (entry) => (entry === favourite ? 1 : 0), seeded(3));
     expect(picked).toHaveLength(5);
     expect(picked[0]).toBe(favourite);
+  });
+});
+
+describe('review priority', () => {
+  it('ranks due items first, unseen next and items scheduled later last', () => {
+    const now = new Date('2026-12-14T10:00:00');
+    const priority = reviewPriority(
+      {
+        'light:due': nextSrsState(undefined, 'again', now),
+        'light:later': nextSrsState(undefined, 'good', now),
+      },
+      now,
+    );
+    expect(['light:later', 'light:new', 'light:due'].map(priority)).toEqual([0, 1, 2]);
   });
 });

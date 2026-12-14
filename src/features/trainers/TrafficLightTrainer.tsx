@@ -4,7 +4,8 @@ import { paths, refHref } from '../../app/paths';
 import { RichText } from '../../components/RichText/RichText';
 import { mediaUrl, trafficLights } from '../../content/load';
 import type { TrafficLightSignal } from '../../content/schema';
-import { shuffle } from '../review/queue';
+import { useProgressStore } from '../../progress/store';
+import { pickTargets, reviewPriority } from './catalogQuiz';
 import { ROUNDS_PER_SESSION, useDrillSession } from './drillSession';
 import { ChoiceList, FeedbackPanel, QuizFrame, QuizSummary } from './quiz';
 import { isFlashing, lightCategories, VERDICT_ANSWERS, VERDICT_LABEL, verdictOf } from './signals';
@@ -86,14 +87,14 @@ function Explore() {
 }
 
 function Quiz() {
-  const createRounds = useCallback(
-    () =>
-      shuffle(trafficLights.signals.filter((signal) => verdictOf(signal) !== 'info')).slice(
-        0,
-        ROUNDS_PER_SESSION,
-      ),
-    [],
-  );
+  const createRounds = useCallback(() => {
+    const priority = reviewPriority(useProgressStore.getState().progress.srs, new Date());
+    return pickTargets(
+      trafficLights.signals.filter((signal) => verdictOf(signal) !== 'info'),
+      ROUNDS_PER_SESSION,
+      (signal) => priority(`light:${signal.id}`),
+    );
+  }, []);
   const session = useDrillSession(createRounds);
   const backTo = paths.trainer('traffic-light');
   if (session.finished || !session.round) {

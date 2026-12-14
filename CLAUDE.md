@@ -72,11 +72,12 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
 - Spaced repetition lives in `progress/srs.ts` (ts-fsrs 5, the FSRS-6 card shape the progress
   schema stores): `reviewItem` for self-rated flashcards, `scheduleAnswer` for answered items,
   `addToReview`. Flashcards are built by `features/review/reviewItems.ts` from module `cards`
-  plus the glossary and the sign/marking catalogs, so new content is picked up automatically;
+  plus the glossary and the sign, marking, traffic-light and regulator catalogs, so new content is picked up automatically;
   the daily queue (`features/review/queue.ts`) is everything due today plus new items from
   started modules, capped by `settings.newCardsPerDay` (`daily[day].newItems`). Trainers record
   answers with `recordDrill` under the catalog ref (`sign:2.1`, `light:<id>`, `reg:<id>`); a
-  wrong answer brings the item back in today's review. Signal verdicts and regulator directions
+  wrong answer brings the item back in today's review, and quizzes pick due items first
+  (`reviewPriority` + `pickTargets` in `trainers/catalogQuiz.ts`). Signal verdicts and regulator directions
   are curated in `features/trainers/signals.ts` (a test keeps them complete for section 8).
 - Module lock state and percentages are derived by `features/course/moduleStatus.ts`; never store
   them. Render content text with `components/RichText/RichText`; to underline glossary terms once

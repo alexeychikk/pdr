@@ -1,5 +1,7 @@
 import { markings, signs } from '../../content/load';
 import type { Ref } from '../../content/schema';
+import { isDueToday } from '../../progress/srs';
+import type { Progress } from '../../progress/schema';
 
 export type CatalogKind = 'sign' | 'mark';
 export type CatalogQuizMode = 'meaning' | 'find' | 'group';
@@ -139,13 +141,22 @@ export function buildCatalogQuestion(
   };
 }
 
-/** Picks `count` targets, unseen or due entries first, the rest at random. */
-export function pickTargets(
-  pool: readonly CatalogEntry[],
+/** Ranks a drilled item by its review state: due today first, then unseen, then scheduled later. */
+export function reviewPriority(srs: Progress['srs'], now: Date): (ref: string) => number {
+  return (ref) => {
+    const state = srs[ref];
+    if (!state) return 1;
+    return isDueToday(state, now) ? 2 : 0;
+  };
+}
+
+/** Picks `count` targets, highest priority first, ties at random. */
+export function pickTargets<T>(
+  pool: readonly T[],
   count: number,
-  priority: (entry: CatalogEntry) => number,
+  priority: (item: T) => number,
   random: () => number = Math.random,
-): CatalogEntry[] {
+): T[] {
   return shuffled(pool, random)
     .map((entry) => ({ entry, rank: priority(entry) }))
     .sort((a, b) => b.rank - a.rank)

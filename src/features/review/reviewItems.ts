@@ -1,9 +1,18 @@
-import { course, glossary, markings, mediaUrl, resolveMedia, signs } from '../../content/load';
+import {
+  course,
+  glossary,
+  markings,
+  mediaUrl,
+  regulator,
+  resolveMedia,
+  signs,
+  trafficLights,
+} from '../../content/load';
 import type { Card, CourseModule, ModuleContent, Ref } from '../../content/schema';
 
 /** One flashcard of the review: a module card or a card generated from the glossary or catalogs. */
 export interface ReviewCard {
-  /** Spaced-repetition key: `card:<id>`, `term:<slug>`, `sign:<code>`, `mark:<code>`. */
+  /** Spaced-repetition key: `card:<id>`, `term:<slug>`, `sign:<code>`, `mark:<code>`, `light:<slug>`, `reg:<slug>`. */
   key: string;
   prompt: string;
   front?: string;
@@ -38,6 +47,7 @@ const CARD_PROMPT: Record<Card['kind'], string> = {
 export const GLOSSARY_DECK = 'glossary';
 export const SIGNS_DECK = 'signs';
 export const MARKINGS_DECK = 'markings';
+export const SIGNALS_DECK = 'signals';
 
 export function moduleDeckId(moduleId: string): string {
   return `module-${moduleId}`;
@@ -89,6 +99,31 @@ function catalogCard(
   };
 }
 
+function signalCard(
+  kind: 'light' | 'reg',
+  signal: { id: string; name: string; image: string; meaning: string; rules: Ref[] },
+): ReviewCard {
+  const url = mediaUrl(signal.image);
+  return {
+    key: `${kind}:${signal.id}`,
+    prompt:
+      kind === 'light'
+        ? 'Що означає цей сигнал світлофора?'
+        : 'Що означає цей сигнал регулювальника?',
+    ...(url ? { media: { url, alt: 'сигнал для впізнавання' } } : {}),
+    answerTitle: signal.name,
+    back: signal.meaning,
+    refs: [`${kind}:${signal.id}` as Ref, ...signal.rules],
+  };
+}
+
+function signalCards(): ReviewCard[] {
+  return [
+    ...trafficLights.signals.map((signal) => signalCard('light', signal)),
+    ...regulator.signals.map((signal) => signalCard('reg', signal)),
+  ];
+}
+
 function keysCoveredBy(module: CourseModule, contents: ModuleContent | undefined): string[] {
   const { covers } = module;
   return [
@@ -100,6 +135,8 @@ function keysCoveredBy(module: CourseModule, contents: ModuleContent | undefined
     ...markings.markings
       .filter((marking) => covers.markingGroups.includes(marking.group))
       .map((marking) => `mark:${marking.id}`),
+    ...(covers.trafficLights ? trafficLights.signals.map((signal) => `light:${signal.id}`) : []),
+    ...(covers.regulator ? regulator.signals.map((signal) => `reg:${signal.id}`) : []),
   ];
 }
 
@@ -123,6 +160,7 @@ export function buildReviewCatalog(contents: readonly ModuleContent[]): ReviewCa
     [GLOSSARY_DECK, 'Терміни', glossaryCards()],
     [SIGNS_DECK, 'Дорожні знаки', signs.signs.map((sign) => catalogCard('sign', sign))],
     [MARKINGS_DECK, 'Дорожня розмітка', markings.markings.map((mark) => catalogCard('mark', mark))],
+    [SIGNALS_DECK, 'Світлофор і регулювальник', signalCards()],
   ];
   for (const [id, title, list] of generated) {
     for (const card of list) cards.set(card.key, card);
