@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import {
+  attributionsSchema,
   courseSchema,
   glossarySchema,
   markingsCatalogSchema,
@@ -8,6 +9,7 @@ import {
   rulesSectionSchema,
   signsCatalogSchema,
   trafficLightsCatalogSchema,
+  type Attributions,
   type Course,
   type Glossary,
   type MarkingsCatalog,
@@ -34,6 +36,7 @@ export interface ContentBundle {
   trafficLights: TrafficLightsCatalog;
   regulator: RegulatorCatalog;
   course: Course;
+  attributions: Attributions;
   modules: Map<string, ModuleContent>;
   /** Media files present, relative to `src/content/data/media/`. */
   mediaFiles: Set<string>;
@@ -46,6 +49,7 @@ export const CONTENT_PATHS = {
   trafficLights: 'catalog/traffic-lights.json',
   regulator: 'catalog/regulator.json',
   course: 'course/course.json',
+  attributions: 'attributions.json',
 } as const;
 
 const SECTION_PATH = /^rules\/(\d{2})\.json$/;
@@ -128,6 +132,10 @@ export function parseContent(
     }),
     regulator: parseSingle(regulatorCatalogSchema, CONTENT_PATHS.regulator, { signals: [] }),
     course: parseSingle(courseSchema, CONTENT_PATHS.course, { modules: [] }),
+    attributions: parseSingle(attributionsSchema, CONTENT_PATHS.attributions, {
+      licenses: [],
+      signs: [],
+    }),
     mediaFiles: new Set(mediaFiles),
   };
   return { bundle, issues };

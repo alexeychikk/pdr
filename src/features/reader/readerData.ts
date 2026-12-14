@@ -39,3 +39,21 @@ export function absoluteUrl(path: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   return `${window.location.origin}${base}${path}`;
 }
+
+/**
+ * The point of `pointIds` the learner typed: a full number (`10.3`), a number within the
+ * section (`3` in section 10), optionally prefixed with «п.»; `undefined` when there is none.
+ */
+export function resolvePointId(
+  input: string,
+  sectionNumber: number,
+  pointIds: readonly string[],
+): string | undefined {
+  const number = input
+    .trim()
+    .replace(/^п\.?\s*/iu, '')
+    .replaceAll(',', '.')
+    .replace(/\.$/, '');
+  if (!/^\d+(\.\d+)*$/.test(number)) return undefined;
+  return [number, `${String(sectionNumber)}.${number}`].find((id) => pointIds.includes(id));
+}

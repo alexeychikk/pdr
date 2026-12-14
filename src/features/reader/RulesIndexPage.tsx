@@ -3,11 +3,31 @@ import { Link, useLoaderData, useNavigate } from 'react-router';
 import { paths } from '../../app/paths';
 import { Icon } from '../../components/Icon/Icon';
 import { useProgress } from '../../progress/store';
-import { loadSectionSummaries, pointCountLabel } from './readerData';
+import { useLastReadPoint } from './readerPreferences';
+import { loadSectionSummaries, pointCountLabel, type SectionSummary } from './readerData';
 import styles from './reader.module.css';
 
 export function loader() {
   return loadSectionSummaries();
+}
+
+function ResumeCard({ sections }: { sections: readonly SectionSummary[] }) {
+  const pointId = useLastReadPoint();
+  const section = sections.find((summary) => String(summary.number) === pointId?.split('.')[0]);
+  if (!pointId || !section) return null;
+  return (
+    <Link to={paths.rulePoint(pointId)} className={styles.resumeCard}>
+      <span className={styles.tocText}>
+        <span className={styles.overline}>Ви зупинились</span>
+        <span className={styles.tocTitle}>
+          Розділ {section.number}, п.{'\u00a0'}
+          {pointId}
+        </span>
+        <span className={styles.meta}>{section.title}</span>
+      </span>
+      <Icon name="chevronRight" />
+    </Link>
+  );
 }
 
 export function RulesIndexPage() {
@@ -68,6 +88,7 @@ export function RulesIndexPage() {
           </Link>
         </li>
       </ul>
+      <ResumeCard sections={sections} />
       <p className={styles.meta}>
         Прочитано розділів: {readCount} з {sections.length}
       </p>

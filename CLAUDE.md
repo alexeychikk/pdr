@@ -79,6 +79,10 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   wrong answer brings the item back in today's review, and quizzes pick due items first
   (`reviewPriority` + `pickTargets` in `trainers/catalogQuiz.ts`). Signal verdicts and regulator directions
   are curated in `features/trainers/signals.ts` (a test keeps them complete for section 8).
+- Device preferences that are not learner progress (reader text size `pdr.readerTextSize`, last
+  read point `pdr.lastReadPoint`, recent searches `pdr.recentSearches`) go through
+  `src/app/deviceStorage.ts` (`useDeviceValue` / `writeDeviceValue`); they are not exported with
+  the progress.
 - Module lock state and percentages are derived by `features/course/moduleStatus.ts`; never store
   them. Render content text with `components/RichText/RichText`; to underline glossary terms once
   per block, pass each text its `highlightTerms` from `planTermHighlights` (`RichText/termHighlights.ts`).
@@ -106,6 +110,7 @@ Everything lives in `src/content/data/` as JSON validated by the schemas in
 | `catalog/signs.json`                                    | sign groups 1–7 and signs `{ id: "2.1", group, name, image, description, rules[] }`            |
 | `catalog/markings.json`                                 | markings `{ id: "1.1", group: horizontal/vertical, … }`                                        |
 | `catalog/traffic-lights.json`, `catalog/regulator.json` | signals for the reader and trainers                                                            |
+| `attributions.json`                                     | sign images that are not public domain: Commons file, author, license (shown on `/sources`)    |
 | `course/course.json`                                    | module order, what each module covers, `requires`                                              |
 | `course/modules/<moduleId>.json`                        | lessons, mnemonics, cards, questions of one module                                             |
 | `media/{signs,markings,signals,illustrations}/`         | images referenced by `image` / `media.src`                                                     |
@@ -142,9 +147,10 @@ Everything lives in `src/content/data/` as JSON validated by the schemas in
   repealed points («Виключено…») are skipped. Signs and markings need a lesson mention only —
   the recognition trainer generates their practice from the catalogs, so don't write
   «name this sign» questions; write situational ones instead.
-- Catalogs (`catalog/*.json`) are complete for sections 33/34 and points 8.7–8.9; sources, licenses
-  and required attributions of texts and images are in `docs/content-sources.md` — update it with
-  every new image set.
+- Catalogs (`catalog/*.json`) are complete for sections 33/34 and points 8.7–8.9; sources and
+  licenses of texts and images are in `docs/content-sources.md` — update it with every new image
+  set. Every image that is not public domain gets an entry in `attributions.json` (the in-app
+  «Джерела та ліцензії» page renders it); never list them by hand elsewhere.
 
 ## Decisions
 

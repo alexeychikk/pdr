@@ -1,4 +1,11 @@
-import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Link,
+  useLoaderData,
+  useLocation,
+  useNavigate,
+  type LoaderFunctionArgs,
+} from 'react-router';
 import { paths } from '../../app/paths';
 import { Button } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
@@ -7,8 +14,12 @@ import { course, loadSection, sectionNumbers } from '../../content/load';
 import { useProgress, useProgressStore } from '../../progress/store';
 import { loadSectionSummaries, pointAnchorId } from './readerData';
 import styles from './reader.module.css';
+import { GoToPointDialog } from './GoToPointDialog';
+import { ReaderMenu } from './ReaderMenu';
+import { setLastReadPoint, useReaderTextSize } from './readerPreferences';
 import { RulePointView } from './RulePointView';
 import { useAnchorHighlight } from '../../components/AnchorHighlight/useAnchorHighlight';
+import { useCurrentPoint } from './useCurrentPoint';
 
 export async function loader({ params }: LoaderFunctionArgs) {
   const number = Number(params.section);
@@ -32,14 +43,45 @@ export function SectionPage() {
   const modules = course.modules.filter((module) =>
     module.covers.sections.includes(section.number),
   );
+  const textSize = useReaderTextSize();
+  const pointIds = useMemo(() => section.points.map((point) => point.id), [section]);
+  const currentPoint = useCurrentPoint(pointIds);
+  const [goToOpen, setGoToOpen] = useState(false);
+  const navigate = useNavigate();
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (currentPoint) setLastReadPoint(currentPoint);
+  }, [currentPoint]);
+
+  const closeGoTo = useCallback(() => {
+    setGoToOpen(false);
+  }, []);
+
+  const goToPoint = (pointId: string) => {
+    setGoToOpen(false);
+    const anchor = pointAnchorId(pointId);
+    if (decodeURIComponent(hash.slice(1)) === anchor) {
+      document.getElementById(anchor)?.scrollIntoView({ block: 'start' });
+    } else {
+      void navigate(paths.rulePoint(pointId), { preventScrollReset: true });
+    }
+  };
 
   return (
     <div className={styles.sectionLayout}>
-      <article className={styles.sectionPage}>
+      <article className={styles.sectionPage} data-text-size={textSize}>
         <header className={styles.sectionHeader}>
-          <Link to={paths.rules()} className={styles.back}>
-            <Icon name="back" size={20} /> Зміст правил
-          </Link>
+          <div className={styles.sectionHeaderBar}>
+            <Link to={paths.rules()} className={styles.back}>
+              <Icon name="back" size={20} /> Зміст правил
+            </Link>
+            <ReaderMenu
+              onGoToPoint={() => {
+                setGoToOpen(true);
+              }}
+            />
+          </div>
           <p className={styles.overline}>
             Розділ {section.number}
             {read && <span className={styles.readBadge}> · Прочитано ✓</span>}
@@ -125,13 +167,25 @@ export function SectionPage() {
         <ol>
           {section.points.map((point) => (
             <li key={point.id}>
-              <Link to={paths.rulePoint(point.id)} preventScrollReset>
+              <Link
+                to={paths.rulePoint(point.id)}
+                preventScrollReset
+                aria-current={point.id === currentPoint ? 'location' : undefined}
+              >
                 {point.id}
               </Link>
             </li>
           ))}
         </ol>
       </nav>
+      {goToOpen && (
+        <GoToPointDialog
+          sectionNumber={section.number}
+          pointIds={pointIds}
+          onGo={goToPoint}
+          onClose={closeGoTo}
+        />
+      )}
     </div>
   );
 }

@@ -19,6 +19,12 @@ function baseFiles(): Record<string, unknown> {
     'catalog/markings.json': { groups: [], markings: [] },
     'catalog/traffic-lights.json': { signals: [] },
     'catalog/regulator.json': { signals: [] },
+    'attributions.json': {
+      licenses: [{ id: 'cc0-1-0', name: 'CC0 1.0', url: 'https://example.org/cc0' }],
+      signs: [
+        { sign: '2.1', commonsFile: 'UA road sign 2.1.svg', author: 'A', license: 'cc0-1-0' },
+      ],
+    },
     'course/course.json': {
       modules: [{ id: 'basics', title: 'Основи', summary: 'Основи.', covers: { sections: [1] } }],
     },
@@ -57,6 +63,21 @@ function question(files: Record<string, unknown>) {
 describe('content validation', () => {
   it('accepts consistent content', () => {
     expect(errorsOf(baseFiles())).toEqual([]);
+  });
+
+  it('reports attributions of unknown signs and licenses', () => {
+    const files = baseFiles();
+    const attributions = files['attributions.json'] as { signs: Record<string, unknown>[] };
+    attributions.signs.push({
+      sign: '3.1',
+      commonsFile: 'UA road sign 3.1.svg',
+      author: 'B',
+      license: 'cc-by-4-0',
+    });
+    expect(errorsOf(files)).toEqual([
+      'знак 3.1: немає в каталозі знаків',
+      'знак 3.1: невідома ліцензія cc-by-4-0',
+    ]);
   });
 
   it('reports a ref to a missing rule point', () => {
