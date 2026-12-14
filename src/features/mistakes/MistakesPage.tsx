@@ -32,10 +32,11 @@ export function MistakesPage() {
   if (queue.length === 0) {
     return (
       <section className={styles.empty}>
+        <h1>Робота над помилками</h1>
         <p className={styles.emptyIcon} aria-hidden="true">
           ✓
         </p>
-        <h1>Помилок немає 🎉</h1>
+        <h2>Помилок немає 🎉</h2>
         <p>Тут з’являтимуться питання, на які ви відповіли неправильно.</p>
         <ButtonLink variant="primary" size="lg" to={paths.topicTests()}>
           Пройти тест за темою

@@ -24,6 +24,7 @@ import {
   type ExamRun,
   goToNextOpen,
   goToQuestion,
+  isTimedOut,
   remainingMs,
   skipExamQuestion,
   unansweredCount,
@@ -38,6 +39,11 @@ import { useNow } from './useNow';
 export async function loader() {
   const data = await loadExamData();
   const run = loadExamRun();
+  if (run?.questionIds.some((id) => !data.questions.has(id))) {
+    clearExamRun();
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- React Router follows a thrown redirect
+    throw redirect(paths.exam());
+  }
   if (run && examOutcome(run, data.questions) === 'too-many-mistakes') {
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- React Router follows a thrown redirect
     throw redirect(paths.examResult(storeFinishedRun(run, data.questions, false)));
@@ -48,7 +54,7 @@ export async function loader() {
 export function ExamRunPage() {
   const { questions } = useLoaderData<typeof loader>();
   const [run] = useState(loadExamRun);
-  if (!run || run.questionIds.some((id) => !questions.has(id))) {
+  if (!run) {
     return <Navigate to={paths.exam()} replace />;
   }
   return <ExamRunView initial={run} questions={questions} />;
@@ -74,7 +80,7 @@ function ExamRunView({
   const [feedbackId, setFeedbackId] = useState<string>();
   const now = useNow(1000);
   const remaining = remainingMs(run, now);
-  const timedOut = remaining <= 0;
+  const timedOut = isTimedOut(run, now);
   const currentId = run.questionIds[run.current] ?? '';
   const question = questions.get(currentId);
   const total = run.questionIds.length;
@@ -149,20 +155,22 @@ function ExamRunView({
         <h1 className={styles.runTitle}>
           Питання {run.current + 1} з {total}
         </h1>
-        {run.practice && (
+        <span className={styles.runStatus}>
+          {run.practice && (
+            <span
+              className={styles.mistakeCounter}
+              aria-label={`Помилок: ${String(mistakes)} з ${String(EXAM_MAX_MISTAKES)} допустимих`}
+            >
+              ✕ {mistakes}/{EXAM_MAX_MISTAKES}
+            </span>
+          )}
           <span
-            className={styles.mistakeCounter}
-            aria-label={`Помилок: ${String(mistakes)} з ${String(EXAM_MAX_MISTAKES)} допустимих`}
+            className={`${styles.timer} ${warningLevel ? styles[warningLevel] : ''}`}
+            role="timer"
+            aria-label={`Залишилось часу ${formatTimer(remaining)}`}
           >
-            ✕ {mistakes}/{EXAM_MAX_MISTAKES}
+            ⏱ {formatTimer(remaining)}
           </span>
-        )}
-        <span
-          className={`${styles.timer} ${warningLevel ? styles[warningLevel] : ''}`}
-          role="timer"
-          aria-label={`Залишилось часу ${formatTimer(remaining)}`}
-        >
-          ⏱ {formatTimer(remaining)}
         </span>
         <Button
           variant="ghost"
