@@ -36,7 +36,7 @@ src/
   app/                     shell: routes.tsx (route table), paths.ts (all URLs), layout/, theme.ts
   features/<feature>/      one folder per feature (course, reader, search, lessons, review,
                            trainers, exam, mistakes, stats, settings); each exports its route pages
-  pages/                   generic pages (not found, placeholders)
+  pages/                   generic pages (not found, route errors)
   components/              shared UI: Button, Icon, Modal, Popover (sheet < 768 px), ProgressBar,
                            RichText (refs, sign/term popovers, glossary highlighting), Toast,
                            Quiz (question renderers, grading, feedback, practice runner)

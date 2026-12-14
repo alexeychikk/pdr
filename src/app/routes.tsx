@@ -1,6 +1,5 @@
 import type { RouteObject } from 'react-router';
 import { NotFoundPage } from '../pages/NotFoundPage';
-import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { PageLoading, RouteErrorPage } from '../pages/RouteErrorPage';
 import { AppLayout, type RouteHandle } from './layout/AppLayout';
 
@@ -60,7 +59,8 @@ export const routes: RouteObject[] = [
             handle: focusHandle,
             lazy: () => import('../features/mistakes/MistakesSessionPage'),
           },
-          { path: 'stats', element: <PlaceholderPage title="Статистика" /> },
+          { path: 'stats', lazy: () => import('../features/stats/StatsPage') },
+          { path: 'achievements', lazy: () => import('../features/stats/AchievementsPage') },
           { path: 'bookmarks', lazy: () => import('../features/reader/BookmarksPage') },
           { path: 'settings', lazy: () => import('../features/settings/SettingsPage') },
           { path: 'sources', lazy: () => import('../features/settings/SourcesPage') },

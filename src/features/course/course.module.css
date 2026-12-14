@@ -1,6 +1,11 @@
 .page {
-  max-width: 720px;
+  max-width: 960px;
   margin: 0 auto;
+}
+
+.routeHeading {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-xl);
 }
 
 .header {

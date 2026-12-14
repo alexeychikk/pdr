@@ -11,6 +11,9 @@ import {
 import { Icon, type IconName } from '../../components/Icon/Icon';
 import { Toaster } from '../../components/Toast/Toaster';
 import { useProgressStore } from '../../progress/store';
+import { AchievementCelebration } from '../../features/stats/AchievementCelebration';
+import { trackAchievements } from '../../features/stats/achievementTracker';
+import { MotivationChips } from '../../features/stats/MotivationChips';
 import { PwaStatus } from '../pwa/PwaStatus';
 import { paths } from '../paths';
 import styles from './AppLayout.module.css';
@@ -63,6 +66,7 @@ export function AppLayout() {
   const navigate = useNavigate();
   const storageAvailable = useProgressStore((state) => state.storageAvailable);
   useRouteFocus(mainRef);
+  useEffect(() => trackAchievements(), []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -112,6 +116,7 @@ export function AppLayout() {
               ПДР
             </Link>
             <div className={styles.topbarActions}>
+              <MotivationChips />
               <Link
                 to={paths.search()}
                 className={styles.iconButton}
@@ -141,6 +146,7 @@ export function AppLayout() {
         </div>
       </div>
       <ProgressNotices />
+      <AchievementCelebration hidden={focusMode} />
       <Toaster />
       <ScrollRestoration />
     </>
