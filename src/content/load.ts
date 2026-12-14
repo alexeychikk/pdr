@@ -5,6 +5,7 @@ import regulatorJson from './data/catalog/regulator.json';
 import trafficLightsJson from './data/catalog/traffic-lights.json';
 import catalogIndex from 'virtual:pdr-catalog-index';
 import outline from 'virtual:pdr-course-outline';
+import rulesIndex from 'virtual:pdr-rules-index';
 import type {
   Attributions,
   CatalogText,
@@ -66,6 +67,9 @@ const mediaUrls = import.meta.glob<string>('./data/media/**/*.{svg,png,webp,jpg}
   query: '?url',
   import: 'default',
 });
+
+/** Table of contents of the rules (number, title, kind, point count), without the texts. */
+export const sectionSummaries = rulesIndex;
 
 /** Numbers of the rule sections present in the content, ascending. */
 export const sectionNumbers: number[] = Object.keys(sectionFiles)

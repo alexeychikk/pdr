@@ -65,6 +65,7 @@ function schemaFor(dataDir: string, id: string): z.ZodType | undefined {
  * it at runtime (`JSON.parse` of a string literal is the fastest way to ship large data). Also
  * serves derived views of the content, so pages load only what they show:
  * - `virtual:pdr-course-outline`: lesson ids and titles of every module, without lesson bodies;
+ * - `virtual:pdr-rules-index`: number, title, kind and point count of every rules section;
  * - `virtual:pdr-catalog-index`: the sign and marking catalogs without their long texts;
  * - `virtual:pdr-catalog-texts`: those texts (`description`, `explanation`) by catalog ref.
  */
@@ -98,6 +99,21 @@ export function contentPlugin(dataDir: string): Plugin {
             }));
           }
           return jsonModule(outline);
+        }
+        case 'rules-index': {
+          const rulesDir = join(dataDir, 'rules');
+          const sections = readdirSync(rulesDir)
+            .filter((entry) => entry.endsWith('.json'))
+            .map((file) => rulesSectionSchema.parse(readJson(join(rulesDir, file))))
+            .sort((a, b) => a.number - b.number);
+          return jsonModule(
+            sections.map(({ number, title, kind, points }) => ({
+              number,
+              title,
+              kind,
+              pointCount: points.length,
+            })),
+          );
         }
         case 'catalog-index': {
           const { signs, markings } = readCatalogs();

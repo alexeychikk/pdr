@@ -1,4 +1,4 @@
-import { course, loadAllSections, loadModuleContent } from '../../content/load';
+import { course, loadModuleContent, sectionSummaries } from '../../content/load';
 import type { RulesSection } from '../../content/schema';
 
 export interface SectionSummary {
@@ -8,19 +8,9 @@ export interface SectionSummary {
   pointCount: number;
 }
 
-let cachedSummaries: Promise<SectionSummary[]> | undefined;
-
-/** Table of contents of the rules (all sections are precached chunks). */
-export function loadSectionSummaries(): Promise<SectionSummary[]> {
-  cachedSummaries ??= loadAllSections().then((sections) =>
-    sections.map((section) => ({
-      number: section.number,
-      title: section.title,
-      kind: section.kind,
-      pointCount: section.points.length,
-    })),
-  );
-  return cachedSummaries;
+/** Table of contents of the rules, known without loading the sections. */
+export function loadSectionSummaries(): Promise<readonly SectionSummary[]> {
+  return Promise.resolve(sectionSummaries);
 }
 
 export interface SectionTopicTest {

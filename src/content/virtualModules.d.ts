@@ -4,6 +4,17 @@ declare module 'virtual:pdr-course-outline' {
   export default outline;
 }
 
+declare module 'virtual:pdr-rules-index' {
+  /** Table of contents of the rules, ascending by section number. */
+  const index: readonly {
+    number: number;
+    title: string;
+    kind: import('./schema').RulesSection['kind'];
+    pointCount: number;
+  }[];
+  export default index;
+}
+
 declare module 'virtual:pdr-catalog-index' {
   /** The sign and marking catalogs without `description` / `explanation`. */
   const index: {

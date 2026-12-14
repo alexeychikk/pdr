@@ -43,12 +43,13 @@ src/
   content/
     schema/                Zod schemas = content types (refs, rich text, rules, catalog, learning)
     richText.ts            rich-text parser shared by the renderer and the validator
-    load.ts                runtime loaders (eager catalogs/course, lazy sections and modules, media URLs)
+    load.ts                runtime loaders (eager course/outline/catalog index, lazy sections, modules,
+                           catalog texts, media URLs)
     validation/            validator and coverage report (pure, unit-tested)
     data/                  THE CONTENT (see below)
   progress/                schema, migrations, storage, store (Zustand), pure updates, export/import
   styles/                  tokens.css (design tokens), global.css
-scripts/                   validate-content.ts, spa-fallback.mjs, deploy-pages.sh
+scripts/                   validate-content.ts, content-plugin.ts (Vite), spa-fallback.mjs, deploy-pages.sh
 e2e/                       Playwright specs
 docs/decisions/            ADRs; docs/design-system.md — UI rules
 ```
@@ -93,6 +94,14 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   offline after the first visit; `app/pwa/PwaStatus.tsx` shows the offline banner and the update
   toast. Tests alias `virtual:pwa-register/react` to `src/test/stubs/`.
 - Components and features never import JSON from `content/data` directly — use `content/load.ts`.
+  Content is parsed at build time by `scripts/content-plugin.ts` (ADR 0008), so `load.ts` never
+  imports the content schemas at runtime; import `parseRef` & co. from `content/schema/refs`, not
+  the schema barrel, in code on the first-load path. `signs` / `markings` hold no
+  `description` / `explanation`: load them with `loadCatalogTexts()` (in a loader) or
+  `useCatalogText(ref)` (`content/useCatalogText.ts`). Lesson ids and titles of every module are
+  available without loading modules: `moduleOutline(moduleId)` and `lessonIndex`
+  (`features/course/courseData.ts`); load all modules (`loadCourseData`) only where a screen needs
+  them.
 - Unit tests sit next to the code (`*.test.ts(x)`); user journeys go to `e2e/`.
 - Navigation: 5 items (Курс `/`, Практика `/review`, Правила, Знаки, Іспит) plus search and
   settings in the top bar; bottom bar < 768 px, rail 768–1023 px, sidebar ≥ 1024 px. Routes follow
@@ -171,4 +180,5 @@ Everything lives in `src/content/data/` as JSON validated by the schemas in
 ## Decisions
 
 See `docs/decisions/`: 0001 stack, 0002 content format, 0003 learning model, 0004 progress
-storage, 0005 release without CI, 0006 rules import, 0007 motivation model.
+storage, 0005 release without CI, 0006 rules import, 0007 motivation model, 0008 content at
+build time.
