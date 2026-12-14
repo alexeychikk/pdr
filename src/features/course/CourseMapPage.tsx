@@ -1,9 +1,11 @@
-import { Link, useLoaderData } from 'react-router';
+import { Link, redirect, useLoaderData } from 'react-router';
 import { paths } from '../../app/paths';
 import { ButtonLink } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
 import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
 import { course } from '../../content/load';
+import { useProgressStore } from '../../progress/store';
+import { onboardingSeenAt, shouldShowOnboarding } from '../onboarding/onboarding';
 import { loadReviewCatalog } from '../review/reviewData';
 import { Dashboard } from '../stats/Dashboard';
 import { loadCourseData, moduleNumber } from './courseData';
@@ -13,6 +15,10 @@ import { summarizeCourse } from './moduleStatus';
 import { useModuleStates } from './useModuleStates';
 
 export async function loader() {
+  if (shouldShowOnboarding(useProgressStore.getState().progress, onboardingSeenAt())) {
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- React Router follows a thrown redirect
+    throw redirect(paths.welcome());
+  }
   const [data, catalog] = await Promise.all([loadCourseData(), loadReviewCatalog()]);
   return { ...data, catalog };
 }
