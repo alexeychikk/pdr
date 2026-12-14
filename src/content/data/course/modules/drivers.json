@@ -998,7 +998,7 @@
       "refs": ["p:3.6"]
     },
     {
-      "id": "drivers.q-docs-trailer-free",
+      "id": "drivers.q-cargo-check",
       "type": "single",
       "prompt": "Водій збирається в поїздку з причепом. Хто відповідає за правильність розміщення й кріплення вантажу?",
       "options": [
