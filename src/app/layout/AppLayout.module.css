@@ -245,3 +245,19 @@
     padding: var(--space-8);
   }
 }
+
+/* Focus mode (lessons, tests, exam): no navigation, narrow centred column */
+.focusMode .nav,
+.focusMode .topbar {
+  display: none;
+}
+
+.focusMode .column {
+  margin-left: 0;
+  padding-bottom: 0;
+}
+
+.focusMode .main {
+  max-width: var(--size-lesson-max);
+  padding-bottom: 0;
+}

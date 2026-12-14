@@ -1,5 +1,5 @@
 import { course, loadAllModuleContent } from '../../content/load';
-import type { ModuleContent } from '../../content/schema';
+import type { ModuleContent, Question } from '../../content/schema';
 import type { LessonIndex } from './moduleStatus';
 
 export interface CourseData {
@@ -30,4 +30,21 @@ export function moduleTitle(moduleId: string): string {
 
 export function moduleNumber(moduleId: string): number {
   return course.modules.findIndex((module) => module.id === moduleId) + 1;
+}
+
+export interface BankQuestion {
+  question: Question;
+  moduleId: string;
+}
+
+/** Every question of the course by id, with the module it belongs to. */
+export async function loadQuestionBank(): Promise<ReadonlyMap<string, BankQuestion>> {
+  const { contents } = await loadCourseData();
+  return new Map(
+    course.modules.flatMap((module) =>
+      (contents[module.id]?.questions ?? []).map(
+        (question) => [question.id, { question, moduleId: module.id }] as const,
+      ),
+    ),
+  );
 }

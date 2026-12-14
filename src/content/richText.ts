@@ -49,3 +49,10 @@ export function findMalformedLinks(source: string): string[] {
     .map((match) => match[1] ?? '')
     .filter((target) => !REF_PATTERN.test(target));
 }
+
+/** The text of rich text without markup (paragraphs joined by a space), for previews and labels. */
+export function richTextToPlain(source: string): string {
+  return parseRichText(source)
+    .map((paragraph) => paragraph.map((line) => line.map((token) => token.text).join('')).join(' '))
+    .join(' ');
+}

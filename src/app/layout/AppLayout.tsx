@@ -1,5 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
+import {
+  Link,
+  NavLink,
+  Outlet,
+  ScrollRestoration,
+  useLocation,
+  useMatches,
+  useNavigate,
+} from 'react-router';
 import { Icon, type IconName } from '../../components/Icon/Icon';
 import { Toaster } from '../../components/Toast/Toaster';
 import { useProgressStore } from '../../progress/store';
@@ -40,8 +48,18 @@ function useRouteFocus(main: React.RefObject<HTMLElement | null>) {
   }, [pathname, main]);
 }
 
+/** Route `handle` of focus-mode screens (lessons, tests, exam): navigation is hidden. */
+export interface RouteHandle {
+  focus?: boolean;
+}
+
+function useFocusMode(): boolean {
+  return useMatches().some((match) => (match.handle as RouteHandle | undefined)?.focus === true);
+}
+
 export function AppLayout() {
   const mainRef = useRef<HTMLElement>(null);
+  const focusMode = useFocusMode();
   const navigate = useNavigate();
   const storageAvailable = useProgressStore((state) => state.storageAvailable);
   useRouteFocus(mainRef);
@@ -49,7 +67,7 @@ export function AppLayout() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (isTypingTarget(event.target)) return;
+      if (isTypingTarget(event.target) || focusMode) return;
       event.preventDefault();
       void navigate(paths.search());
     };
@@ -57,14 +75,14 @@ export function AppLayout() {
     return () => {
       document.removeEventListener('keydown', onKey);
     };
-  }, [navigate]);
+  }, [navigate, focusMode]);
 
   return (
     <>
       <a href="#main" className={styles.skipLink}>
         Перейти до вмісту
       </a>
-      <div className={styles.shell}>
+      <div className={`${styles.shell} ${focusMode ? styles.focusMode : ''}`}>
         <nav className={styles.nav} aria-label="Основна навігація">
           <Link to={paths.home()} className={styles.sidebarBrand}>
             ПДР

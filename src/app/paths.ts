@@ -20,8 +20,13 @@ export const paths = {
   search: (query?: string) => (query ? `/search?q=${encodeURIComponent(query)}` : '/search'),
   review: () => '/review',
   trainer: (trainer: string) => `/trainers/${trainer}`,
+  topicTests: () => '/tests',
   exam: () => '/exam',
+  examRun: () => '/exam/run',
+  examResult: (attemptId: string) => `/exam/results/${attemptId}`,
   mistakes: () => '/mistakes',
+  mistakesSession: (moduleId?: string) =>
+    moduleId ? `/mistakes/session?module=${encodeURIComponent(moduleId)}` : '/mistakes/session',
   stats: () => '/stats',
   bookmarks: () => '/bookmarks',
   settings: () => '/settings',
