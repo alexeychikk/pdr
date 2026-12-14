@@ -326,20 +326,17 @@ for (const [refusal, script] of Object.entries(STORAGE_REFUSALS)) {
 test.describe('accessibility', () => {
   const SCREENS = ['/', '/review', '/rules', '/signs', '/exam', '/settings', '/sources', '/nope'];
   for (const theme of ['light', 'dark']) {
-    test(`shell screens have no axe violations (${theme} theme)`, async ({ page }) => {
-      test.setTimeout(120_000);
-      await page.addInitScript((value) => {
-        localStorage.setItem('pdr.theme', value);
-      }, theme);
-      for (const path of SCREENS) {
+    for (const path of SCREENS) {
+      test(`${path} has no axe violations (${theme} theme)`, async ({ page }) => {
+        test.setTimeout(90_000);
+        await page.addInitScript((value) => {
+          localStorage.setItem('pdr.theme', value);
+        }, theme);
         await page.goto(path);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         const { violations } = await new AxeBuilder({ page }).analyze();
-        expect(
-          violations.map((violation) => `${path} ${violation.id}`),
-          path,
-        ).toEqual([]);
-      }
-    });
+        expect(violations.map((violation) => violation.id)).toEqual([]);
+      });
+    }
   }
 });
