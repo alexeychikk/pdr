@@ -4,6 +4,7 @@ import {
   NavLink,
   Outlet,
   ScrollRestoration,
+  type Location,
   useLocation,
   useMatches,
   useNavigate,
@@ -60,6 +61,14 @@ function useDocumentTitle(main: React.RefObject<HTMLElement | null>) {
     const heading = main.current?.querySelector('h1')?.textContent.trim();
     document.title = heading && pathname !== paths.home() ? `${heading} — ПДР з нуля` : SITE_TITLE;
   }, [pathname, main]);
+}
+
+/**
+ * Every page opened by a full load has the history key `default`; keying those by URL keeps the
+ * scroll position of one page from being restored on another (and overriding its `#anchor`).
+ */
+function scrollKey(location: Location): string {
+  return location.key === 'default' ? `${location.pathname}${location.search}` : location.key;
 }
 
 /** Route `handle` of focus-mode screens (lessons, tests, exam): navigation is hidden. */
@@ -160,7 +169,7 @@ export function AppLayout() {
       <ProgressNotices />
       <AchievementCelebration hidden={focusMode} />
       <Toaster />
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
     </>
   );
 }
