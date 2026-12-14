@@ -4,10 +4,9 @@ import type { ExamAttempt } from '../../progress/schema';
 export const READINESS_EXAMS = 3;
 const EXAM_WEIGHT = 0.7;
 
-/** Correct answers of an attempt; questions left unanswered (stopped exam, timeout) count as wrong. */
+/** Correct answers of an attempt; its `mistakes` already count questions left unanswered (stopped exam, timeout). */
 export function examCorrect(attempt: ExamAttempt): number {
-  const answered = attempt.questionIds.filter((id) => attempt.answers[id] !== undefined).length;
-  return Math.max(0, answered - attempt.mistakes);
+  return Math.max(0, attempt.questionIds.length - attempt.mistakes);
 }
 
 export interface ExamReadiness {

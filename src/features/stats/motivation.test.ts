@@ -21,16 +21,21 @@ const context: AchievementContext = {
   signGroups: [{ id: '2', title: 'Пріоритет', refs: ['sign:2.1', 'sign:2.2'] }],
 };
 
-function exam(mistakes: number, passed = mistakes <= 2, answered = 20): ExamAttempt {
+function exam(
+  wrong: number,
+  passed = wrong <= 2,
+  { answered = 20, timedOut = false } = {},
+): ExamAttempt {
   const questionIds = Array.from({ length: 20 }, (_, index) => `q${String(index)}`);
+  const finished = passed && !timedOut;
   return {
     startedAt: now.toISOString(),
     finishedAt: now.toISOString(),
     questionIds,
     answers: Object.fromEntries(questionIds.slice(0, answered).map((id) => [id, 'a'])),
-    mistakes,
-    passed,
-    reason: passed ? 'finished' : 'too-many-mistakes',
+    mistakes: wrong + questionIds.length - answered,
+    passed: finished,
+    reason: timedOut ? 'timeout' : finished ? 'finished' : 'too-many-mistakes',
   };
 }
 
@@ -130,9 +135,9 @@ describe('exam readiness', () => {
   });
 
   it('counts unanswered questions of a stopped exam as wrong', () => {
-    const stopped = exam(3, false, 3);
+    const stopped = exam(3, false, { answered: 3 });
     expect(examCorrect(stopped)).toBe(0);
-    expect(examCorrect(exam(3, false, 10))).toBe(7);
+    expect(examCorrect(exam(1, false, { answered: 15, timedOut: true }))).toBe(14);
     expect(examReadiness([stopped], 0, 2).examScore).toBe(0);
   });
 });
