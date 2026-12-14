@@ -104,6 +104,29 @@ describe('routes', () => {
     );
   });
 
+  it('opens sources and licenses from settings with every attributed sign', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/settings');
+    await user.click(await screen.findByRole('link', { name: 'Джерела та ліцензії' }, TIMEOUT));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Джерела та ліцензії' }, TIMEOUT),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/sources');
+    const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1);
+    expect(rows).toHaveLength(20);
+    const row = rows.find((element) => within(element).queryByRole('link', { name: /^1\.4\.1/ }));
+    if (!row) throw new Error('no row for sign 1.4.1');
+    expect(within(row).getByText('WWBM')).toBeInTheDocument();
+    expect(within(row).getByRole('link', { name: /UA road sign 1\.4\.1\.svg/ })).toHaveAttribute(
+      'href',
+      'https://commons.wikimedia.org/wiki/File:UA_road_sign_1.4.1.svg',
+    );
+    expect(within(row).getByRole('link', { name: /CC BY-SA 4\.0/ })).toHaveAttribute(
+      'href',
+      'https://creativecommons.org/licenses/by-sa/4.0/deed.uk',
+    );
+  });
+
   it('shows a not-found page for unknown paths', () => {
     renderAt('/nope');
     expect(screen.getByRole('heading', { name: 'Сторінку не знайдено' })).toBeInTheDocument();

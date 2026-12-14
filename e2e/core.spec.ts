@@ -122,3 +122,16 @@ test('works offline after the first visit', async ({ page, context }) => {
   ).toHaveJSProperty('complete', true);
   await context.setOffline(false);
 });
+
+test('settings: sources and licenses page is reachable with the keyboard', async ({ page }) => {
+  await page.goto('/settings');
+  const link = page.getByRole('link', { name: 'Джерела та ліцензії' });
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 1, name: 'Джерела та ліцензії' })).toBeVisible();
+  const table = page.getByRole('table');
+  await expect(table.getByRole('row')).toHaveCount(21);
+  await expect(
+    table.getByRole('link', { name: /UA road sign 7\.25 \(2021\)\.svg/ }),
+  ).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:UA_road_sign_7.25_(2021).svg');
+});
