@@ -17,14 +17,15 @@ import { PwaStatus } from '../pwa/PwaStatus';
 import { paths } from '../paths';
 import styles from './AppLayout.module.css';
 import { ProgressNotices } from './ProgressNotices';
+import { navSection, type NavSection } from './navSection';
 import { scrollRestorationKey } from './scrollRestorationKey';
 
-const NAV_ITEMS: { to: string; label: string; icon: IconName; end?: boolean }[] = [
-  { to: paths.home(), label: 'Курс', icon: 'course', end: true },
-  { to: paths.review(), label: 'Практика', icon: 'practice' },
-  { to: paths.rules(), label: 'Правила', icon: 'rules' },
-  { to: paths.signs(), label: 'Знаки', icon: 'signs' },
-  { to: paths.exam(), label: 'Іспит', icon: 'exam' },
+const NAV_ITEMS: { section: NavSection; to: string; label: string; icon: IconName }[] = [
+  { section: 'course', to: paths.home(), label: 'Курс', icon: 'course' },
+  { section: 'practice', to: paths.review(), label: 'Практика', icon: 'practice' },
+  { section: 'rules', to: paths.rules(), label: 'Правила', icon: 'rules' },
+  { section: 'signs', to: paths.signs(), label: 'Знаки', icon: 'signs' },
+  { section: 'exam', to: paths.exam(), label: 'Іспит', icon: 'exam' },
 ];
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -94,6 +95,7 @@ export function AppLayout() {
   const focusMode = useFocusMode();
   const navigate = useNavigate();
   const storageAvailable = useProgressStore((state) => state.storageAvailable);
+  const currentSection = navSection(useLocation().pathname);
   useRouteFocus(mainRef);
   useDocumentTitle(mainRef);
   useAchievementTracking();
@@ -124,12 +126,16 @@ export function AppLayout() {
           <ul className={styles.navList}>
             {NAV_ITEMS.map((item) => (
               <li key={item.to}>
-                <NavLink to={item.to} end={item.end} className={styles.navLink}>
+                <Link
+                  to={item.to}
+                  className={styles.navLink}
+                  aria-current={item.section === currentSection ? 'page' : undefined}
+                >
                   <span className={styles.navIcon}>
                     <Icon name={item.icon} />
                   </span>
                   <span className={styles.navLabel}>{item.label}</span>
-                </NavLink>
+                </Link>
               </li>
             ))}
           </ul>

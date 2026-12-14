@@ -79,7 +79,7 @@ export function SourcesPage() {
         <div
           className={styles.tableScroll}
           role="region"
-          aria-labelledby="sources-attribution"
+          aria-label="Таблиця файлів з атрибуцією"
           tabIndex={0}
         >
           <table className={styles.table}>

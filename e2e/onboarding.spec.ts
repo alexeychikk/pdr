@@ -35,3 +35,11 @@ test('"look around first" skips the welcome for good', async ({ page }) => {
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Карта курсу' })).toBeVisible();
 });
+
+test('a deep link opens its screen without the welcome detour', async ({ page }) => {
+  await page.goto('/rules/10');
+  await expect(page.getByRole('heading', { level: 1, name: /^10\. Початок руху/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/rules\/10$/);
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/welcome$/);
+});

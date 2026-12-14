@@ -69,7 +69,8 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
 - Styles: CSS Modules per component, values only from `src/styles/tokens.css`. Read
   `docs/design-system.md` before any UI work (tokens, theming, breakpoints, accessibility).
 - Theme: `<html data-theme>` is set by the inline script in `index.html` from
-  `localStorage['pdr.theme']`; change it only via `setThemePreference` (`src/app/theme.ts`).
+  `localStorage['pdr.theme']`; read it with `useThemePreference` and change it only via
+  `setThemePreference` (`src/app/theme.ts`), which also works when storage is refused.
 - Learner progress is read and written only through the progress store (`src/progress/`), never
   via localStorage directly: read with `useProgress(selector)`, write with the actions of
   `useProgressStore` (`completeLesson`, `recordModuleTest`, `recordAnswer`, `addXp`, …). A feature
@@ -124,13 +125,15 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   content-dependent code lazily. Check the entry's `modulepreload` links in `dist/index.html` after
   such changes.
 - Unit tests sit next to the code (`*.test.ts(x)`); user journeys go to `e2e/`. Timers in e2e
-  use `page.clock`, never real waits.
+  use `page.clock`, never real waits. Browser code in specs must not need DOM types (the e2e
+  tsconfig has none): use `globalThis` or a string script.
 - Keyboard in quizzes and trainers goes through `useQuizKeys` (digits pick, Enter checks /
   continues). A control that unmounts on its own action (flip, «Далі», rating) hands focus to the
   next thing to read or press, so Tab never falls back to the top of the page.
 - Navigation: 5 items (Курс `/`, Практика `/review`, Правила, Знаки, Іспит) plus search and
   settings in the top bar; bottom bar < 768 px, rail 768–1023 px, sidebar ≥ 1024 px. Routes follow
-  `paths.ts` (the architecture's URLs), not the design ticket's draft route list.
+  `paths.ts` (the architecture's URLs), not the design ticket's draft route list. The highlighted
+  item of a nested screen comes from `app/layout/navSection.ts`; a new top-level URL goes there.
 - Questions: render with `components/Quiz` — `QuestionView` (every type, `revealed`/`locked`
   states), `CheckStep` (practice: «Перевірити» → `FeedbackPanel`), `QuizRunner` (a practice
   session over a question list). Answers are `string | string[] | boolean` and graded only by
@@ -158,7 +161,7 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   Check it in e2e with axe (`@axe-core/playwright`, WCAG 2.1 AA): `e2e/course-a11y.spec.ts`
   covers the learning screens in both themes (extend it when a screen joins the learning path),
   `e2e/practice.spec.ts` the practice and trainer screens, `e2e/exam.spec.ts` the exam and
-  mistakes screens.
+  mistakes screens, `e2e/shell.spec.ts` the shell, settings, sources and not-found screens.
 
 ## Content
 
