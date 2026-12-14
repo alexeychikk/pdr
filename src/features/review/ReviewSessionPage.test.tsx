@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { routes } from '../../app/routes';
+import { createRoutes } from '../../app/routes';
 import { createEmptyProgress } from '../../progress/schema';
 import { isDueToday } from '../../progress/srs';
 import { loadStoredProgress } from '../../progress/storage';
@@ -20,7 +20,7 @@ beforeEach(() => {
 describe('flashcard review session', () => {
   it('flips cards, records ratings and keeps them after a reload', async () => {
     const user = userEvent.setup();
-    const router = createMemoryRouter(routes, {
+    const router = createMemoryRouter(createRoutes(), {
       initialEntries: [`/review/session?deck=${GLOSSARY_DECK}`],
     });
     render(<RouterProvider router={router} />);

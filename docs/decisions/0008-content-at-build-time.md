@@ -13,7 +13,8 @@ Status: accepted (2026-12-14)
   (those texts by ref, a lazy chunk loaded with `loadCatalogTexts`).
 - Content media are always emitted as files, never inlined as data URLs.
 - The home screen renders the course map from the outline and loads the module content for the
-  dashboard after the first paint; module and lesson screens load only their own module.
+  dashboard after the first paint (since 0009 the dashboard needs no module content); module and
+  lesson screens load only their own module.
 
 ## Why
 
