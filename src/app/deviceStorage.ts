@@ -3,22 +3,27 @@ import { useSyncExternalStore } from 'react';
 type Listener = () => void;
 
 const listeners = new Map<string, Set<Listener>>();
-const fallback = new Map<string, string>();
+/** Values the browser refused to store (private mode, full quota): kept for this page's life. */
+const unsaved = new Map<string, string | null>();
 
 /** Raw value of a device-level setting (not part of the exported learner progress). */
 export function readDeviceValue(key: string): string | null {
+  if (unsaved.has(key)) return unsaved.get(key) ?? null;
   try {
     return localStorage.getItem(key);
   } catch {
-    return fallback.get(key) ?? null;
+    return null;
   }
 }
 
 /** Stores (or removes, with `null`) a device-level setting and notifies its subscribers. */
 export function writeDeviceValue(key: string, value: string | null): void {
-  if (value === null) fallback.delete(key);
-  else fallback.set(key, value);
-  persist(key, value);
+  if (persist(key, value)) unsaved.delete(key);
+  else unsaved.set(key, value);
+  notify(key);
+}
+
+function notify(key: string): void {
   listeners.get(key)?.forEach((listener) => {
     listener();
   });
@@ -39,7 +44,9 @@ function subscribe(key: string, listener: Listener): () => void {
   listeners.set(key, keyListeners);
   keyListeners.add(listener);
   const onStorage = (event: StorageEvent) => {
-    if (event.key === key || event.key === null) listener();
+    if (event.key !== key && event.key !== null) return;
+    unsaved.delete(key);
+    listener();
   };
   window.addEventListener('storage', onStorage);
   return () => {
