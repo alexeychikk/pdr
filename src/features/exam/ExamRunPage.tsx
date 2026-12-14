@@ -79,8 +79,8 @@ function ExamRunView({
     saveExamRun(next);
   };
 
-  const finish = (byTimeout: boolean) => {
-    const attempt = finishExam(run, questions, new Date(), byTimeout);
+  const finish = (finished: ExamRun, byTimeout: boolean) => {
+    const attempt = finishExam(finished, questions, new Date(), byTimeout);
     useProgressStore
       .getState()
       .update((progress, at) => recordExamAttempt(progress, attempt, questions, at));
@@ -91,7 +91,7 @@ function ExamRunView({
 
   const proceed = (next: ExamRun) => {
     if (hasTooManyMistakes(next, questions)) {
-      finish(false);
+      finish(next, false);
       return;
     }
     if (unansweredCount(next) === 0) {
@@ -256,7 +256,7 @@ function ExamRunView({
             <Button
               variant="primary"
               onClick={() => {
-                finish(true);
+                finish(run, true);
               }}
             >
               Подивитися результат
@@ -293,7 +293,7 @@ function ExamRunView({
             setDialog(undefined);
           }}
           onLeave={() => {
-            finish(false);
+            finish(run, false);
           }}
         />
       ) : dialog === 'all-answered' ? (
@@ -304,7 +304,7 @@ function ExamRunView({
             <Button
               variant="primary"
               onClick={() => {
-                finish(false);
+                finish(run, false);
               }}
             >
               Завершити

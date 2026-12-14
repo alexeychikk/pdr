@@ -149,3 +149,22 @@ test('exam: the third mistake ends the attempt and the review shows each answer'
   await page.goto('/mistakes');
   await expect(page.getByText(/3 питання у черзі/)).toBeVisible();
 });
+
+test('exam: the third mistake is recorded without immediate feedback', async ({ page }) => {
+  await page.goto('/exam');
+  await page.getByRole('button', { name: 'Почати іспит' }).click();
+  for (let mistake = 1; mistake <= 3; mistake += 1) {
+    await expect(
+      page.getByRole('heading', { name: `Питання ${String(mistake)} з 20` }),
+    ).toBeVisible();
+    await chooseAnswer(page, false);
+    await page.getByRole('button', { name: 'Відповісти' }).click();
+  }
+  await expect(page.getByRole('heading', { level: 1, name: '✕ Іспит не складено' })).toBeVisible();
+  const summaries = page.locator('details > summary');
+  for (let index = 0; index < 3; index += 1) {
+    await expect(summaries.nth(index)).toContainText('неправильно');
+  }
+  await page.goto('/mistakes');
+  await expect(page.getByText(/3 питання у черзі/)).toBeVisible();
+});
