@@ -5,6 +5,7 @@ import { Button } from '../../components/Button/Button';
 import { course } from '../../content/load';
 import { useProgress } from '../../progress/store';
 import { computeModuleStates } from '../course/moduleStatus';
+import { examCorrect } from '../stats/readiness';
 import { loadExamData } from './examData';
 import {
   attemptId,
@@ -162,7 +163,7 @@ export function ExamIntroPage() {
               <Link to={paths.examResult(attemptId(attempt))} className={styles.historyRow}>
                 <span>{formatAttemptDate(attempt.startedAt)}</span>
                 <span className={styles.score}>
-                  {attempt.questionIds.length - attempt.mistakes}/{attempt.questionIds.length}
+                  {examCorrect(attempt)}/{attempt.questionIds.length}
                 </span>
                 <span className={attempt.passed ? styles.passed : styles.failed}>
                   {attempt.passed ? '✓ Складено' : '✕ Не складено'}

@@ -11,6 +11,7 @@ import { NotFoundPage } from '../../pages/NotFoundPage';
 import { useProgress } from '../../progress/store';
 import { XP } from '../../progress/xp';
 import { moduleTitle } from '../course/courseData';
+import { examCorrect } from '../stats/readiness';
 import { formatDuration } from '../lessons/format';
 import { loadExamData } from './examData';
 import { attemptId, EXAM_MAX_MISTAKES } from './examSession';
@@ -55,7 +56,7 @@ export function ExamResultPage() {
       <div className={`${styles.hero} ${attempt.passed ? styles.heroPassed : styles.heroFailed}`}>
         <h1>{attempt.passed ? '✓ Іспит складено' : '✕ Іспит не складено'}</h1>
         <p className={styles.heroScore}>
-          {total - attempt.mistakes} / {total}
+          {examCorrect(attempt)} / {total}
         </p>
         <p>
           Помилок: {attempt.mistakes} з {EXAM_MAX_MISTAKES} допустимих

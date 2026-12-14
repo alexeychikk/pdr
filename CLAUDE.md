@@ -36,7 +36,7 @@ src/
   app/                     shell: routes.tsx (route table), paths.ts (all URLs), layout/, theme.ts
   features/<feature>/      one folder per feature (course, reader, search, lessons, review,
                            trainers, exam, mistakes, stats, settings); each exports its route pages
-  pages/                   generic pages (not found, placeholders)
+  pages/                   generic pages (not found, route errors)
   components/              shared UI: Button, Icon, Modal, Popover (sheet < 768 px), ProgressBar,
                            RichText (refs, sign/term popovers, glossary highlighting), Toast,
                            Quiz (question renderers, grading, feedback, practice runner)
@@ -104,6 +104,11 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   answer from the content JSON by it). XP amounts live in `progress/xp.ts`.
 - Focus mode (lessons, tests, exam, mistakes session): give the route `handle: { focus: true }` in
   `routes.tsx`; `AppLayout` then hides the navigation and narrows the column.
+- Motivation (ADR 0007) lives in `features/stats`: streak, daily goal, levels, exam readiness,
+  weak topics and the dashboard's next step are pure functions of the progress (`streak.ts`,
+  `level.ts`, `readiness.ts`, `topics.ts`, `nextStep.ts`); never store them. The home page `/`
+  renders `Dashboard` above the course map. Add an achievement to `ACHIEVEMENTS` with a `measure`;
+  `trackAchievements` unlocks it once and the celebration dialog shows outside focus mode.
 - The exam in progress is kept in `sessionStorage['pdr.exam.run']` (`features/exam/runStorage.ts`)
   so a reload resumes it with the same timer; only the finished attempt goes into the progress
   (`recordExamAttempt`). The exam ends at the third mistake, on timeout or when finished.
@@ -166,4 +171,4 @@ Everything lives in `src/content/data/` as JSON validated by the schemas in
 ## Decisions
 
 See `docs/decisions/`: 0001 stack, 0002 content format, 0003 learning model, 0004 progress
-storage, 0005 release without CI, 0006 rules import.
+storage, 0005 release without CI, 0006 rules import, 0007 motivation model.

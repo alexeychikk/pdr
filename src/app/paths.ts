@@ -38,6 +38,7 @@ export const paths = {
   mistakesSession: (moduleId?: string) =>
     moduleId ? `/mistakes/session?module=${encodeURIComponent(moduleId)}` : '/mistakes/session',
   stats: () => '/stats',
+  achievements: () => '/achievements',
   bookmarks: () => '/bookmarks',
   settings: () => '/settings',
   sources: () => '/sources',
