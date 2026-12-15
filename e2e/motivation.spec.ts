@@ -208,9 +208,11 @@ test('the next step follows the learner through every stage', async ({ page }) =
 });
 
 test('reaching the daily goal is announced once and shown on the dashboard', async ({ page }) => {
-  const progress = emptyProgress();
+  const today = new Date(2026, 2, 10, 12);
+  await page.clock.setFixedTime(today);
+  const progress = emptyProgress(today);
   progress.settings.dailyGoalXp = 20;
-  progress.daily[dayKey(new Date())] = activity(19);
+  progress.daily[dayKey(today)] = activity(19);
   await openWithProgress(page, '/review/session?deck=glossary', progress);
   await page.getByRole('button', { name: 'Показати відповідь' }).click();
   await page.getByRole('button', { name: '✓ Знаю' }).click();
@@ -251,7 +253,8 @@ function activeLearner(today: Date): SeedProgress {
 }
 
 test('statistics add up to the stored progress and follow reset and import', async ({ page }) => {
-  const today = new Date();
+  const today = new Date(2026, 2, 10, 12);
+  await page.clock.setFixedTime(today);
   await openWithProgress(page, '/stats', activeLearner(today));
   const tiles = page.locator('dl');
   await expect(tiles.getByText('Рівень 2')).toBeVisible();
