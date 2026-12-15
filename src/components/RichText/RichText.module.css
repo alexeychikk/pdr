@@ -76,6 +76,14 @@
   font-weight: var(--font-weight-bold);
 }
 
+.termImage {
+  width: 100%;
+  max-height: 14rem;
+  margin-bottom: var(--space-3);
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
 .popoverLinks {
   margin: var(--space-3) 0 0;
   font-size: var(--font-size-sm);

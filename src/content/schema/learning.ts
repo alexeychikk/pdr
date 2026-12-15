@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { mediaPathSchema, refOfKind, refSchema, slugSchema } from './fields';
+import { commonsImageSchema, mediaPathSchema, refOfKind, refSchema, slugSchema } from './fields';
 import { richTextSchema } from './richText';
 
 /** Learning item id: `<moduleId>.<slug>`, e.g. `basics.q-who-is-driver`. Globally unique, never reused. */
@@ -12,10 +12,11 @@ const sourceRefs = z
   .array(refSchema)
   .min(1, 'Потрібне хоча б одне посилання на пункт ПДР або знак');
 
-/** An image: either a media file with alt text or the image of a catalog entry. */
+/** An image: a media file with alt text, the image of a catalog entry or a Wikimedia Commons file. */
 export const mediaSchema = z.union([
   z.object({ src: mediaPathSchema, alt: z.string().min(1) }),
   z.object({ ref: refOfKind('sign', 'mark', 'light', 'reg') }),
+  commonsImageSchema,
 ]);
 
 export const mnemonicSchema = z.object({

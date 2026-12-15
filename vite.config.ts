@@ -18,6 +18,9 @@ const ENTRY_SHELL =
 /** Content every main page needs (the eager catalogs and the ids index): preloaded with the entry. */
 const CONTENT_INDEX = /[\\/]src[\\/]content[\\/](load|contentIndex)\.ts$/;
 
+/** Content images shown from Wikimedia Commons (ADR 0010): cached once viewed, for offline use. */
+const COMMONS_IMAGES = /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//;
+
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   build: {
@@ -76,6 +79,21 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
+        runtimeCaching: [
+          {
+            urlPattern: COMMONS_IMAGES,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'commons-images',
+              expiration: {
+                maxEntries: 300,
+                maxAgeSeconds: 90 * 24 * 60 * 60,
+                purgeOnQuotaError: true,
+              },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
       },
     }),
   ],

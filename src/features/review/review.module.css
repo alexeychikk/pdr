@@ -214,6 +214,14 @@
   object-fit: contain;
 }
 
+.cardPhoto {
+  align-self: center;
+  width: 100%;
+  max-height: 40vh;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+}
+
 .cardFront {
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-semibold);

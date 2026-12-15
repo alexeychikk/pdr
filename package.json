@@ -20,6 +20,7 @@
     "test:e2e": "playwright test",
     "content:validate": "tsx scripts/validate-content.ts",
     "content:coverage": "tsx scripts/validate-content.ts --coverage",
+    "content:check-images": "tsx scripts/check-commons-images.ts",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm content:validate && pnpm test",
     "deploy:pages": "bash scripts/deploy-pages.sh",
     "content:import-rules": "tsx scripts/import-rules.ts",

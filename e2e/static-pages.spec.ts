@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { createPagesServer } from '../scripts/pages-server';
