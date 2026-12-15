@@ -111,8 +111,8 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   (ADR 0011), so the whole app works offline seconds after the first visit, and caches viewed
   Commons images at runtime (`commons-images`, ADR 0010);
   `app/pwa/PwaStatus.tsx` shows the offline banner and the update toast (only on a page a service
-  worker serves). Toasts sit above the bottom bar and the sticky docks; one without an action lets
-  taps through. Tests alias `virtual:pwa-register/react` to `src/test/stubs/`; `e2e/pwa.spec.ts`
+  worker serves). Toasts sit above the bottom bar and the docks (`data-dock`, pinned to the
+  window bottom in focus mode); one without an action lets taps through. Tests alias `virtual:pwa-register/react` to `src/test/stubs/`; `e2e/pwa.spec.ts`
   publishes a "new deployment" into a copy of `dist/`.
 - `pnpm deploy:pages` also writes `sitemap.xml` (`SITE_URL`, derived from the remote or
   `public/CNAME`) listing `/` and every static page, and adds its `Sitemap:` line to `robots.txt`.

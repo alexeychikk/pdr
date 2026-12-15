@@ -50,6 +50,9 @@ specifications live on the design ticket, not here.
 - Fixed bars must not hide what is scrolled into view or focused: `html` reserves the bottom
   navigation with `scroll-padding-bottom` (< md); content anchors offset the sticky top bar with
   `scroll-margin-top`.
+- Action docks (the sticky «Відповісти» / «Перевірити» / «Далі» bar and the feedback panel) carry
+  `data-dock`; in focus mode the layout pins them to the bottom of the window even under a short
+  question, so toasts, which float just above the dock height, never cover their buttons.
 - Buttons: `primary` (filled), `secondary` (surface + strong border), `ghost` (text only),
   `danger` (filled danger). Sizes `sm 36px`, `md 44px`, `lg 52px` (lesson/exam CTA). Disabled:
   opacity 0.5, `cursor: not-allowed`, still focusable via `aria-disabled` when a reason tooltip

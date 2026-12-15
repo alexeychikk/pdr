@@ -39,6 +39,7 @@ export function FeedbackPanel({
       className={`${styles.feedback} ${correct ? styles.feedbackCorrect : styles.feedbackWrong}`}
       aria-live="polite"
       aria-labelledby={`${question.id}-feedback`}
+      data-dock
     >
       <h2
         id={`${question.id}-feedback`}

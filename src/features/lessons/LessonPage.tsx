@@ -230,7 +230,7 @@ function ignoreChange() {
 
 function ContentFallback({ onNext }: { onNext: () => void }) {
   return (
-    <div className={styles.dock}>
+    <div className={styles.dock} data-dock>
       <Button variant="primary" size="lg" block onClick={onNext}>
         Далі
       </Button>
@@ -285,7 +285,7 @@ function ContentStep({
         )}
         <RuleRefs refs={refs} />
       </article>
-      <div className={styles.dock}>
+      <div className={styles.dock} data-dock>
         <Button variant="primary" size="lg" block onClick={onNext}>
           Далі
         </Button>

@@ -270,6 +270,20 @@
 }
 
 .focusMode .main {
+  display: flex;
+  flex-direction: column;
   max-width: var(--size-lesson-max);
   padding-bottom: 0;
+}
+
+/* Docks (`data-dock`) sit at the bottom of the window even under a short question,
+   so the toasts above them never cover their buttons */
+.focusMode .main :global(:has([data-dock])) {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.focusMode .main :global(:has(+ [data-dock])) {
+  flex-grow: 1;
 }
