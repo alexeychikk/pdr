@@ -16,3 +16,15 @@ export function moduleItems(moduleId: string): ModuleItems {
 
 /** Ids of the glossary terms, without their definitions. */
 export const glossaryTermIds = index.glossaryTermIds;
+
+let questionModules: ReadonlyMap<string, string> | undefined;
+
+/** The module a course question belongs to; undefined for an id the content no longer has. */
+export function questionModule(questionId: string): string | undefined {
+  questionModules ??= new Map(
+    Object.entries(index.modules).flatMap(([moduleId, items]) =>
+      items.questions.map((id) => [id, moduleId] as const),
+    ),
+  );
+  return questionModules.get(questionId);
+}
