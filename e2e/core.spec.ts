@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -144,7 +144,7 @@ test('settings: sources and licenses page is reachable with the keyboard', async
   await link.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1, name: 'Джерела та ліцензії' })).toBeVisible();
-  const table = page.getByRole('table');
+  const table = page.getByRole('table', { name: 'Файли з атрибуцією' });
   await expect(table.getByRole('row')).toHaveCount(21);
   await expect(
     table.getByRole('link', { name: /UA road sign 7\.25 \(2021\)\.svg/ }),

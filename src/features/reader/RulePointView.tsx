@@ -98,17 +98,32 @@ function usePointTermHighlights(point: RulePoint) {
     const items = point.items ?? [];
     const [text, ...rest] = planTermHighlights([
       point.text,
-      ...items.map((item) => item.text),
+      ...items.flatMap((item) => [item.text, item.note?.text ?? '']),
       point.tail ?? '',
-      point.note ?? '',
+      point.note?.text ?? '',
     ]);
     return {
       text,
-      items: rest.slice(0, items.length),
-      tail: rest[items.length],
-      note: rest[items.length + 1],
+      items: items.map((_, index) => ({ text: rest[index * 2], note: rest[index * 2 + 1] })),
+      tail: rest[items.length * 2],
+      note: rest[items.length * 2 + 1],
     };
   }, [point]);
+}
+
+function PointNote({
+  note,
+  highlightTerms,
+}: {
+  note: NonNullable<RulePoint['note']>;
+  highlightTerms: ReadonlySet<string> | undefined;
+}) {
+  return (
+    <aside className={styles.note}>
+      <p className={styles.noteTitle}>{note.title}</p>
+      <RichText text={note.text} highlightTerms={highlightTerms} />
+    </aside>
+  );
 }
 
 /** One rule point with its sub-items, notes, illustrations and actions. */
@@ -141,20 +156,18 @@ export const RulePointView = memo(function RulePointView({
               <li key={item.label}>
                 <span className={styles.itemLabel}>{item.label})</span>
                 <div>
-                  <RichText text={item.text} highlightTerms={terms.items[index]} />
+                  <RichText text={item.text} highlightTerms={terms.items[index]?.text} />
                   <PointImages images={item.images} pointId={point.id} />
+                  {item.note && (
+                    <PointNote note={item.note} highlightTerms={terms.items[index]?.note} />
+                  )}
                 </div>
               </li>
             ))}
           </ul>
         )}
         {point.tail && <RichText text={point.tail} highlightTerms={terms.tail} />}
-        {point.note && (
-          <aside className={styles.note}>
-            <p className={styles.noteTitle}>Примітка</p>
-            <RichText text={point.note} highlightTerms={terms.note} />
-          </aside>
-        )}
+        {point.note && <PointNote note={point.note} highlightTerms={terms.note} />}
         {point.videos && (
           <ul className={styles.videos}>
             {point.videos.map((video) => (

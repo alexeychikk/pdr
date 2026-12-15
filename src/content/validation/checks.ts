@@ -29,9 +29,11 @@ export function buildRefIndex(bundle: ContentBundle): RefIndex {
 export function pointTexts(point: RulePoint): string[] {
   return [
     point.text,
-    ...(point.items ?? []).map((item) => item.text),
+    ...(point.items ?? []).flatMap((item) =>
+      item.note === undefined ? [item.text] : [item.text, item.note.text],
+    ),
     ...(point.tail === undefined ? [] : [point.tail]),
-    ...(point.note === undefined ? [] : [point.note]),
+    ...(point.note === undefined ? [] : [point.note.text]),
   ];
 }
 
@@ -92,9 +94,17 @@ export function checkContent(bundle: ContentBundle): ContentIssue[] {
   const checkMediaPath = (file: string, where: string, path: string) => {
     if (!bundle.mediaFiles.has(path)) error(file, `${where}: файл media/${path} не знайдено`);
   };
+  const commonsFiles = new Set(bundle.attributions.images.map((image) => image.file));
+  const usedCommonsFiles = new Set<string>();
+  const checkCommonsImage = (file: string, where: string, commons: string) => {
+    usedCommonsFiles.add(commons);
+    if (!commonsFiles.has(commons))
+      error(file, `${where}: файл Commons «${commons}» не описано в attributions.json (images)`);
+  };
   const checkMedia = (file: string, where: string, media: Media | undefined) => {
     if (!media) return;
-    if ('src' in media) checkMediaPath(file, where, media.src);
+    if ('commons' in media) checkCommonsImage(file, where, media.commons);
+    else if ('src' in media) checkMediaPath(file, where, media.src);
     else checkRef(file, where, media.ref, false);
   };
   const checkUnique = (file: string, label: string, ids: string[], seen = new Set<string>()) => {
@@ -124,10 +134,11 @@ export function checkContent(bundle: ContentBundle): ContentIssue[] {
       checkText(file, where, point.text);
       for (const item of point.items ?? []) {
         checkText(file, `${where} ${item.label})`, item.text);
+        checkText(file, `${where} ${item.label})`, item.note?.text);
         for (const path of item.images ?? []) checkMediaPath(file, `${where} ${item.label})`, path);
       }
       checkText(file, where, point.tail);
-      checkText(file, where, point.note);
+      checkText(file, where, point.note?.text);
       for (const path of point.images ?? []) checkMediaPath(file, where, path);
     }
   }
@@ -141,6 +152,7 @@ export function checkContent(bundle: ContentBundle): ContentIssue[] {
   for (const term of bundle.glossary.terms) {
     checkText(glossaryFile, `термін ${term.id}`, term.definition);
     checkRef(glossaryFile, `термін ${term.id}`, term.ref as Ref);
+    if (term.image) checkCommonsImage(glossaryFile, `термін ${term.id}`, term.image.commons);
   }
 
   const catalogs = [
@@ -196,6 +208,15 @@ export function checkContent(bundle: ContentBundle): ContentIssue[] {
       error(attributionsFile, `знак ${entry.sign}: немає в каталозі знаків`);
     if (!licenseIds.includes(entry.license))
       error(attributionsFile, `знак ${entry.sign}: невідома ліцензія ${entry.license}`);
+  }
+  checkUnique(
+    attributionsFile,
+    'файл Commons',
+    bundle.attributions.images.map((image) => image.file),
+  );
+  for (const image of bundle.attributions.images) {
+    if (!licenseIds.includes(image.license))
+      error(attributionsFile, `файл ${image.file}: ліцензії ${image.license} немає в licenses`);
   }
 
   const courseFile = CONTENT_PATHS.course;
@@ -287,6 +308,15 @@ export function checkContent(bundle: ContentBundle): ContentIssue[] {
       });
       for (const message of answerProblems(question)) error(file, `${question.id}: ${message}`);
     }
+  }
+
+  const unusedCommonsFiles = [...commonsFiles].filter((file) => !usedCommonsFiles.has(file));
+  if (unusedCommonsFiles.length) {
+    issues.push({
+      severity: 'warning',
+      file: attributionsFile,
+      message: `Файли Commons без використання в контенті: ${unusedCommonsFiles.join(', ')}`,
+    });
   }
 
   const pendingCatalog = [

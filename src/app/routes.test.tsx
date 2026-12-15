@@ -215,7 +215,9 @@ describe('routes', { timeout: TEST_TIMEOUT_MS }, () => {
       await screen.findByRole('heading', { level: 1, name: 'Джерела та ліцензії' }, TIMEOUT),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/sources');
-    const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1);
+    const rows = within(screen.getByRole('table', { name: 'Файли з атрибуцією' }))
+      .getAllByRole('row')
+      .slice(1);
     expect(rows).toHaveLength(20);
     const row = rows.find((element) => within(element).queryByRole('link', { name: /^1\.4\.1/ }));
     if (!row) throw new Error('no row for sign 1.4.1');

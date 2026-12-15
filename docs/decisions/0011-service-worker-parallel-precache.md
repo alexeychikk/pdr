@@ -1,4 +1,4 @@
-# 0010. Own service worker with parallel precaching
+# 0011. Own service worker with parallel precaching
 
 Status: accepted (2026-12-14); supersedes the `generateSW` part of ADR 0001
 

@@ -15,7 +15,7 @@ Status: accepted (2026-12-14)
 - Styling: global design tokens (`src/styles/tokens.css`) and CSS Modules per component; no CSS
   framework. Rules for tokens and theming are in `docs/design-system.md`.
 - Offline: `vite-plugin-pwa` (`registerType: 'prompt'`) precaches every built asset, including
-  content chunks and media; the service worker is our own `src/sw/sw.ts` (ADR 0010).
+  content chunks and media; the service worker is our own `src/sw/sw.ts` (ADR 0011).
 - State: progress lives in one store (see ADR 0004); other UI state stays in components or the URL.
 
 ## Why

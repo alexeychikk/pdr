@@ -20,6 +20,7 @@
     "test:e2e": "playwright test",
     "content:validate": "tsx scripts/validate-content.ts",
     "content:coverage": "tsx scripts/validate-content.ts --coverage",
+    "content:check-images": "tsx scripts/check-commons-images.ts",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm content:validate && pnpm test",
     "deploy:pages": "bash scripts/deploy-pages.sh",
     "content:import-rules": "tsx scripts/import-rules.ts",
@@ -60,7 +61,10 @@
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
     "workbox-build": "^7.4.1",
+    "workbox-cacheable-response": "^7.4.1",
+    "workbox-expiration": "^7.4.1",
     "workbox-precaching": "^7.4.1",
-    "workbox-routing": "^7.4.1"
+    "workbox-routing": "^7.4.1",
+    "workbox-strategies": "^7.4.1"
   }
 }

@@ -136,12 +136,40 @@ describe('convertSnapshot', () => {
         { label: 'б', text: 'друге:', images: ['illustrations/rule-1-1-1.png'] },
       ],
       tail: 'Після підпунктів.',
-      note: 'Текст примітки.',
+      note: { title: 'Примітка', text: 'Текст примітки.' },
     });
     expect(result.images).toEqual([
       { url: 'https://x/table.png', path: 'illustrations/rule-1-1-1.png' },
     ]);
     expect(result.sections[0]?.title).toBe('Обов’язки');
+  });
+
+  it('keeps a note between sub-items with the sub-item it follows, under its own heading', () => {
+    const { sections } = convertSnapshot(
+      snapshotOf([
+        {
+          number: 31,
+          title: 'Технічний стан',
+          points: [
+            {
+              number: '31.4.7',
+              content:
+                'Інше:\r\n\r\nа)перше.\r\n\r\n**[Примітка](http://x/doc.doc)**\r\nДо першого.\r\n\r\nб)друге.\r\n\r\n**Примітки**\r\n\r\n1. Раз.\r\n\r\n2. Два.\r\n\r\nв)третє.\r\n\r\n**Примітки**\r\n1. Наприкінці.',
+            },
+          ],
+        },
+      ]),
+    );
+    expect(sections[0]?.points[0]).toEqual({
+      id: '31.4.7',
+      text: 'Інше:',
+      items: [
+        { label: 'а', text: 'перше.', note: { title: 'Примітка', text: 'До першого.' } },
+        { label: 'б', text: 'друге.', note: { title: 'Примітки', text: '1. Раз.\n\n2. Два.' } },
+        { label: 'в', text: 'третє.' },
+      ],
+      note: { title: 'Примітки', text: '1. Наприкінці.' },
+    });
   });
 
   it('moves the terms of point 1.10 to the glossary', () => {

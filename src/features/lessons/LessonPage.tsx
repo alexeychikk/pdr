@@ -3,6 +3,7 @@ import { useLoaderData, useNavigate } from 'react-router';
 import { paths } from '../../app/paths';
 import { Button, ButtonLink } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
+import { MediaImage } from '../../components/MediaImage/MediaImage';
 import { CheckStep } from '../../components/Quiz/CheckStep';
 import { FeedbackPanel, RuleRefs } from '../../components/Quiz/FeedbackPanel';
 import { FocusHeader } from '../../components/Quiz/FocusHeader';
@@ -265,7 +266,7 @@ function ContentStep({
         <p className={styles.overline}>{STEP_OVERLINE[step.type]}</p>
         {media && (
           <figure className={styles.media}>
-            <img src={media.url} alt={media.alt} />
+            <MediaImage image={media} className={styles.mediaImage} />
           </figure>
         )}
         {step.type === 'mnemonic' ? (

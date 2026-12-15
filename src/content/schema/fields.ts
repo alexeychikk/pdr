@@ -28,3 +28,20 @@ export const catalogCodeSchema = z.string().regex(/^\d+(\.\d+)+$/, 'Очікує
 export const mediaPathSchema = z
   .string()
   .regex(/^(signs|markings|signals|illustrations)\/[0-9a-z._-]+\.(svg|png|webp|jpg)$/);
+
+/** Title of a Wikimedia Commons file without the `File:` prefix, e.g. `Road shoulder.jpg`. */
+export const commonsFileSchema = z
+  .string()
+  .regex(
+    /^[^/#?|[\]{}<>:]+\.(jpe?g|png|svg|webp|gif)$/i,
+    'Очікується назва файлу Commons без «File:», напр. Road shoulder.jpg',
+  );
+
+/**
+ * An image shown from Wikimedia Commons (ADR 0010): the file title and its alt text. Size,
+ * author and license of the file are listed once in `attributions.json` (`images`).
+ */
+export const commonsImageSchema = z.object({
+  commons: commonsFileSchema,
+  alt: z.string().min(1),
+});

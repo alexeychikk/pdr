@@ -1,3 +1,4 @@
+import { commonsImage, type ImageSource } from '../../content/commonsImages';
 import { glossary } from '../../content/glossary';
 import {
   markings,
@@ -16,8 +17,10 @@ export interface ReviewCard {
   key: string;
   prompt: string;
   front?: string;
-  media?: { url: string; alt: string };
+  media?: ImageSource;
   answerTitle?: string;
+  /** Illustration shown with the answer (a glossary term's image). */
+  answerMedia?: ImageSource;
   back: string;
   refs: Ref[];
 }
@@ -48,14 +51,18 @@ function moduleCard(card: Card): ReviewCard {
 }
 
 function glossaryCards(): ReviewCard[] {
-  return glossary.terms.map((term) => ({
-    key: `term:${term.id}`,
-    prompt: 'Що означає термін?',
-    front: `**${term.term}**`,
-    answerTitle: term.term,
-    back: term.definition,
-    refs: [`term:${term.id}`, term.ref as Ref],
-  }));
+  return glossary.terms.map((term) => {
+    const image = term.image && commonsImage(term.image.commons, term.image.alt);
+    return {
+      key: `term:${term.id}`,
+      prompt: 'Що означає термін?',
+      front: `**${term.term}**`,
+      answerTitle: term.term,
+      ...(image ? { answerMedia: image } : {}),
+      back: term.definition,
+      refs: [`term:${term.id}`, term.ref as Ref],
+    };
+  });
 }
 
 function catalogCard(
