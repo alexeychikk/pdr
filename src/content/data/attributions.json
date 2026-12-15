@@ -14,6 +14,31 @@
       "id": "cc0-1-0",
       "name": "CC0 1.0",
       "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.uk"
+    },
+    {
+      "id": "cc-by-sa-3-0",
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/deed.uk"
+    },
+    {
+      "id": "cc-by-2-0",
+      "name": "CC BY 2.0",
+      "url": "https://creativecommons.org/licenses/by/2.0/deed.uk"
+    },
+    {
+      "id": "cc-by-4-0",
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/deed.uk"
+    },
+    {
+      "id": "cc-by-sa-2-0",
+      "name": "CC BY-SA 2.0",
+      "url": "https://creativecommons.org/licenses/by-sa/2.0/deed.uk"
+    },
+    {
+      "id": "cc-by-3-0",
+      "name": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/deed.uk"
     }
   ],
   "signs": [
@@ -138,5 +163,188 @@
       "license": "cc-by-sa-4-0"
     }
   ],
-  "images": []
+  "images": [
+    {
+      "file": "Anti ice Spreading equipment in Dnipro 2.jpg",
+      "width": 1697,
+      "height": 1213,
+      "author": "Alex Blokha",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "file": "Autositz.JPG",
+      "width": 640,
+      "height": 480,
+      "author": "E seebacher",
+      "license": "cc-by-sa-3-0"
+    },
+    {
+      "file": "Bikers in Kyiv (1083194203).jpg",
+      "width": 2816,
+      "height": 2112,
+      "author": "Sergey Galyonkin",
+      "license": "cc-by-sa-2-0"
+    },
+    {
+      "file": "Bilylivka, Ukraine 14.jpg",
+      "width": 4608,
+      "height": 3456,
+      "author": "Aschroet",
+      "license": "cc0-1-0"
+    },
+    {
+      "file": "Blue folding lightweight wheelchair.jpg",
+      "width": 2272,
+      "height": 1704,
+      "author": "Arnold C (User:Buchanan-Hermit)",
+      "license": "cc-by-2-0"
+    },
+    {
+      "file": "Daytime running lamp.jpg",
+      "width": 1024,
+      "height": 768,
+      "author": "Deloreanman14 (англійська Вікіпедія)",
+      "license": "cc-by-sa-3-0"
+    },
+    {
+      "file": "Electron T19101 no.114 in Lviv, Ukraine on 9OCT19.jpg",
+      "width": 4419,
+      "height": 3373,
+      "author": "VKras",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "file": "Just Entering Ukraine.jpg",
+      "width": 4725,
+      "height": 3071,
+      "author": "Lankyrider",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "file": "MAN A10 NL222 in Lviv.jpg",
+      "width": 4660,
+      "height": 3496,
+      "author": "ElectroLAZ12",
+      "license": "cc-by-4-0"
+    },
+    {
+      "file": "Petra Kurinnoho Street, Kyiv.jpg",
+      "width": 1000,
+      "height": 750,
+      "author": "avreliy2k",
+      "license": "cc-by-sa-3-0"
+    },
+    {
+      "file": "Street in Lviv by Francisco Anzola.jpg",
+      "width": 5964,
+      "height": 3965,
+      "author": "Francisco Anzola",
+      "license": "cc-by-2-0"
+    },
+    {
+      "file": "Tram pesa Kyiv. Borschahivka.jpg",
+      "width": 1614,
+      "height": 1614,
+      "author": "Toss12",
+      "license": "cc-by-4-0"
+    },
+    {
+      "file": "Volvo FM tank truck in Kharkiv, Ukraine.jpg",
+      "width": 2953,
+      "height": 1974,
+      "author": "Glavkom NN",
+      "license": "cc-by-sa-3-0"
+    },
+    {
+      "file": "Vul. Architektora Petrova.jpg",
+      "width": 3840,
+      "height": 2592,
+      "author": "Alex Blokha",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "file": "Yellow Mercedes Sprinter route 35 in Dnipro.jpg",
+      "width": 2325,
+      "height": 1800,
+      "author": "Alex Blokha",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "file": "Zorya 03.jpg",
+      "width": 4320,
+      "height": 3240,
+      "author": "Yuriy Kvach",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "file": "Škoda Kodiaq of the National Police of Ukraine.jpg",
+      "width": 1280,
+      "height": 900,
+      "author": "Ministry of Internal Affairs of Ukraine",
+      "license": "cc-by-4-0"
+    },
+    {
+      "file": "Автодорога Київ — Одеса, с. Віта-Поштова 003.jpg",
+      "width": 1600,
+      "height": 1288,
+      "author": "Leonid Andronov",
+      "license": "cc-by-3-0"
+    },
+    {
+      "file": "Автошлях М 03.jpg",
+      "width": 1024,
+      "height": 715,
+      "author": "VLV10",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "file": "Велодоріжка на Івана Франка, Київ.jpg",
+      "width": 4624,
+      "height": 3472,
+      "author": "Юровский Александр",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "file": "Велодоріжка, вул. Алмазова, Київ.jpg",
+      "width": 4624,
+      "height": 3472,
+      "author": "Юровский Александр",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "file": "Млин Сергєєва жовтень 2020.jpg",
+      "width": 4000,
+      "height": 3000,
+      "author": "Oleksandr Mykhaylyk",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "file": "Міст через Рось у селі Шкарівка.jpg",
+      "width": 4928,
+      "height": 3264,
+      "author": "Amakuha",
+      "license": "cc-by-sa-4-0"
+    },
+    {
+      "file": "Переезд - panoramio (26).jpg",
+      "width": 3264,
+      "height": 2448,
+      "author": "Дмитрий Cкляренко",
+      "license": "cc-by-3-0"
+    },
+    {
+      "file": "Хмельницький - перехрестя вул. Соборної та Подільської.jpg",
+      "width": 4000,
+      "height": 3000,
+      "author": "Bogdan csgo",
+      "license": "cc-by-4-0"
+    },
+    {
+      "file": "Шляхопровід вулиці Будівельників.jpg",
+      "width": 1800,
+      "height": 900,
+      "author": "Artemco",
+      "license": "cc-by-sa-4-0"
+    }
+  ]
 }

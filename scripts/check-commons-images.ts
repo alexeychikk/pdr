@@ -40,7 +40,7 @@ async function getJson(params: Record<string, string>): Promise<unknown> {
     const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
     if (response.ok) return response.json();
     if (attempt === 5) throw new Error(`${url}: HTTP ${String(response.status)}`);
-    await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
+    await pause(attempt * 2000);
   }
 }
 
@@ -64,13 +64,29 @@ async function fetchInfo(files: string[]): Promise<Map<string, ImageInfoPage>> {
   return pages;
 }
 
-async function thumbnailServed(image: CommonsImageAttribution): Promise<boolean> {
-  const url = commonsThumbUrl(
-    { path: commonsUploadPath(image.file), width: image.width, height: image.height },
-    COMMONS_THUMB_WIDTHS[0],
-  );
-  const response = await fetch(url, { method: 'HEAD', headers: { 'User-Agent': USER_AGENT } });
-  return response.ok;
+function pause(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** HTTP status of every thumbnail the app requests for the image (429 is retried with a pause). */
+async function thumbnailStatuses(image: CommonsImageAttribution): Promise<number[]> {
+  const file = { path: commonsUploadPath(image.file), width: image.width, height: image.height };
+  const statuses: number[] = [];
+  for (const width of COMMONS_THUMB_WIDTHS) {
+    for (let attempt = 1; ; attempt++) {
+      const response = await fetch(commonsThumbUrl(file, width), {
+        headers: { 'User-Agent': USER_AGENT },
+      });
+      await response.arrayBuffer();
+      if (response.status !== 429 || attempt === 5) {
+        statuses.push(response.status);
+        break;
+      }
+      await pause(attempt * 5000);
+    }
+    await pause(500);
+  }
+  return statuses;
 }
 
 async function main(): Promise<void> {
@@ -96,7 +112,10 @@ async function main(): Promise<void> {
         `${image.file}: ліцензія на Commons «${license}», а в attributions.json ${image.license}`,
       );
     }
-    if (!(await thumbnailServed(image))) problems.push(`${image.file}: мініатюра недоступна`);
+    const statuses = await thumbnailStatuses(image);
+    if (statuses.some((status) => status !== 200)) {
+      problems.push(`${image.file}: мініатюри недоступні (HTTP ${statuses.join(', ')})`);
+    }
   }
   console.log(`Перевірено файлів Commons: ${String(images.length)}`);
   for (const problem of problems) console.error(`✗ ${problem}`);
