@@ -1,0 +1,1 @@
+import{r as e}from"./courseData-DOz5TCF_.js";async function t(){return{bank:await e()}}var n={page:`_page_159qj_1`,meta:`_meta_159qj_13`,group:`_group_159qj_19`,count:`_count_159qj_45`,list:`_list_159qj_54`,row:`_row_159qj_63`,prompt:`_prompt_159qj_71`,empty:`_empty_159qj_78`,emptyIcon:`_emptyIcon_159qj_95`};export{t as n,n as t};
