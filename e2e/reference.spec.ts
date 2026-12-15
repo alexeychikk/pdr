@@ -70,10 +70,13 @@ test('reader: a glossary term opens as a popover, a bottom sheet on phones', asy
   await term.click();
   await expect(dialog).toBeVisible();
   const viewport = page.viewportSize();
-  const box = await dialog.boundingBox();
-  if (testInfo.project.name === 'mobile' && viewport && box) {
-    expect(Math.round(box.y + box.height)).toBe(viewport.height);
-    expect(Math.round(box.width)).toBe(viewport.width);
+  if (testInfo.project.name === 'mobile' && viewport) {
+    await expect
+      .poll(async () => {
+        const box = await dialog.boundingBox();
+        return box && { bottom: Math.round(box.y + box.height), width: Math.round(box.width) };
+      })
+      .toEqual({ bottom: viewport.height, width: viewport.width });
   }
   await dialog.getByRole('link', { name: 'Глосарій' }).click();
   await expect(page).toHaveURL(/\/glossary#obhin$/);

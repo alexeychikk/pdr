@@ -251,6 +251,10 @@ test('exam and mistakes screens pass axe in the light and dark themes', async ({
     await expect(page.getByText(/3 питання у черзі/)).toBeVisible();
     await expectNoAxeViolations(page);
     await page.goto('/mistakes/session');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Робота над помилками' }),
+    ).toBeVisible();
+    await expect(page.locator('[data-question-id]').first()).toBeVisible();
     await expectNoAxeViolations(page);
     await page.evaluate(() => {
       localStorage.removeItem('pdr.progress');
