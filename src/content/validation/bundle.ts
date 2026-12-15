@@ -135,6 +135,7 @@ export function parseContent(
     attributions: parseSingle(attributionsSchema, CONTENT_PATHS.attributions, {
       licenses: [],
       signs: [],
+      images: [],
     }),
     mediaFiles: new Set(mediaFiles),
   };

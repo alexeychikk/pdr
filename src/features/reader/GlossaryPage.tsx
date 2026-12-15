@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { paths } from '../../app/paths';
+import { MediaImage } from '../../components/MediaImage/MediaImage';
 import { RichText } from '../../components/RichText/RichText';
+import { commonsImage } from '../../content/commonsImages';
 import { glossary } from '../../content/glossary';
 import styles from './reader.module.css';
 import { useAnchorHighlight } from '../../components/AnchorHighlight/useAnchorHighlight';
@@ -48,18 +50,24 @@ export function GlossaryPage() {
             {letter}
           </h2>
           <dl className={styles.glossaryList}>
-            {terms.map((term) => (
-              <div
-                key={term.id}
-                id={term.id}
-                className={`${styles.glossaryEntry} ${highlighted === term.id ? styles.highlighted : ''}`}
-              >
-                <dt>{term.term}</dt>
-                <dd>
-                  <RichText text={term.definition} />
-                </dd>
-              </div>
-            ))}
+            {terms.map((term) => {
+              const image = term.image && commonsImage(term.image.commons, term.image.alt);
+              return (
+                <div
+                  key={term.id}
+                  id={term.id}
+                  className={`${styles.glossaryEntry} ${highlighted === term.id ? styles.highlighted : ''}`}
+                >
+                  <dt>{term.term}</dt>
+                  <dd>
+                    <RichText text={term.definition} />
+                    {image && (
+                      <MediaImage image={image} className={styles.termImage} sizes="20rem" />
+                    )}
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
         </section>
       ))}

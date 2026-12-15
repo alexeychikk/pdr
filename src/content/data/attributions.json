@@ -1,6 +1,11 @@
 {
   "licenses": [
     {
+      "id": "public-domain",
+      "name": "Суспільне надбання",
+      "url": "https://creativecommons.org/publicdomain/mark/1.0/deed.uk"
+    },
+    {
       "id": "cc-by-sa-4-0",
       "name": "CC BY-SA 4.0",
       "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.uk"
@@ -132,5 +137,6 @@
       "author": "Government of Ukraine",
       "license": "cc-by-sa-4-0"
     }
-  ]
+  ],
+  "images": []
 }

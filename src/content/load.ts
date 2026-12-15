@@ -5,6 +5,7 @@ import trafficLightsJson from './data/catalog/traffic-lights.json';
 import catalogIndex from 'virtual:pdr-catalog-index';
 import outline from 'virtual:pdr-course-outline';
 import rulesIndex from 'virtual:pdr-rules-index';
+import { commonsImage, type ImageSource } from './commonsImages';
 import type {
   Attributions,
   CatalogText,
@@ -26,7 +27,7 @@ export const course = courseJson as unknown as Course;
 export const { signs, markings } = catalogIndex;
 export const trafficLights = trafficLightsJson as unknown as TrafficLightsCatalog;
 export const regulator = regulatorJson as unknown as RegulatorCatalog;
-export const attributions: Attributions = attributionsJson;
+export const attributions = attributionsJson as unknown as Attributions;
 
 let catalogTexts: Readonly<Record<string, CatalogText>> | undefined;
 let catalogTextsRequest: Promise<Readonly<Record<string, CatalogText>>> | undefined;
@@ -100,8 +101,9 @@ export function mediaUrl(path: string): string | undefined {
   return mediaUrls[`./data/media/${path}`];
 }
 
-/** Image URL and alt text of a learning-content media reference. */
-export function resolveMedia(media: Media): { url: string; alt: string } | undefined {
+/** Image source and alt text of a learning-content media reference. */
+export function resolveMedia(media: Media): ImageSource | undefined {
+  if ('commons' in media) return commonsImage(media.commons, media.alt);
   if ('src' in media) {
     const url = mediaUrl(media.src);
     return url ? { url, alt: media.alt } : undefined;

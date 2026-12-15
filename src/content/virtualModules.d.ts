@@ -38,3 +38,9 @@ declare module 'virtual:pdr-content-index' {
   };
   export default index;
 }
+
+declare module 'virtual:pdr-commons-images' {
+  /** Upload path (`a/ab/File_name.jpg`) and original size of every Commons image, by file title. */
+  const images: Readonly<Record<string, import('./commonsUrls').CommonsImageFile>>;
+  export default images;
+}

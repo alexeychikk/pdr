@@ -1,9 +1,11 @@
 import { paths, refHref } from '../../app/paths';
+import { commonsImage } from '../../content/commonsImages';
 import { glossary } from '../../content/glossary';
 import { markings, mediaUrl, signs } from '../../content/load';
 import type { Ref } from '../../content/schema';
 import { useCatalogText } from '../../content/useCatalogText';
 import { ContentLink } from '../ContentLink/ContentLink';
+import { MediaImage } from '../MediaImage/MediaImage';
 import { Popover } from '../Popover/Popover';
 import { RichText } from './RichText';
 import styles from './RichText.module.css';
@@ -12,9 +14,11 @@ import styles from './RichText.module.css';
 export function GlossaryTermRef({ termId, label }: { termId: string; label: string }) {
   const term = glossary.terms.find((candidate) => candidate.id === termId);
   if (!term) return <>{label}</>;
+  const image = term.image && commonsImage(term.image.commons, term.image.alt);
   return (
     <Popover trigger={label} triggerClassName={styles.term} label={`Термін «${term.term}»`}>
       <p className={styles.popoverTitle}>{term.term}</p>
+      {image && <MediaImage image={image} className={styles.termImage} sizes="22rem" />}
       <RichText text={term.definition} plainRefs />
       <p className={styles.popoverLinks}>
         <ContentLink to={paths.term(term.id)} className={styles.ref}>

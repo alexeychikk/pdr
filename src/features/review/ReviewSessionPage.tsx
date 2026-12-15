@@ -3,6 +3,7 @@ import { Link, useLoaderData, useSearchParams } from 'react-router';
 import { paths } from '../../app/paths';
 import { Button, ButtonLink } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
+import { MediaImage } from '../../components/MediaImage/MediaImage';
 import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
 import { RichText } from '../../components/RichText/RichText';
 import { RuleLinks } from '../../components/RuleLinks/RuleLinks';
@@ -51,11 +52,17 @@ function CardFace({
   return (
     <div className={styles.flashcard} data-flipped={flipped}>
       <p className={styles.overline}>{card.prompt}</p>
-      {card.media && <img className={styles.cardImage} src={card.media.url} alt={card.media.alt} />}
+      {card.media && (
+        <MediaImage
+          image={card.media}
+          className={card.media.external ? styles.cardPhoto : styles.cardImage}
+        />
+      )}
       {card.front && <RichText text={card.front} className={styles.cardFront} plainRefs />}
       {flipped ? (
         <div ref={answerRef} className={styles.cardBack} tabIndex={-1}>
           {card.answerTitle && <p className={styles.answerTitle}>{card.answerTitle}</p>}
+          {card.answerMedia && <MediaImage image={card.answerMedia} className={styles.cardPhoto} />}
           <RichText text={card.back} />
           <RuleLinks refs={card.refs} />
         </div>
