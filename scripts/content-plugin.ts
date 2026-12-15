@@ -13,6 +13,7 @@ import {
   signsCatalogSchema,
   trafficLightsCatalogSchema,
 } from '../src/content/schema';
+import { commonsUploadPath } from './commons';
 
 const VIRTUAL_PREFIX = 'virtual:pdr-';
 
@@ -69,7 +70,8 @@ function schemaFor(dataDir: string, id: string): z.ZodType | undefined {
  *   glossary term ids;
  * - `virtual:pdr-rules-index`: number, title, kind and point count of every rules section;
  * - `virtual:pdr-catalog-index`: the sign and marking catalogs without their long texts;
- * - `virtual:pdr-catalog-texts`: those texts (`description`, `explanation`) by catalog ref.
+ * - `virtual:pdr-catalog-texts`: those texts (`description`, `explanation`) by catalog ref;
+ * - `virtual:pdr-commons-images`: upload path and size of every Commons image, by file title.
  */
 export function contentPlugin(dataDir: string): Plugin {
   const modulesDir = join(dataDir, 'course', 'modules');
@@ -153,6 +155,17 @@ export function contentPlugin(dataDir: string): Plugin {
               ...signs.signs.map((sign) => [`sign:${sign.id}`, textsOf(sign)]),
               ...markings.markings.map((marking) => [`mark:${marking.id}`, textsOf(marking)]),
             ]),
+          );
+        }
+        case 'commons-images': {
+          const { images } = attributionsSchema.parse(readJson(join(dataDir, 'attributions.json')));
+          return jsonModule(
+            Object.fromEntries(
+              images.map(({ file, width, height }) => [
+                file,
+                { path: commonsUploadPath(file), width, height },
+              ]),
+            ),
           );
         }
         default:

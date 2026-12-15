@@ -201,6 +201,12 @@
   animation: pulse 1s var(--ease-standard) infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .danger {
+    animation: none;
+  }
+}
+
 .mistakeCounter {
   color: var(--color-danger);
   font-weight: var(--font-weight-semibold);

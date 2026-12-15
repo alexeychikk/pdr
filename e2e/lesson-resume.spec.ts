@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { checkPractice, completeLesson } from './quiz';
 
 const lessonPath = '/modules/basics/lessons/basics.why-rules';

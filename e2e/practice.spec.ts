@@ -1,10 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const START = new Date('2026-03-02T10:00:00');
 
+/** Lets transitions settle: a colour caught mid-transition fails contrast checks in WebKit. */
+const ANIMATIONS_FINISHED =
+  'Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => undefined)))';
+
 async function expectAccessible(page: Page) {
+  await page.evaluate(ANIMATIONS_FINISHED);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([]);
 }
@@ -96,6 +101,22 @@ test('trainers: a wrong answer returns in today’s review and leads the next qu
   await page.locator('form label').first().click();
   await page.getByRole('button', { name: 'Перевірити', exact: true }).click();
   await expect(page.getByText(missed, { exact: true }).first()).toBeVisible();
+});
+
+test('trainers: a flashing signal blinks unless reduced motion is requested', async ({ page }) => {
+  await page.goto('/trainers/traffic-light');
+  await page
+    .locator('label')
+    .filter({ hasText: /^Червоний миготливий сигнал$/ })
+    .click();
+  await expect(page.getByRole('radio', { name: 'Червоний миготливий сигнал' })).toBeChecked();
+  const image = page.locator('img[data-flashing="true"]');
+  await expect(image).toHaveCSS('animation-name', /flash/);
+  await expect(page.getByText('Сигнал миготить')).toBeVisible();
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(image).toHaveCSS('animation-name', 'none');
+  await expect(page.getByText('Сигнал миготить')).toBeVisible();
 });
 
 test('trainers: a traffic-light quiz runs on the keyboard alone', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -103,11 +103,12 @@ test('bookmarks and read marks persist; export → reset → import restores the
 });
 
 test('works offline after the first visit', async ({ page, context }) => {
-  test.setTimeout(90_000);
+  test.slow();
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Карта курсу' })).toBeVisible();
-  await page.evaluate('navigator.serviceWorker.ready.then(() => true)');
-  await page.reload();
+  await expect(page.getByText('Застосунок доступний без інтернету')).toBeVisible({
+    timeout: 60_000,
+  });
   await expect.poll(() => page.evaluate('Boolean(navigator.serviceWorker.controller)')).toBe(true);
 
   await context.setOffline(true);
@@ -123,6 +124,17 @@ test('works offline after the first visit', async ({ page, context }) => {
   await expect(
     page.getByRole('dialog', { name: /Знак 2\.1/ }).getByRole('img', { name: /Знак 2\.1/ }),
   ).toHaveJSProperty('complete', true);
+  await page.goto('/signs/2.1');
+  await expect(page.getByRole('img', { name: /Знак 2\.1/ }).first()).toHaveJSProperty(
+    'complete',
+    true,
+  );
+  await page.goto('/modules/basics/lessons/basics.why-rules');
+  await expect(page.getByText('Навіщо потрібні Правила').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Далі', exact: true })).toBeVisible();
+  await page.goto('/exam');
+  await page.getByRole('button', { name: 'Почати іспит' }).click();
+  await expect(page.getByRole('heading', { name: 'Питання 1 з 20' })).toBeVisible();
   await context.setOffline(false);
 });
 
@@ -132,7 +144,7 @@ test('settings: sources and licenses page is reachable with the keyboard', async
   await link.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1, name: 'Джерела та ліцензії' })).toBeVisible();
-  const table = page.getByRole('table');
+  const table = page.getByRole('table', { name: 'Файли з атрибуцією' });
   await expect(table.getByRole('row')).toHaveCount(21);
   await expect(
     table.getByRole('link', { name: /UA road sign 7\.25 \(2021\)\.svg/ }),

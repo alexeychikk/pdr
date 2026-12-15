@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { resolveMedia } from '../../content/load';
+import { MediaImage } from '../MediaImage/MediaImage';
 import type { Question } from '../../content/schema';
 import { RichText } from '../RichText/RichText';
 import { type Answer, optionLetter } from './grading';
@@ -53,7 +54,7 @@ export function QuestionView({
       </p>
       {media && (
         <figure className={styles.media}>
-          <img src={media.url} alt={media.alt} />
+          <MediaImage image={media} className={styles.mediaImage} />
         </figure>
       )}
       {question.situation && (

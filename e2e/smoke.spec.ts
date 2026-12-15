@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('course map loads and navigates to the rules', async ({ page }) => {
   const errors: string[] = [];

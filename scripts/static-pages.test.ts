@@ -1,7 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { describe as describeText, pageFiles, renderPage, staticPages } from './static-pages';
+import {
+  describe as describeText,
+  pageFiles,
+  renderPage,
+  renderSitemap,
+  staticPages,
+  withSitemapDirective,
+} from './static-pages';
 
 const root = join(import.meta.dirname, '..');
 const pages = staticPages(join(root, 'src', 'content', 'data'));
@@ -93,5 +100,28 @@ describe('renderPage', () => {
     expect(html).toContain(`<meta name="description" content="${escaped}" />`);
     expect(html).toContain(`<meta property="og:description" content="${escaped}" />`);
     expect(html).toContain('<div id="root"></div>');
+  });
+});
+
+describe('renderSitemap', () => {
+  it('lists the home page and every static page under the site URL', () => {
+    const xml = renderSitemap('https://example.github.io/pdr', pages);
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+    expect(locs).toHaveLength(pages.length + 1);
+    expect(locs[0]).toBe('https://example.github.io/pdr/');
+    expect(locs).toContain('https://example.github.io/pdr/rules/10');
+    expect(locs).toContain('https://example.github.io/pdr/signs/2.1');
+    expect(xml).toMatch(/^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset /);
+  });
+});
+
+describe('withSitemapDirective', () => {
+  it('points robots.txt at the sitemap under the site URL once', () => {
+    const robots = 'User-agent: *\nAllow: /\n';
+    const once = withSitemapDirective(robots, 'https://example.github.io/pdr');
+    expect(once).toBe(
+      'User-agent: *\nAllow: /\nSitemap: https://example.github.io/pdr/sitemap.xml\n',
+    );
+    expect(withSitemapDirective(once, 'https://example.github.io/pdr/')).toBe(once);
   });
 });

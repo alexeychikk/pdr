@@ -17,8 +17,10 @@ pnpm build               # typecheck + production build into dist/ (+ 404.html f
 pnpm check               # typecheck, lint, format check, content validation, unit tests
 pnpm test                # unit tests (Vitest, jsdom)
 pnpm test:e2e            # Playwright against a production preview (chromium + mobile)
+E2E_BROWSERS=all pnpm test:e2e  # also Firefox, WebKit and an iPhone (playwright install firefox webkit)
 pnpm content:validate    # schema + cross-reference checks of src/content/data
 pnpm content:coverage    # same, plus per-module coverage of rule points / signs / terms
+pnpm content:check-images  # network: every Commons image of attributions.json exists, size/license match
 pnpm content:import-rules  # re-import rules 1–35 + glossary from the source (--offline: from snapshot)
 pnpm format              # Prettier
 pnpm media:optimize      # SVGO over src/content/data/media (run after adding/editing SVGs)
@@ -37,7 +39,7 @@ src/
   features/<feature>/      one folder per feature (course, reader, search, lessons, review,
                            trainers, exam, mistakes, stats, settings); each exports its route pages
   pages/                   generic pages (not found, route errors)
-  components/              shared UI: Button, Icon, Modal, Popover (sheet < 768 px), ProgressBar,
+  components/              shared UI: Button, Icon, MediaImage, Modal, Popover (sheet < 768 px), ProgressBar,
                            RichText (refs, sign/term popovers, glossary highlighting), Toast,
                            Quiz (question renderers, grading, feedback, practice runner, useQuizKeys),
                            RuleLinks (chips of the `p:`/`sec:` refs)
@@ -104,9 +106,16 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   markings, modules, lessons) with its own title and description, so GitHub Pages answers deep
   links with 200. A new route or content kind with its own URL gets an entry there. The copies
   are written after the service worker, so they stay out of the precache.
-- PWA: `vite-plugin-pwa` (`registerType: 'prompt'`) precaches every asset, so the whole app works
-  offline after the first visit; `app/pwa/PwaStatus.tsx` shows the offline banner and the update
-  toast. Tests alias `virtual:pwa-register/react` to `src/test/stubs/`.
+- PWA: `vite-plugin-pwa` (`registerType: 'prompt'`, `injectManifest`) builds our service worker
+  `src/sw/sw.ts` (own `tsconfig.sw.json`), which precaches every asset with parallel requests
+  (ADR 0011), so the whole app works offline seconds after the first visit, and caches viewed
+  Commons images at runtime (`commons-images`, ADR 0010);
+  `app/pwa/PwaStatus.tsx` shows the offline banner and the update toast (only on a page a service
+  worker serves). Toasts sit above the bottom bar and the sticky docks; one without an action lets
+  taps through. Tests alias `virtual:pwa-register/react` to `src/test/stubs/`; `e2e/pwa.spec.ts`
+  publishes a "new deployment" into a copy of `dist/`.
+- `pnpm deploy:pages` also writes `sitemap.xml` (`SITE_URL`, derived from the remote or
+  `public/CNAME`) listing `/` and every static page, and adds its `Sitemap:` line to `robots.txt`.
 - Components and features never import JSON from `content/data` directly — use `content/load.ts`.
   Content is parsed at build time by `scripts/content-plugin.ts` (ADR 0008), so `load.ts` never
   imports the content schemas at runtime; import `parseRef` & co. from `content/schema/refs`, not
@@ -186,17 +195,17 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
 Everything lives in `src/content/data/` as JSON validated by the schemas in
 `src/content/schema/` (ADR 0002):
 
-| File                                                    | Content                                                                                        |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `rules/NN.json`                                         | one rules section (`01`…`35`), generated: points `{ id, text, items?, tail?, note?, images? }` |
-| `glossary.json`                                         | terms of point 1.10: `{ id, term, forms[], definition, ref: "p:1.10" }`                        |
-| `catalog/signs.json`                                    | sign groups 1–7 and signs `{ id: "2.1", group, name, image, description, rules[] }`            |
-| `catalog/markings.json`                                 | markings `{ id: "1.1", group: horizontal/vertical, … }`                                        |
-| `catalog/traffic-lights.json`, `catalog/regulator.json` | signals for the reader and trainers                                                            |
-| `attributions.json`                                     | sign images that are not public domain: Commons file, author, license (shown on `/sources`)    |
-| `course/course.json`                                    | module order, what each module covers, `requires`                                              |
-| `course/modules/<moduleId>.json`                        | lessons, mnemonics, cards, questions of one module                                             |
-| `media/{signs,markings,signals,illustrations}/`         | images referenced by `image` / `media.src`                                                     |
+| File                                                    | Content                                                                                                                            |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `rules/NN.json`                                         | one rules section (`01`…`35`), generated: points `{ id, text, items?, tail?, note?, images? }`                                     |
+| `glossary.json`                                         | terms of point 1.10: `{ id, term, forms[], definition, ref: "p:1.10" }`                                                            |
+| `catalog/signs.json`                                    | sign groups 1–7 and signs `{ id: "2.1", group, name, image, description, rules[] }`                                                |
+| `catalog/markings.json`                                 | markings `{ id: "1.1", group: horizontal/vertical, … }`                                                                            |
+| `catalog/traffic-lights.json`, `catalog/regulator.json` | signals for the reader and trainers                                                                                                |
+| `attributions.json`                                     | sign images that are not public domain, and every Commons illustration (`images`) with author, license, size (shown on `/sources`) |
+| `course/course.json`                                    | module order, what each module covers, `requires`                                                                                  |
+| `course/modules/<moduleId>.json`                        | lessons, mnemonics, cards, questions of one module                                                                                 |
+| `media/{signs,markings,signals,illustrations}/`         | images referenced by `image` / `media.src`                                                                                         |
 
 - **Refs** link content: `p:10.3`, `sec:10`, `sign:2.1`, `mark:1.1`, `term:<slug>`, `light:<slug>`,
   `reg:<slug>`. In text write `[пункт 10.3](p:10.3)`; `**bold**` and blank-line paragraphs are the
@@ -209,12 +218,13 @@ Everything lives in `src/content/data/` as JSON validated by the schemas in
   explanation should link the rule point.
 - Question types: `single` (`answer`), `multiple` (`answers`), `boolean` (`answer`), `order`
   (`items` in the correct order). Image questions add `media` (`{ "ref": "sign:2.1" }` or
-  `{ "src": "illustrations/x.svg", "alt": "…" }`); situational questions add `situation`.
+  `{ "src": "illustrations/x.svg", "alt": "…" }` or a Commons photo `{ "commons": "File title.jpg", "alt": "…" }`);
+  situational questions add `situation`.
   `exam: false` keeps a question out of the exam simulation.
 - `rules/NN.json` and `glossary.json` are generated by `pnpm content:import-rules` (ADR 0006) from
   the committed snapshot `scripts/rules-import/snapshot.json`; never hand-edit them — fix the
-  converter (`scripts/rules-import/convert.ts`) and re-run. Only glossary `forms` are curated: the
-  importer keeps existing forms of a term id. Add only inflections that occur verbatim in
+  converter (`scripts/rules-import/convert.ts`) and re-run. Only glossary `forms` and `image` are curated: the
+  importer keeps the existing forms and image of a term id. Add only inflections that occur verbatim in
   `rules/*.json` and are used in the term's sense (a data test checks they occur). A point is `text` (before the sub-items), `items`
   (`а)`, `б)` … with `images?` and `note?` — a note printed between sub-items), `tail` (paragraphs
   after the sub-items) and `note` (`{ title: «Примітка» | «Примітки», text }` after the last sub-item).
@@ -231,6 +241,12 @@ Everything lives in `src/content/data/` as JSON validated by the schemas in
   repealed points («Виключено…») are skipped. Signs and markings need a lesson mention only —
   the recognition trainer generates their practice from the catalogs, so don't write
   «name this sign» questions; write situational ones instead.
+- Photos (glossary term `image`, lesson/card/question `media.commons`) are shown by URL from
+  Wikimedia Commons, never committed (ADR 0010): list each file in `attributions.json` `images`
+  (size, author, free license), write a Ukrainian `alt`, render with `components/MediaImage`
+  (lazy, no referrer, placeholder when it fails), and run `pnpm content:check-images`. Selection
+  rules are in `docs/content-sources.md`. E2e specs import `test` from `e2e/fixtures.ts`, which
+  answers Commons requests locally.
 - Catalogs (`catalog/*.json`) are complete for sections 33/34 and points 8.7–8.9; sources and
   licenses of texts and images are in `docs/content-sources.md` — update it with every new image
   set. Every image that is not public domain gets an entry in `attributions.json` (the in-app
@@ -240,4 +256,5 @@ Everything lives in `src/content/data/` as JSON validated by the schemas in
 
 See `docs/decisions/`: 0001 stack, 0002 content format, 0003 learning model, 0004 progress
 storage, 0005 release without CI, 0006 rules import, 0007 motivation model, 0008 content at
-build time, 0009 entry chunk and content index.
+build time, 0009 entry chunk and content index, 0010 Commons images by URL, 0011 service worker
+with parallel precache.

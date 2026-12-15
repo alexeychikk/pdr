@@ -73,7 +73,7 @@ export function SourcesPage() {
           aria-label="Таблиця файлів з атрибуцією"
           tabIndex={0}
         >
-          <table className={styles.table}>
+          <table className={styles.table} aria-labelledby="sources-attribution">
             <thead>
               <tr>
                 <th scope="col">Знак</th>
@@ -116,6 +116,47 @@ export function SourcesPage() {
           </table>
         </div>
       </section>
+
+      {attributions.images.length > 0 && (
+        <section aria-labelledby="sources-illustrations">
+          <h2 id="sources-illustrations" className={styles.heading}>
+            Ілюстрації з Wikimedia Commons
+          </h2>
+          <p>
+            Фото й схеми до термінів і уроків показано за посиланням з Wikimedia Commons без змін, з
+            вільними ліцензіями; файли під CC BY-SA поширюються на тих самих умовах.
+          </p>
+          <div
+            className={styles.tableScroll}
+            role="region"
+            aria-label="Таблиця ілюстрацій з Wikimedia Commons"
+            tabIndex={0}
+          >
+            <table className={styles.table} aria-labelledby="sources-illustrations">
+              <thead>
+                <tr>
+                  <th scope="col">Файл на Wikimedia Commons</th>
+                  <th scope="col">Автор</th>
+                  <th scope="col">Ліцензія</th>
+                </tr>
+              </thead>
+              <tbody>
+                {attributions.images.map((image) => (
+                  <tr key={image.file}>
+                    <th scope="row">
+                      <ExternalLink href={commonsFileUrl(image.file)}>{image.file}</ExternalLink>
+                    </th>
+                    <td>{image.author}</td>
+                    <td>
+                      <LicenseLink id={image.license} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
     </section>
   );
 }

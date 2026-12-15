@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { checkPractice, chooseAnswer, currentQuestionId, questionData } from './quiz';
 
 const MINUTE = 60_000;
@@ -69,6 +69,24 @@ test('exam: the timer counts down, announces the last minutes and fails the run 
   await expect(page.getByText('Час вийшов.')).toBeVisible();
   await expect(page.getByText('Час: 20:00')).toBeVisible();
   await expect(page.getByText('Помилок: 19 з 2 допустимих')).toBeVisible();
+});
+
+test('exam: the last-minute timer keeps its danger colour but stops pulsing with reduced motion', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install();
+  await startExam(page);
+  const timer = page.getByRole('timer');
+  const normalColor = String(
+    await page.evaluate('getComputedStyle(document.querySelector("[role=timer]")).color'),
+  );
+
+  await page.clock.fastForward(19 * MINUTE + 30_000);
+  await expect(timer).toHaveText(/⏱ 00:[0-3]\d/);
+  await expect(timer).toHaveClass(/danger/);
+  await expect(timer).toHaveCSS('animation-name', 'none');
+  await expect(timer).not.toHaveCSS('color', normalColor);
 });
 
 test('exam: a fully answered run is not lost when the time runs out before «Завершити»', async ({
