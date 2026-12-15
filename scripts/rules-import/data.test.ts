@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { glossarySchema, rulesSectionSchema, type RulesSection } from '../../src/content/schema';
 import { pointTexts } from '../../src/content/validation';
-import { GLOSSARY_POINT, termForms, type Snapshot } from './convert';
+import { GLOSSARY_POINT, termForms, unusedSourceFixes, type Snapshot } from './convert';
 
 const DATA_DIR = join(import.meta.dirname, '..', '..', 'src', 'content', 'data');
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
@@ -31,6 +31,10 @@ describe('imported rules', () => {
       );
     },
   );
+
+  it('applies every source fix to the committed snapshot', () => {
+    expect(unusedSourceFixes(snapshot)).toEqual([]);
+  });
 
   it('has every term of point 1.10 in the glossary', () => {
     const source = snapshot.sections[0]?.points.find((point) => point.number === GLOSSARY_POINT);

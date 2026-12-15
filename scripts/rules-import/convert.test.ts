@@ -5,9 +5,11 @@ import {
   slugify,
   termForms,
   unusedImageTexts,
+  unusedSourceFixes,
   type Snapshot,
 } from './convert';
 import { IMAGE_TEXTS } from './image-texts';
+import { SOURCE_FIXES } from './source-fixes';
 
 const targets = {
   points: new Set(['1.1', '10.3', '33.2']),
@@ -233,6 +235,61 @@ describe('image transcriptions', () => {
       `транскрипції зображення ${otherUrl} немає в джерелі`,
     );
     expect(unusedImageTexts(snapshot).join()).not.toContain(tableUrl);
+  });
+});
+
+describe('source fixes', () => {
+  const sign = (code: string, label = code) =>
+    `{${label}|RSS_${code}|https://web.testpdr.com/storage/road-signs/small/RSS_${code.replaceAll('.', '_')}.png}`;
+  const snapshot = snapshotOf([
+    {
+      number: 33,
+      title: 'Дорожні знаки',
+      points: [
+        {
+          number: '33.2',
+          content: '**{Знаки приорітету|RSC_2}**\r\n\r\nДетальніше про {знаки приорітету|RSC_2}',
+        },
+        {
+          number: '33.5',
+          content: [
+            `На знаках можна зображувати ${sign('5.82.1')}, ${sign('5.83.1')}.`,
+            `${sign('5.82.1')}, ${sign('5.82.2', '5.82.2 «Платна дорога»')}. Інформують про оплату.`,
+            `${sign('5.83.1')}, ${sign('5.83.2', '5.83.2 «Кінець платної дороги»')}.`,
+          ].join('\r\n\r\n'),
+        },
+      ],
+    },
+  ]);
+  const [priority, informational] = convertSnapshot(snapshot).sections[0]?.points ?? [];
+
+  it('spells the heading of the priority signs correctly', () => {
+    expect(priority?.text).toBe('**Знаки пріоритету**');
+  });
+
+  it('names 5.82.1 and 5.83.1 the toll road, 5.82.2 and 5.83.2 its end', () => {
+    expect(informational?.text.split('\n\n')).toEqual([
+      'На знаках можна зображувати [5.82.1](sign:5.82.1), [5.83.1](sign:5.83.1).',
+      '[5.82.1](sign:5.82.1), [5.83.1 «Платна дорога»](sign:5.83.1). Інформують про оплату.',
+      '[5.82.2](sign:5.82.2), [5.83.2 «Кінець платної дороги»](sign:5.83.2).',
+    ]);
+  });
+
+  it('reports nothing while the source still has the errors', () => {
+    expect(unusedSourceFixes(snapshot)).toEqual([]);
+  });
+
+  it('reports a fix whose text the source no longer has', () => {
+    const corrected = snapshotOf([
+      {
+        number: 33,
+        title: 'Дорожні знаки',
+        points: [{ number: '33.2', content: 'Знаки пріоритету' }],
+      },
+    ]);
+    expect(unusedSourceFixes(corrected, SOURCE_FIXES.slice(0, 1))).toEqual([
+      '33.2: виправлення джерела не застосовано, немає «Знаки приорітету»',
+    ]);
   });
 });
 
