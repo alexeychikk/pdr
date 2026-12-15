@@ -1,3 +1,4 @@
+import { fixDaytime } from './clock';
 import { expect, test, type Page } from './fixtures';
 
 function collectErrors(page: Page): string[] {
@@ -19,6 +20,10 @@ async function answerAll(page: Page, pick: () => Promise<void>, rounds = 10) {
   }
   await expect(page.getByRole('heading', { name: 'Вікторину завершено' })).toBeVisible();
 }
+
+test.beforeEach(async ({ page }) => {
+  await fixDaytime(page);
+});
 
 test('flashcards: daily review of a deck survives a reload', async ({ page }) => {
   const errors = collectErrors(page);

@@ -1,6 +1,6 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
 import { paths } from '../../app/paths';
+import { useToday } from '../../app/useToday';
 import { ButtonLink } from '../../components/Button/Button';
 import { Icon, type IconName } from '../../components/Icon/Icon';
 import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
@@ -47,7 +47,7 @@ const TRAINERS: { to: string; title: string; subtitle: string; icon: IconName }[
 
 export function PracticePage() {
   const progress = useProgress((value) => value);
-  const [now] = useState(() => new Date());
+  const now = useToday();
   const queue = todayQueue(reviewIndex, progress, now);
   const total = queue.due.length + queue.fresh.length;
   const forecast = dueForecast(progress.srs, reviewIndex.keys, now);

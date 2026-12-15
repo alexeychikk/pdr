@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { localDayKey } from '../../progress/exportImport';
+import { localDayKey } from '../progress/exportImport';
 import { msUntilNextDay, useToday } from './useToday';
 
 describe('msUntilNextDay', () => {

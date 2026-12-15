@@ -14,7 +14,7 @@ import { moduleTopics, signGroupTopics, topicTrainingHref } from './topicSources
 import { topicAccuracies, weakTopics, type TopicAccuracy } from './topics';
 import { ButtonLink } from '../../components/Button/Button';
 import { examCorrect, examReadiness } from './readiness';
-import { useToday } from './useToday';
+import { useToday } from '../../app/useToday';
 import styles from './stats.module.css';
 
 const ACTIVITY_DAYS = 28;

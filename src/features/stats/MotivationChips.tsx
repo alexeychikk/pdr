@@ -4,7 +4,7 @@ import { useProgress } from '../../progress/store';
 import { totalXp } from './level';
 import { streakLabel } from './labels';
 import { currentStreak } from './streak';
-import { useToday } from './useToday';
+import { useToday } from '../../app/useToday';
 import styles from './stats.module.css';
 
 /** Top-bar chips: the day streak (→ statistics) and total XP (→ achievements). */

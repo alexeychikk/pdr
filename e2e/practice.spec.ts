@@ -1,8 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
+import { DAYTIME, fixDaytime } from './clock';
 import { expect, test, type Page } from './fixtures';
+import { emptyProgress, moduleIds, openWithProgress } from './progress';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const START = new Date('2026-03-02T10:00:00');
 
 async function expectAccessible(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -15,7 +16,7 @@ async function flip(page: Page) {
 }
 
 test('flashcards: a known card comes back on the day FSRS scheduled it', async ({ page }) => {
-  await page.clock.setFixedTime(START);
+  await fixDaytime(page);
   await page.goto('/review/session?deck=glossary');
   await page.getByRole('button', { name: 'Показати відповідь' }).click();
   const answer = page.locator('[data-flipped="true"]');
@@ -27,11 +28,11 @@ test('flashcards: a known card comes back on the day FSRS scheduled it', async (
   await page.getByRole('link', { name: 'Завершити повторення' }).click();
   await expect(page.getByText('На сьогодні все повторено ✓')).toBeVisible();
 
-  await page.clock.setFixedTime(new Date(START.getTime() + (days - 1) * DAY_MS));
+  await fixDaytime(page, new Date(DAYTIME.getTime() + (days - 1) * DAY_MS));
   await page.reload();
   await expect(page.getByText('На сьогодні все повторено ✓')).toBeVisible();
 
-  await page.clock.setFixedTime(new Date(START.getTime() + days * DAY_MS));
+  await fixDaytime(page, new Date(DAYTIME.getTime() + days * DAY_MS));
   await page.reload();
   await expect(page.getByText(/^1\s*до повторення$/)).toBeVisible();
   await page.getByRole('link', { name: 'Почати повторення' }).click();
@@ -41,6 +42,7 @@ test('flashcards: a known card comes back on the day FSRS scheduled it', async (
 
 test('flashcards: keyboard-only session within the daily new-card limit', async ({ page }) => {
   test.setTimeout(90_000);
+  await fixDaytime(page);
   await page.goto('/settings');
   await page
     .getByRole('group', { name: 'Нових карток на день' })
@@ -80,6 +82,7 @@ test('flashcards: keyboard-only session within the daily new-card limit', async 
 test('trainers: a wrong answer returns in today’s review and leads the next quiz', async ({
   page,
 }) => {
+  await fixDaytime(page);
   await page.goto('/review');
   await expect(page.getByText(/Картки з’являться після перших уроків/)).toBeVisible();
 
@@ -96,6 +99,36 @@ test('trainers: a wrong answer returns in today’s review and leads the next qu
   await page.locator('form label').first().click();
   await page.getByRole('button', { name: 'Перевірити', exact: true }).click();
   await expect(page.getByText(missed, { exact: true }).first()).toBeVisible();
+});
+
+test.describe('local day boundary', () => {
+  test.use({ timezoneId: 'Europe/Kyiv' });
+
+  test('today’s review counts turn to the new day at local midnight', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-06-10T20:58:00Z') });
+    const progress = emptyProgress(new Date('2026-06-10T08:00:00Z'));
+    progress.modules[moduleIds[0] ?? ''] = { startedAt: '2026-06-10T08:00:00.000Z' };
+    progress.daily['2026-06-10'] = { xp: 20, answered: 0, correct: 0, reviews: 20, newItems: 20 };
+    progress.srs['sign:2.1'] = {
+      due: '2026-06-11T06:00:00.000Z',
+      stability: 4,
+      difficulty: 5,
+      elapsedDays: 3,
+      scheduledDays: 4,
+      learningSteps: 0,
+      reps: 3,
+      lapses: 0,
+      state: 2,
+      lastReview: '2026-06-07T06:00:00.000Z',
+    };
+    await openWithProgress(page, '/review', progress);
+    await expect(page.getByText('На сьогодні все повторено ✓')).toBeVisible();
+    await expect(page.getByText(/Ліміт нових карток на сьогодні вичерпано/)).toBeVisible();
+
+    await page.clock.runFor('03:00');
+    await expect(page.getByText(/^1\s*до повторення$/)).toBeVisible();
+    await expect(page.getByText(/^20 нових на сьогодні/)).toBeVisible();
+  });
 });
 
 test('trainers: a flashing signal blinks unless reduced motion is requested', async ({ page }) => {

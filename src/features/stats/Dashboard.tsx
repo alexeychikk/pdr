@@ -17,7 +17,7 @@ import { ActivityBars, AchievementBadge, GoalRing, SectionLink, WeakTopicList } 
 import { currentStreak, dailyGoal, isStreakAtRisk, recentDays } from './streak';
 import { moduleTopics, signGroupTopics } from './topicSources';
 import { topicAccuracies, weakTopics } from './topics';
-import { useToday } from './useToday';
+import { useToday } from '../../app/useToday';
 import styles from './stats.module.css';
 
 interface DashboardProps {

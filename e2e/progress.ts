@@ -6,6 +6,7 @@ interface Day {
   answered: number;
   correct: number;
   reviews: number;
+  newItems?: number;
 }
 
 export interface SeedProgress {

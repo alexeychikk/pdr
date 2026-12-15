@@ -158,7 +158,7 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
 - Motivation (ADR 0007) lives in `features/stats`: streak, daily goal, levels, exam readiness,
   weak topics and the dashboard's next step are pure functions of the progress (`streak.ts`,
   `level.ts`, `readiness.ts`, `topics.ts`, `nextStep.ts`); never store them. Screens that show
-  today's numbers take the time from `useToday` (`features/stats/useToday.ts`), which turns to
+  today's numbers take the time from `useToday` (`app/useToday.ts`), which turns to
   the new day at local midnight while the page stays open. The home page `/`
   renders `Dashboard` above the course map. Add an achievement to `ACHIEVEMENTS` with a `measure`;
   `trackAchievements` unlocks it once and the celebration dialog shows outside focus mode.
