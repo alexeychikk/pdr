@@ -4,10 +4,10 @@ import { paths } from '../../app/paths';
 import { ExternalLink } from '../../components/ContentLink/ContentLink';
 import { Icon } from '../../components/Icon/Icon';
 import { RichText } from '../../components/RichText/RichText';
+import { RuleImages, RuleNote } from '../../components/RulePoint/RulePointParts';
 import { planTermHighlights } from '../../components/RichText/termHighlights';
 import { showToast } from '../../components/Toast/toastStore';
 import { glossary } from '../../content/glossary';
-import { mediaUrl } from '../../content/load';
 import type { RulePoint } from '../../content/schema';
 import { useProgress, useProgressStore } from '../../progress/store';
 import { absoluteUrl, pointAnchorId } from './readerData';
@@ -67,32 +67,6 @@ function PointActions({ pointId }: { pointId: string }) {
   );
 }
 
-function PointImages({
-  images,
-  pointId,
-}: {
-  images: readonly string[] | undefined;
-  pointId: string;
-}) {
-  if (!images?.length) return null;
-  return (
-    <div className={styles.pointImages}>
-      {images.map((image, index) => {
-        const url = mediaUrl(image);
-        return url ? (
-          <img
-            key={image}
-            src={url}
-            alt={`Ілюстрація ${String(index + 1)} до п. ${pointId}`}
-            loading="lazy"
-            className={styles.pointImage}
-          />
-        ) : null;
-      })}
-    </div>
-  );
-}
-
 function usePointTermHighlights(point: RulePoint) {
   return useMemo(() => {
     const items = point.items ?? [];
@@ -109,21 +83,6 @@ function usePointTermHighlights(point: RulePoint) {
       note: rest[items.length * 2 + 1],
     };
   }, [point]);
-}
-
-function PointNote({
-  note,
-  highlightTerms,
-}: {
-  note: NonNullable<RulePoint['note']>;
-  highlightTerms: ReadonlySet<string> | undefined;
-}) {
-  return (
-    <aside className={styles.note}>
-      <p className={styles.noteTitle}>{note.title}</p>
-      <RichText text={note.text} highlightTerms={highlightTerms} />
-    </aside>
-  );
 }
 
 /** One rule point with its sub-items, notes, illustrations and actions. */
@@ -149,7 +108,7 @@ export const RulePointView = memo(function RulePointView({
       </div>
       <div className={styles.pointBody}>
         <RichText text={point.text} highlightTerms={terms.text} />
-        <PointImages images={point.images} pointId={point.id} />
+        <RuleImages images={point.images} pointId={point.id} />
         {point.items && (
           <ul className={styles.items}>
             {point.items.map((item, index) => (
@@ -157,9 +116,9 @@ export const RulePointView = memo(function RulePointView({
                 <span className={styles.itemLabel}>{item.label})</span>
                 <div>
                   <RichText text={item.text} highlightTerms={terms.items[index]?.text} />
-                  <PointImages images={item.images} pointId={point.id} />
+                  <RuleImages images={item.images} pointId={point.id} />
                   {item.note && (
-                    <PointNote note={item.note} highlightTerms={terms.items[index]?.note} />
+                    <RuleNote note={item.note} highlightTerms={terms.items[index]?.note} />
                   )}
                 </div>
               </li>
@@ -167,7 +126,7 @@ export const RulePointView = memo(function RulePointView({
           </ul>
         )}
         {point.tail && <RichText text={point.tail} highlightTerms={terms.tail} />}
-        {point.note && <PointNote note={point.note} highlightTerms={terms.note} />}
+        {point.note && <RuleNote note={point.note} highlightTerms={terms.note} />}
         {point.videos && (
           <ul className={styles.videos}>
             {point.videos.map((video) => (

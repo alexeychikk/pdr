@@ -7,6 +7,7 @@ import { NewTabNote } from '../ContentLink/ContentLink';
 import { useContentLinkProps } from '../ContentLink/linkTarget';
 import { Modal } from '../Modal/Modal';
 import { RichText } from '../RichText/RichText';
+import { RuleImages, RuleNote } from '../RulePoint/RulePointParts';
 import styles from './Quiz.module.css';
 
 async function findPoint(pointId: string): Promise<RulePoint | undefined> {
@@ -74,16 +75,20 @@ export function RuleRefButton({ pointId }: { pointId: string }) {
           ) : (
             <div className={styles.pointText}>
               <RichText text={point.text} plainRefs />
+              <RuleImages images={point.images} pointId={point.id} />
               {point.items && (
                 <ul>
                   {point.items.map((item) => (
                     <li key={item.label}>
                       {item.label}) <RichText text={item.text} inline plainRefs />
+                      <RuleImages images={item.images} pointId={point.id} />
+                      {item.note && <RuleNote note={item.note} plainRefs />}
                     </li>
                   ))}
                 </ul>
               )}
               {point.tail && <RichText text={point.tail} plainRefs />}
+              {point.note && <RuleNote note={point.note} plainRefs />}
             </div>
           )}
         </Modal>
