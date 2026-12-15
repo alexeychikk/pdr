@@ -303,3 +303,35 @@ export function renderPage(template: string, page: StaticPage): string {
     `<meta property="og:description" content="${description}" />`,
   );
 }
+
+function escapeText(value: string): string {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+function siteBase(siteUrl: string): string {
+  return siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`;
+}
+
+/** `sitemap.xml` of the home page and every static page, under the published site URL. */
+export function renderSitemap(siteUrl: string, pages: StaticPage[]): string {
+  const base = siteBase(siteUrl);
+  const urls = ['/', ...pages.map((page) => page.path)].map(
+    (path) => `  <url><loc>${escapeText(new URL(path.replace(/^\//, ''), base).href)}</loc></url>`,
+  );
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urls,
+    '</urlset>',
+    '',
+  ].join('\n');
+}
+
+/** `robots.txt` that also points crawlers at the published `sitemap.xml`. */
+export function withSitemapDirective(robots: string, siteUrl: string): string {
+  const lines = robots
+    .trimEnd()
+    .split('\n')
+    .filter((line) => !/^sitemap:/i.test(line));
+  return [...lines, `Sitemap: ${new URL('sitemap.xml', siteBase(siteUrl)).href}`, ''].join('\n');
+}

@@ -20,7 +20,10 @@ export function Toaster() {
   return (
     <div className={styles.region} role="status" aria-live="polite">
       {toast && (
-        <div className={styles.toast} key={toast.id}>
+        <div
+          className={`${styles.toast} ${toast.action || toast.persistent ? styles.interactive : ''}`}
+          key={toast.id}
+        >
           <span>{toast.text}</span>
           {toast.action && (
             <button

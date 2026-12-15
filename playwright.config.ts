@@ -14,6 +14,16 @@ const onboardingSeen = {
   ],
 };
 
+/** `E2E_BROWSERS=all` also runs Firefox and WebKit (desktop and iPhone); the default is Chromium. */
+const otherBrowsers =
+  process.env.E2E_BROWSERS === 'all'
+    ? [
+        { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+        { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+        { name: 'mobile-safari', use: { ...devices['iPhone 15'] } },
+      ]
+    : [];
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -29,6 +39,7 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    ...otherBrowsers,
   ],
   webServer: {
     command: `pnpm build && pnpm preview --port ${port} --strictPort --bypass-lock`,
