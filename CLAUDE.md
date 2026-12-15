@@ -93,7 +93,8 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   are curated in `features/trainers/signals.ts` (a test keeps them complete for section 8).
 - Device preferences that are not learner progress (reader text size `pdr.readerTextSize`, last
   read point `pdr.lastReadPoint`, recent searches `pdr.recentSearches`, onboarding seen
-  `pdr.onboardingSeen`, unfinished lessons `pdr.lessonRun.<lessonId>`) go through
+  `pdr.onboardingSeen`, unfinished lessons `pdr.lessonRun.<lessonId>`, achievements awaiting their
+  celebration `pdr.pendingCelebrations`) go through
   `src/app/deviceStorage.ts` (`useDeviceValue` / `writeDeviceValue`); they are not exported with
   the progress.
 - Module lock state and percentages are derived by `features/course/moduleStatus.ts`; never store
@@ -172,7 +173,8 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   today's numbers take the time from `useToday` (`app/useToday.ts`), which turns to
   the new day at local midnight while the page stays open. The home page `/`
   renders `Dashboard` above the course map. Add an achievement to `ACHIEVEMENTS` with a `measure`;
-  `trackAchievements` unlocks it once and the celebration dialog shows outside focus mode.
+  `trackAchievements` unlocks it once and the celebration dialog shows outside focus mode; the
+  queue (`stats/celebrations.ts`) survives reloads until the dialog is closed.
 - Onboarding (`features/onboarding`): the loader of `/` (`welcomeRedirect`, lazy apart from the
   course map) redirects to `/welcome` while the progress
   holds no learning activity and `pdr.onboardingSeen` is unset; the welcome screen sets it on
