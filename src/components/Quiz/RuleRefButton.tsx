@@ -3,6 +3,8 @@ import { paths } from '../../app/paths';
 import { loadSection } from '../../content/load';
 import type { RulePoint } from '../../content/schema';
 import { ButtonLink, Button } from '../Button/Button';
+import { NewTabNote } from '../ContentLink/ContentLink';
+import { useContentLinkProps } from '../ContentLink/linkTarget';
 import { Modal } from '../Modal/Modal';
 import { RichText } from '../RichText/RichText';
 import styles from './Quiz.module.css';
@@ -25,6 +27,7 @@ async function findPoint(pointId: string): Promise<RulePoint | undefined> {
 export function RuleRefButton({ pointId }: { pointId: string }) {
   const [open, setOpen] = useState(false);
   const [point, setPoint] = useState<RulePoint | null>();
+  const linkProps = useContentLinkProps();
   return (
     <>
       <button
@@ -49,8 +52,9 @@ export function RuleRefButton({ pointId }: { pointId: string }) {
           }}
           actions={
             <>
-              <ButtonLink variant="secondary" to={paths.rulePoint(pointId)}>
+              <ButtonLink variant="secondary" to={paths.rulePoint(pointId)} {...linkProps}>
                 Відкрити в правилах
+                {linkProps.target && <NewTabNote />}
               </ButtonLink>
               <Button
                 variant="primary"

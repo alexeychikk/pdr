@@ -1,8 +1,8 @@
 import { Fragment, useMemo, type ReactNode } from 'react';
-import { Link } from 'react-router';
 import { refHref } from '../../app/paths';
 import { parseRichText, type RichTextInline } from '../../content/richText';
 import { parseRef } from '../../content/schema/refs';
+import { ContentLink } from '../ContentLink/ContentLink';
 import { splitByTerms } from './glossaryMatcher';
 import { CatalogRef, GlossaryTermRef } from './RefPopovers';
 import styles from './RichText.module.css';
@@ -85,9 +85,9 @@ function renderInline(
         return <GlossaryTermRef termId={id} label={token.text} />;
       }
       return (
-        <Link to={refHref(token.ref)} className={styles.ref}>
+        <ContentLink to={refHref(token.ref)} className={styles.ref}>
           {token.text}
-        </Link>
+        </ContentLink>
       );
     }
   }

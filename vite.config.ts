@@ -13,7 +13,7 @@ import { preloadChunksPlugin } from './scripts/preload-plugin';
 const ENTRY_VENDOR =
   /node_modules[\\/]\.pnpm[\\/](react|react-dom|scheduler|react-router|zustand|ts-fsrs|workbox-window)@|node_modules[\\/]\.pnpm[\\/]zod@[^\\/]+[\\/]node_modules[\\/]zod[\\/](v4[\\/](core|mini)|mini)[\\/]/;
 const ENTRY_SHELL =
-  /[\\/]src[\\/](progress|components[\\/](Button|Icon|Modal|Toast)|features[\\/]stats[\\/](achievements|celebrations|labels|level|streak))[\\/.]/;
+  /[\\/]src[\\/](progress|components[\\/](Button|ContentLink|Icon|Modal|Toast)|features[\\/]stats[\\/](achievements|celebrations|labels|level|streak))[\\/.]/;
 
 /** Content every main page needs (the eager catalogs and the ids index): preloaded with the entry. */
 const CONTENT_INDEX = /[\\/]src[\\/]content[\\/](load|contentIndex)\.ts$/;

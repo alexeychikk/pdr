@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { paths } from '../../app/paths';
+import { ExternalLink } from '../../components/ContentLink/ContentLink';
 import { attributions, mediaUrl, signs } from '../../content/load';
 import { commonsFileUrl } from '../../content/schema';
 import styles from './sources.module.css';
@@ -8,15 +8,6 @@ import styles from './sources.module.css';
 const RULES_SOURCE_URL = 'https://pdr.infotech.gov.ua/theory/rules/1';
 const COMMONS_SIGNS_URL = 'https://commons.wikimedia.org/wiki/Category:SVG_road_signs_in_Ukraine';
 const TEAM_DRAWN_SIGNS = ['5.66', '7.30'];
-
-function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a href={href} target="_blank" rel="noreferrer">
-      {children}
-      <span className={styles.visuallyHidden}> (відкривається в новій вкладці)</span>
-    </a>
-  );
-}
 
 function LicenseLink({ id }: { id: string }) {
   const license = attributions.licenses.find((entry) => entry.id === id);

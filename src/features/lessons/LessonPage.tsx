@@ -2,26 +2,33 @@ import { useEffect, useRef, useState } from 'react';
 import { useLoaderData, useNavigate } from 'react-router';
 import { paths } from '../../app/paths';
 import { Button, ButtonLink } from '../../components/Button/Button';
+import { Icon } from '../../components/Icon/Icon';
 import { CheckStep } from '../../components/Quiz/CheckStep';
-import { ExitConfirm } from '../../components/Quiz/ExitConfirm';
-import { RuleRefs } from '../../components/Quiz/FeedbackPanel';
+import { FeedbackPanel, RuleRefs } from '../../components/Quiz/FeedbackPanel';
 import { FocusHeader } from '../../components/Quiz/FocusHeader';
+import type { Answer } from '../../components/Quiz/grading';
+import { QuestionView } from '../../components/Quiz/QuestionView';
 import { useQuizKeys } from '../../components/Quiz/useQuizKeys';
 import { RichText } from '../../components/RichText/RichText';
 import { planTermHighlights } from '../../components/RichText/termHighlights';
 import { course, resolveMedia } from '../../content/load';
-import type { LessonStep, ModuleContent } from '../../content/schema';
+import type { LessonStep, ModuleContent, Question } from '../../content/schema';
 import { useProgressStore } from '../../progress/store';
 import { XP } from '../../progress/xp';
 import { computeModuleStates } from '../course/moduleStatus';
 import { loadLessonRoute, questionById } from './lessonData';
+import { readLessonRun, saveLessonRun } from './lessonRunStorage';
 import {
   advanceLesson,
   answerCheck,
+  canStepBack,
+  currentAnswer,
   currentItem,
   isLessonFinished,
   lessonAccuracy,
   startLesson,
+  stepBack,
+  type LessonAnswer,
   type LessonSession,
 } from './lessonSession';
 import styles from './lessons.module.css';
@@ -50,31 +57,39 @@ function LessonRun(data: LessonData) {
   const { module, content, lesson, lessonIndex } = data;
   const navigate = useNavigate();
   const [locked] = useState(() => isLessonLocked(data));
-  const [session, setSession] = useState(() => startLesson(lesson));
-  const [startedAt] = useState(() => Date.now());
-  const [confirmExit, setConfirmExit] = useState(false);
+  const [session, setSession] = useState(() => readLessonRun(lesson) ?? startLesson(lesson));
+  const stepRef = useRef<HTMLDivElement>(null);
   const recordAnswer = useProgressStore((state) => state.recordAnswer);
   const addXp = useProgressStore((state) => state.addXp);
   const finished = isLessonFinished(session);
   const item = currentItem(session);
 
+  useEffect(() => {
+    if (!locked) saveLessonRun(lesson, session);
+  }, [lesson, locked, session]);
+
   const exit = () => {
-    if (session.position === 0 || finished) void navigate(paths.module(module.id));
-    else setConfirmExit(true);
+    void navigate(paths.module(module.id));
+  };
+  const next = () => {
+    setSession(advanceLesson);
+  };
+  const back = () => {
+    if (session.position === 1) stepRef.current?.focus();
+    setSession(stepBack);
   };
 
   if (locked) return <LockedLesson moduleId={module.id} />;
-  if (finished) {
-    return <LessonComplete data={data} session={session} startedAt={startedAt} />;
-  }
+  if (finished) return <LessonComplete data={data} session={session} />;
   if (!item) return null;
 
   const total = session.items.length;
+  const answered = currentAnswer(session);
   return (
     <section className={styles.session}>
       <FocusHeader
         title={lesson.title}
-        progress={(session.position / total) * 100}
+        progress={(session.furthest / total) * 100}
         progressLabel="Прогрес уроку"
         onExit={exit}
         exitLabel="Вийти з уроку"
@@ -83,48 +98,42 @@ function LessonRun(data: LessonData) {
           {session.position + 1}/{total}
         </span>
       </FocusHeader>
-      {item.step.type === 'check' ? (
-        <CheckItem
-          key={session.position}
-          content={content}
-          questionId={item.step.question}
-          retry={item.retry}
-          onAnswered={(questionId, correct) => {
-            recordAnswer(questionId, correct);
-            setSession((current) => answerCheck(current, correct));
-            if (!correct) return 0;
-            addXp(XP.correctAnswer);
-            return XP.correctAnswer;
-          }}
-          onContinue={() => {
-            setSession(advanceLesson);
-          }}
-          onExit={exit}
-        />
-      ) : (
-        <ContentStep
-          key={session.position}
-          step={item.step}
-          content={content}
-          onNext={() => {
-            setSession(advanceLesson);
-          }}
-          onExit={exit}
-        />
-      )}
-      {confirmExit && (
-        <ExitConfirm
-          title="Вийти з уроку?"
-          text="Прогрес цього уроку не збережеться."
-          stayLabel="Продовжити урок"
-          onStay={() => {
-            setConfirmExit(false);
-          }}
-          onLeave={() => {
-            void navigate(paths.module(module.id));
-          }}
-        />
-      )}
+      <div ref={stepRef} tabIndex={-1} className={styles.stepFrame}>
+        {canStepBack(session) && (
+          <div className={styles.stepNav}>
+            <Button variant="ghost" size="sm" onClick={back} aria-label="Назад: попередній крок">
+              <Icon name="chevronLeft" size={18} />
+              Назад
+            </Button>
+          </div>
+        )}
+        {item.step.type === 'check' ? (
+          <CheckItem
+            key={session.position}
+            content={content}
+            questionId={item.step.question}
+            retry={item.retry}
+            answered={answered}
+            onAnswered={(questionId, correct, answer) => {
+              recordAnswer(questionId, correct);
+              setSession((current) => answerCheck(current, correct, answer));
+              if (!correct) return 0;
+              addXp(XP.correctAnswer);
+              return XP.correctAnswer;
+            }}
+            onContinue={next}
+            onExit={exit}
+          />
+        ) : (
+          <ContentStep
+            key={session.position}
+            step={item.step}
+            content={content}
+            onNext={next}
+            onExit={exit}
+          />
+        )}
+      </div>
       <p className={styles.visuallyHidden}>
         Урок {lessonIndex + 1} модуля «{module.title}»
       </p>
@@ -136,6 +145,7 @@ function CheckItem({
   content,
   questionId,
   retry,
+  answered,
   onAnswered,
   onContinue,
   onExit,
@@ -143,23 +153,78 @@ function CheckItem({
   content: ModuleContent;
   questionId: string;
   retry: boolean;
-  onAnswered: (questionId: string, correct: boolean) => number;
+  /** The answer given earlier: the check is shown answered, it cannot be answered again. */
+  answered: LessonAnswer | undefined;
+  onAnswered: (questionId: string, correct: boolean, answer: Answer) => number;
   onContinue: () => void;
   onExit: () => void;
 }) {
+  const [revisited] = useState(answered);
   const question = questionById(content, questionId);
+  const positionLabel = retry ? 'Повторна спроба' : 'Перевірка';
   if (!question) {
     return <ContentFallback onNext={onContinue} />;
+  }
+  if (revisited) {
+    return (
+      <AnsweredCheck
+        question={question}
+        answered={revisited}
+        positionLabel={positionLabel}
+        onContinue={onContinue}
+        onExit={onExit}
+      />
+    );
   }
   return (
     <CheckStep
       question={question}
-      onAnswered={(correct) => onAnswered(question.id, correct)}
+      onAnswered={(correct, answer) => onAnswered(question.id, correct, answer)}
       onContinue={onContinue}
       onExit={onExit}
-      positionLabel={retry ? 'Повторна спроба' : 'Перевірка'}
+      positionLabel={positionLabel}
     />
   );
+}
+
+function AnsweredCheck({
+  question,
+  answered,
+  positionLabel,
+  onContinue,
+  onExit,
+}: {
+  question: Question;
+  answered: LessonAnswer;
+  positionLabel: string;
+  onContinue: () => void;
+  onExit: () => void;
+}) {
+  useQuizKeys({ onPrimary: onContinue, onEscape: onExit });
+  return (
+    <>
+      <QuestionView
+        question={question}
+        value={answered.answer}
+        onChange={ignoreChange}
+        revealed
+        locked
+        positionLabel={positionLabel}
+      />
+      <FeedbackPanel
+        question={question}
+        answer={answered.answer}
+        correct={answered.correct}
+        continueLabel="Далі"
+        onContinue={onContinue}
+        autoFocus={false}
+      />
+    </>
+  );
+}
+
+function ignoreChange() {
+  return undefined;
 }
 
 function ContentFallback({ onNext }: { onNext: () => void }) {
@@ -228,16 +293,8 @@ function ContentStep({
   );
 }
 
-function LessonComplete({
-  data,
-  session,
-  startedAt,
-}: {
-  data: LessonData;
-  session: LessonSession;
-  startedAt: number;
-}) {
-  const [seconds] = useState(() => Math.round((Date.now() - startedAt) / 1000));
+function LessonComplete({ data, session }: { data: LessonData; session: LessonSession }) {
+  const [seconds] = useState(() => Math.round((Date.now() - session.startedAt) / 1000));
   const { module, content, lesson, lessonIndex } = data;
   const completeLesson = useProgressStore((state) => state.completeLesson);
   const addXp = useProgressStore((state) => state.addXp);

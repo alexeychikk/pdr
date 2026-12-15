@@ -1,6 +1,6 @@
-import { Link } from 'react-router';
 import { refHref } from '../../app/paths';
 import { parseRef, type Ref } from '../../content/schema/refs';
+import { ContentLink } from '../ContentLink/ContentLink';
 import styles from './RuleLinks.module.css';
 
 /** Chips linking the rule points and sections among `refs` («п. 8.7», «розділ 8»). */
@@ -12,9 +12,9 @@ export function RuleLinks({ refs }: { refs: readonly Ref[] }) {
       {rules.map((ref) => {
         const { kind, id } = parseRef(ref);
         return (
-          <Link key={ref} to={refHref(ref)} className={styles.chip}>
+          <ContentLink key={ref} to={refHref(ref)} className={styles.chip}>
             {kind === 'sec' ? `розділ ${id}` : `п. ${id}`}
-          </Link>
+          </ContentLink>
         );
       })}
     </p>

@@ -1,10 +1,12 @@
-import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router';
+import { Link, useLoaderData, useNavigate, type LoaderFunctionArgs } from 'react-router';
 import { paths } from '../../app/paths';
-import { ButtonLink } from '../../components/Button/Button';
+import { Button, ButtonLink } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
 import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
 import { course, loadModuleContent } from '../../content/load';
+import type { Lesson } from '../../content/schema';
 import { useProgress } from '../../progress/store';
+import { clearLessonRun, useLessonRun } from '../lessons/lessonRunStorage';
 import { moduleDeckId } from '../review/reviewIndex';
 import { lessonIndex, moduleNumber } from './courseData';
 import styles from './course.module.css';
@@ -88,35 +90,15 @@ export function ModulePage() {
         <ol className={styles.lessons}>
           {lessonList.map((lesson, index) => {
             const done = completedLessons[lesson.id] !== undefined;
-            const open = !locked && (done || index === firstOpenIndex);
-            const minutes = Math.max(1, Math.round((lesson.steps.length * SECONDS_PER_STEP) / 60));
-            const marker = done ? (
-              <Icon name="check" size={18} />
-            ) : open ? (
-              index + 1
-            ) : (
-              <Icon name="lock" size={16} />
-            );
-            const label = done ? 'Пройдено' : open ? 'Доступно' : 'Заблоковано';
             return (
-              <li key={lesson.id} className={styles.lessonRow}>
-                <span
-                  className={`${styles.lessonMarker} ${done ? styles.lessonDone : open ? '' : styles.lessonLocked}`}
-                  aria-hidden="true"
-                >
-                  {marker}
-                </span>
-                <span className={styles.lessonText}>
-                  {open ? (
-                    <Link to={paths.lesson(moduleId, lesson.id)}>{lesson.title}</Link>
-                  ) : (
-                    <span>{lesson.title}</span>
-                  )}
-                  <span className={styles.meta}>
-                    {label} · ~{minutes} хв
-                  </span>
-                </span>
-              </li>
+              <LessonRow
+                key={lesson.id}
+                moduleId={moduleId}
+                lesson={lesson}
+                number={index + 1}
+                done={done}
+                open={!locked && (done || index === firstOpenIndex)}
+              />
             );
           })}
         </ol>
@@ -152,6 +134,68 @@ export function ModulePage() {
         )}
       </ul>
     </section>
+  );
+}
+
+function LessonRow({
+  moduleId,
+  lesson,
+  number,
+  done,
+  open,
+}: {
+  moduleId: string;
+  lesson: Lesson;
+  number: number;
+  done: boolean;
+  open: boolean;
+}) {
+  const navigate = useNavigate();
+  const run = useLessonRun(lesson);
+  const resumable = open && run !== undefined;
+  const minutes = Math.max(1, Math.round((lesson.steps.length * SECONDS_PER_STEP) / 60));
+  const marker = done ? (
+    <Icon name="check" size={18} />
+  ) : open ? (
+    number
+  ) : (
+    <Icon name="lock" size={16} />
+  );
+  const label = resumable ? 'У процесі' : done ? 'Пройдено' : open ? 'Доступно' : 'Заблоковано';
+  const href = paths.lesson(moduleId, lesson.id);
+  return (
+    <li className={styles.lessonRow}>
+      <span
+        className={`${styles.lessonMarker} ${done ? styles.lessonDone : open ? '' : styles.lessonLocked}`}
+        aria-hidden="true"
+      >
+        {marker}
+      </span>
+      <span className={styles.lessonText}>
+        {open ? <Link to={href}>{lesson.title}</Link> : <span>{lesson.title}</span>}
+        <span className={styles.meta}>
+          {label} · ~{minutes} хв
+        </span>
+        {resumable && (
+          <span className={styles.cardActions}>
+            <ButtonLink variant="primary" size="sm" to={href}>
+              Продовжити (крок {run.position + 1} з {run.items.length})
+            </ButtonLink>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label={`Почати спочатку: ${lesson.title}`}
+              onClick={() => {
+                clearLessonRun(lesson.id);
+                void navigate(href);
+              }}
+            >
+              Почати спочатку
+            </Button>
+          </span>
+        )}
+      </span>
+    </li>
   );
 }
 
