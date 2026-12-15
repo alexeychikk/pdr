@@ -12,6 +12,18 @@ const section: RulesSection = {
     { id: '10.1', text: 'Перед початком руху водій повинен переконатися, що це безпечно.' },
     { id: '10.3', text: 'У разі перестроювання водій повинен дати дорогу [знак 2.1](sign:2.1).' },
     { id: '10.4', text: 'З’їжджаючи з дороги, водій дає дорогу велосипедистам.' },
+    {
+      id: '10.5',
+      text: 'Заборонено:',
+      items: [
+        {
+          label: 'а',
+          text: 'розвертатися.',
+          note: { title: 'Примітка', text: 'Крім тролейбусів.' },
+        },
+      ],
+      note: { title: 'Примітки', text: 'Крім трамваїв.' },
+    },
   ],
 };
 
@@ -45,6 +57,11 @@ const sources: SearchSources = {
 const engine = createSearchEngine(sources);
 
 describe('search', () => {
+  it('finds the notes of a point and of its sub-items', () => {
+    expect(search(engine, 'тролейбусів').point.map((hit) => hit.document.id)).toEqual(['p:10.5']);
+    expect(search(engine, 'трамваїв').point.map((hit) => hit.document.id)).toEqual(['p:10.5']);
+  });
+
   it('finds rule points, signs and terms by words with prefixes', () => {
     const results = search(engine, 'перестроюв');
     expect(results.point.map((hit) => hit.document.id)).toEqual(['p:10.3']);

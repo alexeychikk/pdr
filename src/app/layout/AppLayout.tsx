@@ -35,7 +35,10 @@ function isTypingTarget(target: EventTarget | null): boolean {
   );
 }
 
-/** Moves focus to the screen heading after client-side navigation (not on first load). */
+/**
+ * Moves focus to the screen heading after client-side navigation (not on first load), unless the
+ * screen has already focused one of its fields (the search input).
+ */
 function useRouteFocus(main: React.RefObject<HTMLElement | null>) {
   const { pathname } = useLocation();
   const first = useRef(true);
@@ -44,6 +47,8 @@ function useRouteFocus(main: React.RefObject<HTMLElement | null>) {
       first.current = false;
       return;
     }
+    const active = document.activeElement;
+    if (isTypingTarget(active) && main.current?.contains(active)) return;
     const heading = main.current?.querySelector('h1');
     const target = heading ?? main.current;
     if (!target) return;
