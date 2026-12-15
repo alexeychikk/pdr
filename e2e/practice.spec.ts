@@ -98,6 +98,22 @@ test('trainers: a wrong answer returns in today’s review and leads the next qu
   await expect(page.getByText(missed, { exact: true }).first()).toBeVisible();
 });
 
+test('trainers: a flashing signal blinks unless reduced motion is requested', async ({ page }) => {
+  await page.goto('/trainers/traffic-light');
+  await page
+    .locator('label')
+    .filter({ hasText: /^Червоний миготливий сигнал$/ })
+    .click();
+  await expect(page.getByRole('radio', { name: 'Червоний миготливий сигнал' })).toBeChecked();
+  const image = page.locator('img[data-flashing="true"]');
+  await expect(image).toHaveCSS('animation-name', /flash/);
+  await expect(page.getByText('Сигнал миготить')).toBeVisible();
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(image).toHaveCSS('animation-name', 'none');
+  await expect(page.getByText('Сигнал миготить')).toBeVisible();
+});
+
 test('trainers: a traffic-light quiz runs on the keyboard alone', async ({ page }) => {
   test.setTimeout(90_000);
   await page.addInitScript(() => {
