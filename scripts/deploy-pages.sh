@@ -18,6 +18,15 @@ else
   default_base="/${repo_name}/"
 fi
 export BASE_PATH="${BASE_PATH:-$default_base}"
+
+# The published URL, for sitemap.xml: the custom domain, or https://<owner>.github.io/<repo>/.
+if [[ -f public/CNAME ]]; then
+  default_site_url="https://$(tr -d '[:space:]' < public/CNAME)${BASE_PATH}"
+else
+  owner="$(git remote get-url origin | sed -E 's#^.*github\.com[:/]([^/]+)/.*$#\1#')"
+  default_site_url="https://${owner,,}.github.io${BASE_PATH}"
+fi
+export SITE_URL="${SITE_URL:-$default_site_url}"
 source_rev="$(git rev-parse --short HEAD)"
 
 pnpm check

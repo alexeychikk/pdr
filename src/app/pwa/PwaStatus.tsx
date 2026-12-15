@@ -33,11 +33,16 @@ function useOfflineBanner(): boolean {
   return visible;
 }
 
+/** Only a page a service worker serves can run an older build that an update would replace. */
+function servedByServiceWorker(): boolean {
+  return 'serviceWorker' in navigator && navigator.serviceWorker.controller !== null;
+}
+
 /** Service-worker lifecycle (offline ready, update available) and the offline banner. */
 export function PwaStatus() {
   const {
     offlineReady: [offlineReady],
-    needRefresh: [needRefresh],
+    needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
   } = useRegisterSW();
   const showOffline = useOfflineBanner();
@@ -48,6 +53,10 @@ export function PwaStatus() {
 
   useEffect(() => {
     if (!needRefresh) return;
+    if (!servedByServiceWorker()) {
+      setNeedRefresh(false);
+      return;
+    }
     showToast('Доступна нова версія', {
       persistent: true,
       action: {
@@ -57,7 +66,7 @@ export function PwaStatus() {
         },
       },
     });
-  }, [needRefresh, updateServiceWorker]);
+  }, [needRefresh, setNeedRefresh, updateServiceWorker]);
 
   if (!showOffline) return null;
   return (

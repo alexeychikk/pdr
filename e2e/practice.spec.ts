@@ -4,7 +4,12 @@ import { expect, test, type Page } from '@playwright/test';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const START = new Date('2026-03-02T10:00:00');
 
+/** Lets transitions settle: a colour caught mid-transition fails contrast checks in WebKit. */
+const ANIMATIONS_FINISHED =
+  'Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => undefined)))';
+
 async function expectAccessible(page: Page) {
+  await page.evaluate(ANIMATIONS_FINISHED);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([]);
 }

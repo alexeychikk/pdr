@@ -103,7 +103,6 @@ test('bookmarks and read marks persist; export → reset → import restores the
 });
 
 test('works offline after the first visit', async ({ page, context }) => {
-  test.setTimeout(90_000);
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Карта курсу' })).toBeVisible();
   await page.evaluate('navigator.serviceWorker.ready.then(() => true)');
@@ -123,6 +122,17 @@ test('works offline after the first visit', async ({ page, context }) => {
   await expect(
     page.getByRole('dialog', { name: /Знак 2\.1/ }).getByRole('img', { name: /Знак 2\.1/ }),
   ).toHaveJSProperty('complete', true);
+  await page.goto('/signs/2.1');
+  await expect(page.getByRole('img', { name: /Знак 2\.1/ }).first()).toHaveJSProperty(
+    'complete',
+    true,
+  );
+  await page.goto('/modules/basics/lessons/basics.why-rules');
+  await expect(page.getByText('Навіщо потрібні Правила').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Далі', exact: true })).toBeVisible();
+  await page.goto('/exam');
+  await page.getByRole('button', { name: 'Почати іспит' }).click();
+  await expect(page.getByRole('heading', { name: 'Питання 1 з 20' })).toBeVisible();
   await context.setOffline(false);
 });
 
