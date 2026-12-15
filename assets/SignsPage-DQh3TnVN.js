@@ -1,1 +1,0 @@
-import{t as e}from"./CatalogBrowser-TNc7SKu2.js";import{Pr as t}from"./vendor-weJzAiw9.js";var n=t();function r(){return(0,n.jsx)(e,{kind:`sign`})}export{r as Component,r as SignsPage};
