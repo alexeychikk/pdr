@@ -1,1 +1,0 @@
-import{n as e,r as t}from"./courseData-DowvrmT0.js";async function n(){let[n,{lessons:r}]=await Promise.all([t(),e()]);return{bank:n,questions:new Map([...n].map(([e,t])=>[e,t.question])),lessons:r}}export{n as t};
