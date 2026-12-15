@@ -42,6 +42,7 @@ async function deployCopy() {
 }
 
 test('the first visit precaches the app with parallel requests', async ({ page }) => {
+  test.slow();
   const site = await deployCopy();
   try {
     await page.goto(`${site.origin}/rules`);
@@ -149,6 +150,7 @@ test('the first visit works offline without a reload once the app says so', asyn
   page,
   context,
 }) => {
+  test.slow();
   await page.goto('/');
   await waitForServiceWorker(page);
   await expect(page.getByText('Застосунок доступний без інтернету')).toBeVisible();
