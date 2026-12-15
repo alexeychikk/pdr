@@ -75,7 +75,11 @@ test('a new deployment offers an update that keeps progress and the exam in prog
     await page.evaluate('navigator.serviceWorker.getRegistration().then((r) => r.update())');
     const toast = page.getByRole('status').filter({ hasText: 'Доступна нова версія' });
     await expect(toast).toBeVisible();
+    const viewport = page.viewportSize();
+    if (!viewport) throw new Error('no viewport');
+    await page.setViewportSize({ width: viewport.width, height: 360 });
     await page.getByRole('button', { name: 'Відповісти' }).click({ trial: true, timeout: 2000 });
+    await page.setViewportSize(viewport);
 
     const reloaded = page.waitForEvent('load');
     await toast.getByRole('button', { name: 'Оновити' }).click();
