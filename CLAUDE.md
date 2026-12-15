@@ -229,7 +229,9 @@ Everything lives in `src/content/data/` as JSON validated by the schemas in
   (`а)`, `б)` … with `images?` and `note?` — a note printed between sub-items), `tail` (paragraphs
   after the sub-items) and `note` (`{ title: «Примітка» | «Примітки», text }` after the last sub-item).
   Source images that only hold text (the tables of point 22.5) are transcribed by image URL in
-  `scripts/rules-import/image-texts.ts` and imported as text instead of the image.
+  `scripts/rules-import/image-texts.ts` and imported as text instead of the image. Errors of the
+  source text (typos, swapped sign names) are corrected per point in
+  `scripts/rules-import/source-fixes.ts`; the import warns when a fix no longer matches the source.
 - Sections 33 and 34 have `kind: "signs"` / `"markings"`: their points hold the official text per
   sign group / marking kind (`33.1`…`33.7`, `34.1`, `34.2`); per-sign entries with images live in
   the catalogs. A `sign:`/`mark:` ref the rules text uses is accepted with a warning until the

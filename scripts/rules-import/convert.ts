@@ -4,6 +4,7 @@
  */
 
 import { IMAGE_TEXTS } from './image-texts';
+import { SOURCE_FIXES, type SourceFix } from './source-fixes';
 
 export interface SnapshotPoint {
   number: string;
@@ -136,7 +137,11 @@ function catalogCode(label: string, code: string, prefix: string): string | unde
   return fromLabel ?? fromCode;
 }
 
-export function convertSnapshot(snapshot: Snapshot): ConversionResult {
+export function convertSnapshot(
+  source: Snapshot,
+  fixes: readonly SourceFix[] = SOURCE_FIXES,
+): ConversionResult {
+  const snapshot = applySourceFixes(source, fixes);
   const codes = officialCodes(snapshot);
   const targets: Targets = {
     points: new Set(snapshot.sections.flatMap((s) => s.points.map((p) => p.number))),
@@ -169,6 +174,36 @@ export function convertSnapshot(snapshot: Snapshot): ConversionResult {
     });
   }
   return result;
+}
+
+/** The snapshot with the source errors of `fixes` corrected. */
+export function applySourceFixes(snapshot: Snapshot, fixes: readonly SourceFix[]): Snapshot {
+  const fixPoint = (point: SnapshotPoint): SnapshotPoint => {
+    const content = fixes
+      .filter((fix) => fix.point === point.number)
+      .reduce((text, fix) => text.replaceAll(fix.find, fix.replace), point.content);
+    return content === point.content ? point : { ...point, content };
+  };
+  return {
+    ...snapshot,
+    sections: snapshot.sections.map((section) => ({
+      ...section,
+      points: section.points.map(fixPoint),
+    })),
+  };
+}
+
+/** Source fixes whose text the source no longer has: it may have been corrected or reworded. */
+export function unusedSourceFixes(
+  snapshot: Snapshot,
+  fixes: readonly SourceFix[] = SOURCE_FIXES,
+): string[] {
+  const contents = new Map(
+    snapshot.sections.flatMap((section) => section.points.map((p) => [p.number, p.content])),
+  );
+  return fixes
+    .filter((fix) => !contents.get(fix.point)?.includes(fix.find))
+    .map((fix) => `${fix.point}: виправлення джерела не застосовано, немає «${fix.find}»`);
 }
 
 /** Transcriptions whose image the source no longer shows: the table may have changed. */
