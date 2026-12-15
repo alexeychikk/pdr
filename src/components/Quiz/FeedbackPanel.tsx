@@ -14,6 +14,8 @@ interface FeedbackPanelProps {
   xp?: number;
   continueLabel?: string;
   onContinue: () => void;
+  /** Move focus to the verdict on mount (off when revisiting an answered question). */
+  autoFocus?: boolean;
 }
 
 /** Feedback right after checking: verdict, correct answer, explanation and the rule points. */
@@ -24,10 +26,12 @@ export function FeedbackPanel({
   xp = 0,
   continueLabel,
   onContinue,
+  autoFocus = true,
 }: FeedbackPanelProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const focusOnMount = useRef(autoFocus);
   useEffect(() => {
-    headingRef.current?.focus();
+    if (focusOnMount.current) headingRef.current?.focus();
   }, []);
   const partial = correct ? undefined : partialHits(question, answer);
   return (

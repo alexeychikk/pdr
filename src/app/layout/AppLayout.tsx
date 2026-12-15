@@ -8,6 +8,7 @@ import {
   useMatches,
   useNavigate,
 } from 'react-router';
+import { NewTabLinksContext } from '../../components/ContentLink/linkTarget';
 import { Icon, type IconName } from '../../components/Icon/Icon';
 import { Toaster } from '../../components/Toast/Toaster';
 import { useProgressStore } from '../../progress/store';
@@ -68,13 +69,16 @@ function useDocumentTitle(main: React.RefObject<HTMLElement | null>) {
   }, [pathname, main]);
 }
 
-/** Route `handle` of focus-mode screens (lessons, tests, exam): navigation is hidden. */
+/** Route `handle` of screens a learner should not be taken away from. */
 export interface RouteHandle {
+  /** Focus mode (lessons, tests, exam): navigation is hidden, content links open in a new tab. */
   focus?: boolean;
+  /** Content links open in a new tab, navigation stays (review sessions). */
+  newTabLinks?: boolean;
 }
 
-function useFocusMode(): boolean {
-  return useMatches().some((match) => (match.handle as RouteHandle | undefined)?.focus === true);
+function useRouteHandles(): RouteHandle[] {
+  return useMatches().map((match) => (match.handle as RouteHandle | undefined) ?? {});
 }
 
 /**
@@ -97,7 +101,9 @@ function useAchievementTracking(): void {
 
 export function AppLayout() {
   const mainRef = useRef<HTMLElement>(null);
-  const focusMode = useFocusMode();
+  const handles = useRouteHandles();
+  const focusMode = handles.some((handle) => handle.focus === true);
+  const newTabLinks = focusMode || handles.some((handle) => handle.newTabLinks === true);
   const navigate = useNavigate();
   const storageAvailable = useProgressStore((state) => state.storageAvailable);
   const currentSection = navSection(useLocation().pathname);
@@ -182,7 +188,9 @@ export function AppLayout() {
           )}
           <PwaStatus />
           <main id="main" ref={mainRef} tabIndex={-1} className={styles.main}>
-            <Outlet />
+            <NewTabLinksContext.Provider value={newTabLinks}>
+              <Outlet />
+            </NewTabLinksContext.Provider>
           </main>
         </div>
       </div>
