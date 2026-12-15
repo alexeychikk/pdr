@@ -10,6 +10,13 @@ html {
   background: var(--color-bg);
   color: var(--color-text);
   -webkit-text-size-adjust: 100%;
+  scroll-padding-bottom: calc(var(--size-bottom-nav) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  html {
+    scroll-padding-bottom: 0;
+  }
 }
 
 body {

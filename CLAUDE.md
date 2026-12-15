@@ -125,7 +125,10 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   content-dependent code lazily. Check the entry's `modulepreload` links in `dist/index.html` after
   such changes.
 - Unit tests sit next to the code (`*.test.ts(x)`); user journeys go to `e2e/`. Timers in e2e
-  use `page.clock`, never real waits. Seed learner progress with the builders of `e2e/progress.ts`
+  use `page.clock`, never real waits. Long click-through journeys that do not test the PWA or motion
+  run with `test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' })` (as
+  `e2e/trainers.spec.ts`): entry animations make every click wait for stability, and the
+  first-visit precache competes for CPU under parallel workers. Seed learner progress with the builders of `e2e/progress.ts`
   (`emptyProgress`, `completedCourse`, `openWithProgress`). Browser code in specs must not need DOM types (the e2e
   tsconfig has none): use `globalThis` or a string script.
 - Keyboard in quizzes and trainers goes through `useQuizKeys` (digits pick, Enter checks /
