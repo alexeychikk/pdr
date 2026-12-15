@@ -1,6 +1,8 @@
 import { fixDaytime } from './clock';
 import { expect, test, type Page } from './fixtures';
 
+test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' });
+
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (message) => {
@@ -78,7 +80,6 @@ test('signs trainer: find a sign among similar ones and open its card', async ({
 });
 
 test('traffic light: explore signals and pass the quiz', async ({ page }) => {
-  test.setTimeout(90_000);
   const errors = collectErrors(page);
   await page.goto('/trainers/traffic-light');
   await page.getByText('Жовтий миготливий сигнал', { exact: true }).click();
@@ -95,7 +96,6 @@ test('traffic light: explore signals and pass the quiz', async ({ page }) => {
 });
 
 test('regulator: approach sides and quiz', async ({ page }) => {
-  test.setTimeout(90_000);
   await page.goto('/trainers/regulator');
   await page.getByText('Права рука витягнута вперед', { exact: true }).click();
   await page.getByText('Перед грудьми', { exact: true }).click();

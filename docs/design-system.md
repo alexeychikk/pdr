@@ -47,6 +47,9 @@ specifications live on the design ticket, not here.
   glossary terms (expand the hit area with padding, not the text size).
 - Focus: `:focus-visible { outline: none; box-shadow: var(--focus-ring); }` on every interactive
   element. Never remove focus without this replacement.
+- Fixed bars must not hide what is scrolled into view or focused: `html` reserves the bottom
+  navigation with `scroll-padding-bottom` (< md); content anchors offset the sticky top bar with
+  `scroll-margin-top`.
 - Buttons: `primary` (filled), `secondary` (surface + strong border), `ghost` (text only),
   `danger` (filled danger). Sizes `sm 36px`, `md 44px`, `lg 52px` (lesson/exam CTA). Disabled:
   opacity 0.5, `cursor: not-allowed`, still focusable via `aria-disabled` when a reason tooltip

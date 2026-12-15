@@ -1,18 +1,15 @@
 .region {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--size-bottom-nav) + var(--space-4) + env(safe-area-inset-bottom));
+  bottom: calc(
+    max(var(--size-bottom-nav), var(--size-control-lg) + 2 * var(--space-4)) + var(--space-4) +
+      env(safe-area-inset-bottom)
+  );
   transform: translateX(-50%);
   z-index: var(--z-toast);
   width: max-content;
   max-width: calc(100vw - 2 * var(--space-4));
   pointer-events: none;
-}
-
-@media (min-width: 768px) {
-  .region {
-    bottom: var(--space-6);
-  }
 }
 
 .toast {
@@ -24,8 +21,11 @@
   background: var(--color-text);
   color: var(--color-bg);
   box-shadow: var(--shadow-3);
-  pointer-events: auto;
   animation: enter var(--duration-base) var(--ease-enter);
+}
+
+.interactive {
+  pointer-events: auto;
 }
 
 .action {

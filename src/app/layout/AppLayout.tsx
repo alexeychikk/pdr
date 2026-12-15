@@ -8,6 +8,7 @@ import {
   useMatches,
   useNavigate,
 } from 'react-router';
+import { Button } from '../../components/Button/Button';
 import { NewTabLinksContext } from '../../components/ContentLink/linkTarget';
 import { Icon, type IconName } from '../../components/Icon/Icon';
 import { Toaster } from '../../components/Toast/Toaster';
@@ -106,6 +107,7 @@ export function AppLayout() {
   const newTabLinks = focusMode || handles.some((handle) => handle.newTabLinks === true);
   const navigate = useNavigate();
   const storageAvailable = useProgressStore((state) => state.storageAvailable);
+  const newerVersionStored = useProgressStore((state) => state.newerVersionStored);
   const currentSection = navSection(useLocation().pathname);
   useRouteFocus(mainRef);
   useDocumentTitle(mainRef);
@@ -181,6 +183,22 @@ export function AppLayout() {
               </Link>
             </div>
           </header>
+          {newerVersionStored && (
+            <div className={`${styles.storageBanner} ${styles.reloadBanner}`} role="alert">
+              <p className={styles.bannerText}>
+                Прогрес збережено новішою версією застосунку в іншій вкладці. Оновіть сторінку, щоб
+                продовжити — до того зміни тут не зберігаються.
+              </p>
+              <Button
+                size="sm"
+                onClick={() => {
+                  window.location.reload();
+                }}
+              >
+                Оновити сторінку
+              </Button>
+            </div>
+          )}
           {!storageAvailable && (
             <p className={styles.storageBanner} role="alert">
               Браузер не дозволяє зберігати прогрес — він зникне після закриття вкладки.

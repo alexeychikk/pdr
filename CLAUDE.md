@@ -17,6 +17,7 @@ pnpm build               # typecheck + production build into dist/ (+ 404.html f
 pnpm check               # typecheck, lint, format check, content validation, unit tests
 pnpm test                # unit tests (Vitest, jsdom)
 pnpm test:e2e            # Playwright against a production preview (chromium + mobile)
+E2E_BROWSERS=all pnpm test:e2e  # also Firefox, WebKit and an iPhone (playwright install firefox webkit)
 pnpm content:validate    # schema + cross-reference checks of src/content/data
 pnpm content:coverage    # same, plus per-module coverage of rule points / signs / terms
 pnpm content:check-images  # network: every Commons image of attributions.json exists, size/license match
@@ -105,9 +106,16 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   markings, modules, lessons) with its own title and description, so GitHub Pages answers deep
   links with 200. A new route or content kind with its own URL gets an entry there. The copies
   are written after the service worker, so they stay out of the precache.
-- PWA: `vite-plugin-pwa` (`registerType: 'prompt'`) precaches every asset, so the whole app works
-  offline after the first visit; `app/pwa/PwaStatus.tsx` shows the offline banner and the update
-  toast. Tests alias `virtual:pwa-register/react` to `src/test/stubs/`.
+- PWA: `vite-plugin-pwa` (`registerType: 'prompt'`, `injectManifest`) builds our service worker
+  `src/sw/sw.ts` (own `tsconfig.sw.json`), which precaches every asset with parallel requests
+  (ADR 0011), so the whole app works offline seconds after the first visit, and caches viewed
+  Commons images at runtime (`commons-images`, ADR 0010);
+  `app/pwa/PwaStatus.tsx` shows the offline banner and the update toast (only on a page a service
+  worker serves). Toasts sit above the bottom bar and the sticky docks; one without an action lets
+  taps through. Tests alias `virtual:pwa-register/react` to `src/test/stubs/`; `e2e/pwa.spec.ts`
+  publishes a "new deployment" into a copy of `dist/`.
+- `pnpm deploy:pages` also writes `sitemap.xml` (`SITE_URL`, derived from the remote or
+  `public/CNAME`) listing `/` and every static page, and adds its `Sitemap:` line to `robots.txt`.
 - Components and features never import JSON from `content/data` directly — use `content/load.ts`.
   Content is parsed at build time by `scripts/content-plugin.ts` (ADR 0008), so `load.ts` never
   imports the content schemas at runtime; import `parseRef` & co. from `content/schema/refs`, not
@@ -126,7 +134,10 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   content-dependent code lazily. Check the entry's `modulepreload` links in `dist/index.html` after
   such changes.
 - Unit tests sit next to the code (`*.test.ts(x)`); user journeys go to `e2e/`. Timers in e2e
-  use `page.clock`, never real waits. Seed learner progress with the builders of `e2e/progress.ts`
+  use `page.clock`, never real waits. Long click-through journeys that do not test the PWA or motion
+  run with `test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' })` (as
+  `e2e/trainers.spec.ts`): entry animations make every click wait for stability, and the
+  first-visit precache competes for CPU under parallel workers. Seed learner progress with the builders of `e2e/progress.ts`
   (`emptyProgress`, `completedCourse`, `openWithProgress`). Browser code in specs must not need DOM types (the e2e
   tsconfig has none): use `globalThis` or a string script.
 - Keyboard in quizzes and trainers goes through `useQuizKeys` (digits pick, Enter checks /
@@ -245,4 +256,5 @@ Everything lives in `src/content/data/` as JSON validated by the schemas in
 
 See `docs/decisions/`: 0001 stack, 0002 content format, 0003 learning model, 0004 progress
 storage, 0005 release without CI, 0006 rules import, 0007 motivation model, 0008 content at
-build time, 0009 entry chunk and content index, 0010 Commons images by URL.
+build time, 0009 entry chunk and content index, 0010 Commons images by URL, 0011 service worker
+with parallel precache.

@@ -5,7 +5,12 @@ import { emptyProgress, moduleIds, openWithProgress } from './progress';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** Lets transitions settle: a colour caught mid-transition fails contrast checks in WebKit. */
+const ANIMATIONS_FINISHED =
+  'Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => undefined)))';
+
 async function expectAccessible(page: Page) {
+  await page.evaluate(ANIMATIONS_FINISHED);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([]);
 }
