@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createExport, exportFileName, parseProgressExport } from './exportImport';
 import { migrateProgress, ProgressFormatError, runMigrations } from './migrations';
-import { createEmptyProgress, PROGRESS_STORAGE_KEY } from './schema';
+import { createEmptyProgress, PROGRESS_SCHEMA_VERSION, PROGRESS_STORAGE_KEY } from './schema';
 import { loadStoredProgress, saveStoredProgress } from './storage';
 import { flushProgress, useProgressStore } from './store';
 
@@ -9,12 +9,28 @@ const now = new Date('2026-12-14T10:00:00Z');
 
 beforeEach(() => {
   localStorage.clear();
-  useProgressStore.setState({ progress: createEmptyProgress(now), storageAvailable: true });
+  useProgressStore.setState({
+    progress: createEmptyProgress(now),
+    storageAvailable: true,
+    newerVersionStored: false,
+  });
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
 });
+
+const newerDocument = JSON.stringify({
+  ...createEmptyProgress(now),
+  schemaVersion: PROGRESS_SCHEMA_VERSION + 1,
+  bookmarks: ['p:2.1'],
+});
+
+function writeFromOtherTab(value: string | null): void {
+  if (value === null) localStorage.removeItem(PROGRESS_STORAGE_KEY);
+  else localStorage.setItem(PROGRESS_STORAGE_KEY, value);
+  window.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_STORAGE_KEY, newValue: value }));
+}
 
 function blockStorage(): void {
   vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
@@ -63,6 +79,15 @@ describe('storage', () => {
     expect(localStorage.getItem(loaded.corruptBackupKey ?? '')).toBe('{broken');
     expect(localStorage.getItem(PROGRESS_STORAGE_KEY)).toBeNull();
   });
+
+  it('leaves a document of a newer schema version in place', () => {
+    localStorage.setItem(PROGRESS_STORAGE_KEY, newerDocument);
+    const loaded = loadStoredProgress(now);
+    expect(loaded.newerVersionStored).toBe(true);
+    expect(loaded.corruptBackupKey).toBeUndefined();
+    expect(localStorage.getItem(PROGRESS_STORAGE_KEY)).toBe(newerDocument);
+    expect(Object.keys(localStorage)).toEqual([PROGRESS_STORAGE_KEY]);
+  });
 });
 
 describe('export and import', () => {
@@ -99,6 +124,36 @@ describe('progress store', () => {
     useProgressStore.getState().toggleBookmark('p:1.1');
     flushProgress();
     expect(useProgressStore.getState().storageAvailable).toBe(false);
+  });
+
+  it('takes over progress another tab of the same version saved', () => {
+    writeFromOtherTab(JSON.stringify({ ...createEmptyProgress(now), bookmarks: ['p:3.1'] }));
+    expect(useProgressStore.getState().progress.bookmarks).toEqual(['p:3.1']);
+    writeFromOtherTab(null);
+    expect(useProgressStore.getState().progress.bookmarks).toEqual([]);
+  });
+
+  it('never deletes or overwrites a newer document another tab saved', () => {
+    const store = useProgressStore.getState();
+    store.toggleBookmark('p:1.1');
+    writeFromOtherTab(newerDocument);
+
+    expect(useProgressStore.getState().newerVersionStored).toBe(true);
+    expect(useProgressStore.getState().progress.bookmarks).toEqual(['p:1.1']);
+    store.toggleBookmark('p:1.2');
+    flushProgress();
+    store.resetProgress();
+    store.replaceProgress(createEmptyProgress(now));
+    expect(localStorage.getItem(PROGRESS_STORAGE_KEY)).toBe(newerDocument);
+    expect(Object.keys(localStorage)).toEqual([PROGRESS_STORAGE_KEY]);
+  });
+
+  it('leaves an unreadable document another tab saved where it is', () => {
+    useProgressStore.getState().toggleBookmark('p:1.1');
+    flushProgress();
+    writeFromOtherTab('{broken');
+    expect(useProgressStore.getState().progress.bookmarks).toEqual(['p:1.1']);
+    expect(Object.keys(localStorage)).toEqual([PROGRESS_STORAGE_KEY]);
   });
 
   it('export → reset → import restores the state', () => {

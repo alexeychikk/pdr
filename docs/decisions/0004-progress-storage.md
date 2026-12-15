@@ -7,10 +7,12 @@ Status: accepted (2026-12-14)
 - All learner progress is one JSON document (`src/progress/schema.ts`, `Progress`) stored under the
   localStorage key `pdr.progress`. It carries `schemaVersion`; on load the store runs migrations
   `vN → vN+1` in sequence, validates with the Zod schema, and on failure keeps the raw value under
-  `pdr.progress.corrupt-<timestamp>` and starts fresh instead of crashing.
+  `pdr.progress.corrupt-<timestamp>` and starts fresh instead of crashing. A document with a
+  newer `schemaVersion` (written by an updated app in another tab) is not corrupt: it is left in
+  place, the outdated page stops persisting and asks for a reload.
 - The store is a Zustand store; every write goes through its actions (no feature touches
   localStorage directly), is persisted debounced, and other tabs are kept in sync through the
-  `storage` event.
+  `storage` event, which only reads: it never sets aside or removes a document another tab wrote.
 - Derived values (module unlock state, percentages, streaks) are computed from the document and
   `course.json`, never stored.
 - Export writes `{ "app": "zin-pdr", "exportedAt": …, "progress": <document> }` to
