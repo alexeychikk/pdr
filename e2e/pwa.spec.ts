@@ -158,12 +158,13 @@ test.describe('without a service worker', () => {
   test('the action docks of lessons and quizzes sit at the bottom of the window, below the toasts', async ({
     page,
   }) => {
-    const expectDockAtBottom = async () => {
+    const dockGapToWindowBottom = async () => {
       const dock = await page.locator('[data-dock]').boundingBox();
       const height = page.viewportSize()?.height;
       if (!dock || !height) throw new Error('no dock on screen');
-      expect(Math.abs(dock.y + dock.height - height)).toBeLessThanOrEqual(1);
+      return Math.abs(height - (dock.y + dock.height));
     };
+    const expectDockAtBottom = () => expect.poll(dockGapToWindowBottom).toBeLessThanOrEqual(1);
     await openWithProgress(page, '/modules/basics/lessons/basics.why-rules', completedCourse());
     await expect(page.getByText('Теза')).toBeVisible();
     await expectDockAtBottom();
