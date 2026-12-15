@@ -1,14 +1,18 @@
 import { Button } from '../../components/Button/Button';
 import { Modal } from '../../components/Modal/Modal';
+import { useProgress } from '../../progress/store';
 import { achievementById } from './achievements';
 import { useCelebrations } from './celebrations';
 import styles from './stats.module.css';
 
-/** «Нове досягнення!» dialog for achievements unlocked in this session; hidden during sessions. */
+/** «Нове досягнення!» dialog for unlocked achievements not celebrated yet; hidden during sessions. */
 export function AchievementCelebration({ hidden }: { hidden: boolean }) {
   const pending = useCelebrations((state) => state.pending);
   const dismiss = useCelebrations((state) => state.dismiss);
-  const achievements = pending.flatMap((id) => achievementById(id) ?? []);
+  const unlocked = useProgress((progress) => progress.achievements);
+  const achievements = pending.flatMap((id) =>
+    unlocked[id] === undefined ? [] : (achievementById(id) ?? []),
+  );
   if (hidden || achievements.length === 0) return null;
   return (
     <Modal

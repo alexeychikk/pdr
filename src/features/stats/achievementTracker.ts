@@ -10,9 +10,7 @@ function unlockReached(progress: Progress): void {
   const ids = newlyUnlocked(progress, achievementContext());
   if (ids.length === 0) return;
   useProgressStore.getState().update((current, now) => unlockAchievements(current, ids, now));
-  useCelebrations.setState(({ pending }) => ({
-    pending: [...pending, ...ids.filter((id) => !pending.includes(id))],
-  }));
+  useCelebrations.getState().celebrate(ids);
 }
 
 function announceGoal(progress: Progress, previous: Progress): void {
