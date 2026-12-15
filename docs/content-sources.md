@@ -32,6 +32,28 @@ Settings). That file is the only list: add an entry there for every new file tha
 domain; `pnpm content:validate` checks that each sign exists in the catalog and each license is
 declared.
 
+## Illustrations from Wikimedia Commons (shown by URL)
+
+Photos that illustrate glossary terms (`image` in `glossary.json`) and lesson steps
+(`media: { commons, alt }` in `course/modules/*.json`) are not stored in the repository: the app
+shows them from `upload.wikimedia.org` (ADR 0010). `attributions.json` (`images`) lists every
+such file once — title, original size, author and license — and the «Джерела та ліцензії» page
+renders that list.
+
+Choosing a file:
+
+- only free licenses: public domain, CC0, CC BY or CC BY-SA (`FREE_LICENSE_IDS` in
+  `src/content/schema/attributions.ts`); copy the author and license from the Commons file page;
+- it must explain the rule, not decorate the step; prefer photos from Ukraine (right-hand
+  traffic, Ukrainian signs and markings) and never use left-hand-traffic scenes; when Commons has
+  no fitting file, leave the step or term without an image;
+- write the `alt` in Ukrainian and describe what the photo shows for the rule (lanes, shoulder,
+  island), not the file title.
+
+After adding or changing files run `pnpm content:validate` and `pnpm content:check-images` (needs
+the network: checks that each file exists on Commons, its size and license match and the
+thumbnails are served).
+
 ## Updating
 
 Optimize any added or edited SVG with `pnpm media:optimize` (SVGO, `svgo.config.mjs`), then run

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { catalogCodeSchema, slugSchema } from './fields';
+import { catalogCodeSchema, commonsFileSchema, slugSchema } from './fields';
 
 export const licenseSchema = z.object({
   id: slugSchema,
@@ -19,13 +19,40 @@ export const signAttributionSchema = z.object({
   license: slugSchema,
 });
 
+/** Free licenses a Commons image shown in the app may have (ADR 0010). */
+export const FREE_LICENSE_IDS = [
+  'public-domain',
+  'cc0-1-0',
+  'cc-by-2-0',
+  'cc-by-2-5',
+  'cc-by-3-0',
+  'cc-by-4-0',
+  'cc-by-sa-2-0',
+  'cc-by-sa-2-5',
+  'cc-by-sa-3-0',
+  'cc-by-sa-4-0',
+] as const;
+
+/** A Wikimedia Commons file the content shows by URL: its size and attribution. */
+export const commonsImageAttributionSchema = z.object({
+  file: commonsFileSchema,
+  /** Size of the original file in pixels: sets the aspect ratio and the largest thumbnail. */
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  author: z.string().min(1),
+  license: z.enum(FREE_LICENSE_IDS),
+});
+
 export const attributionsSchema = z.object({
   licenses: z.array(licenseSchema),
   signs: z.array(signAttributionSchema),
+  /** Every Commons image of the learning content and glossary (ADR 0010). */
+  images: z.array(commonsImageAttributionSchema).default([]),
 });
 
 export type License = z.infer<typeof licenseSchema>;
 export type SignAttribution = z.infer<typeof signAttributionSchema>;
+export type CommonsImageAttribution = z.infer<typeof commonsImageAttributionSchema>;
 export type Attributions = z.infer<typeof attributionsSchema>;
 
 /** URL of a Wikimedia Commons file page given the file title. */

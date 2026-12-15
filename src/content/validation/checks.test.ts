@@ -80,6 +80,54 @@ describe('content validation', () => {
     ]);
   });
 
+  it('requires every Commons image to be listed with a known free license', () => {
+    const files = baseFiles();
+    question(files).media = { commons: 'Road shoulder.jpg', alt: 'Узбіччя дороги' };
+    const glossary = files['glossary.json'] as { terms: Record<string, unknown>[] };
+    glossary.terms.push({
+      id: 'uzbichchia',
+      term: 'Узбіччя',
+      forms: ['узбіччя'],
+      definition: 'Частина дороги.',
+      ref: 'p:1.2',
+      image: { commons: 'Shoulder.jpg', alt: 'Узбіччя' },
+    });
+    expect(errorsOf(files)).toEqual([
+      'термін uzbichchia: файл Commons «Shoulder.jpg» не описано в attributions.json (images)',
+      'basics.q1: файл Commons «Road shoulder.jpg» не описано в attributions.json (images)',
+    ]);
+
+    const attributions = files['attributions.json'] as { images: Record<string, unknown>[] };
+    attributions.images = ['Road shoulder.jpg', 'Shoulder.jpg'].map((file) => ({
+      file,
+      width: 800,
+      height: 600,
+      author: 'A',
+      license: 'cc0-1-0',
+    }));
+    expect(errorsOf(files)).toEqual([]);
+  });
+
+  it('rejects Commons images without alt text or with a non-free license', () => {
+    const files = baseFiles();
+    question(files).media = { commons: 'Road shoulder.jpg', alt: '' };
+    (files['attributions.json'] as { images: unknown[] }).images = [
+      { file: 'Road shoulder.jpg', width: 800, height: 600, author: 'A', license: 'all-rights' },
+    ];
+    const errors = errorsOf(files);
+    expect(errors.some((message) => message.includes('images.0.license'))).toBe(true);
+    expect(errors.some((message) => message.includes('media'))).toBe(true);
+  });
+
+  it('rejects a Commons file title with a URL or path', () => {
+    const files = baseFiles();
+    question(files).media = {
+      commons: 'https://example.org/upload/Road.jpg',
+      alt: 'Узбіччя',
+    };
+    expect(errorsOf(files).some((message) => message.includes('media'))).toBe(true);
+  });
+
   it('reports a ref to a missing rule point', () => {
     const files = baseFiles();
     question(files).refs = ['p:1.9'];

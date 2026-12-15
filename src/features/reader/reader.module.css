@@ -563,6 +563,13 @@
   margin: var(--space-1) 0 0;
 }
 
+.termImage {
+  width: 100%;
+  max-width: 20rem;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-md);
+}
+
 /* Bookmarks */
 .bookmarks {
   margin: 0;

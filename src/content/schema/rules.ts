@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { mediaPathSchema, rulePointIdSchema, slugSchema } from './fields';
+import { commonsImageSchema, mediaPathSchema, rulePointIdSchema, slugSchema } from './fields';
 import { richTextSchema } from './richText';
 
 /** Date a text was taken from its source, `YYYY-MM-DD`. */
@@ -77,6 +77,8 @@ export const glossaryTermSchema = z.object({
   definition: richTextSchema,
   /** Rule point that defines the term, normally `p:1.10`. */
   ref: z.string().regex(/^p:\d{1,2}(\.\d+)+$/),
+  /** Curated illustration of the term (kept by the rules import like `forms`). */
+  image: commonsImageSchema.optional(),
 });
 
 export const glossarySchema = z.object({

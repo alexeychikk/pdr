@@ -81,11 +81,18 @@ async function writeJson(path: string, value: unknown): Promise<void> {
   writeFileSync(path, await format(JSON.stringify(value), { ...config, filepath: path }));
 }
 
-function readGlossaryForms(): Map<string, string[]> {
+/** Curated fields of a glossary term that the import keeps: extra word forms and the image. */
+type CuratedTerm = Pick<GlossaryTerm, 'forms'> & { image?: { commons: string; alt: string } };
+
+function readCuratedGlossary(): Map<string, CuratedTerm> {
   const path = join(DATA_DIR, 'glossary.json');
   if (!existsSync(path)) return new Map();
-  const glossary = JSON.parse(readFileSync(path, 'utf8')) as { terms: GlossaryTerm[] };
-  return new Map(glossary.terms.map((term) => [term.id, term.forms]));
+  const glossary = JSON.parse(readFileSync(path, 'utf8')) as {
+    terms: (GlossaryTerm & CuratedTerm)[];
+  };
+  return new Map(
+    glossary.terms.map(({ id, forms, image }) => [id, image ? { forms, image } : { forms }]),
+  );
 }
 
 async function main(): Promise<void> {
@@ -118,14 +125,18 @@ async function main(): Promise<void> {
     await writeJson(file, section);
   }
 
-  const curatedForms = readGlossaryForms();
+  const curated = readCuratedGlossary();
   await writeJson(join(DATA_DIR, 'glossary.json'), {
     sourceUrl: sectionUrl(1),
     retrievedAt: snapshot.retrievedAt,
-    terms: result.terms.map((term) => ({
-      ...term,
-      forms: [...new Set([...term.forms, ...(curatedForms.get(term.id) ?? [])])],
-    })),
+    terms: result.terms.map((term) => {
+      const { forms = [], image } = curated.get(term.id) ?? {};
+      return {
+        ...term,
+        forms: [...new Set([...term.forms, ...forms])],
+        ...(image ? { image } : {}),
+      };
+    }),
   });
 
   console.log(`Джерело: ${snapshot.sourceUrl}, вилучено ${snapshot.retrievedAt}`);
