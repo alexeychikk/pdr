@@ -73,7 +73,7 @@ export function SourcesPage() {
           aria-label="Таблиця файлів з атрибуцією"
           tabIndex={0}
         >
-          <table className={styles.table}>
+          <table className={styles.table} aria-labelledby="sources-attribution">
             <thead>
               <tr>
                 <th scope="col">Знак</th>
@@ -132,7 +132,7 @@ export function SourcesPage() {
             aria-label="Таблиця ілюстрацій з Wikimedia Commons"
             tabIndex={0}
           >
-            <table className={styles.table}>
+            <table className={styles.table} aria-labelledby="sources-illustrations">
               <thead>
                 <tr>
                   <th scope="col">Файл на Wikimedia Commons</th>

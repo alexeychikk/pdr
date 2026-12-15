@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const START = new Date('2026-03-02T10:00:00');

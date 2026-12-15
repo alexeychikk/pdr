@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { checkPractice, chooseAnswer, currentQuestionId, questionData } from './quiz';
 
 const MINUTE = 60_000;
