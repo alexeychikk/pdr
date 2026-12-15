@@ -12,19 +12,41 @@ export type QuestionData =
   | { id: string; type: 'boolean'; answer: boolean }
   | { id: string; type: 'order'; items: Option[] };
 
+type QuestionContent = QuestionData & {
+  prompt: string;
+  media?: unknown;
+  situation?: unknown;
+  exam?: boolean;
+};
+
 const modulesDir = new URL('../src/content/data/course/modules/', import.meta.url);
+
+const questionContent: readonly QuestionContent[] = readdirSync(modulesDir)
+  .filter((file) => file.endsWith('.json'))
+  .flatMap((file) => {
+    const content = JSON.parse(readFileSync(new URL(file, modulesDir), 'utf8')) as {
+      questions: QuestionContent[];
+    };
+    return content.questions;
+  });
 
 /** Every question of the course content by id. */
 export const questionData: ReadonlyMap<string, QuestionData> = new Map(
-  readdirSync(modulesDir)
-    .filter((file) => file.endsWith('.json'))
-    .flatMap((file) => {
-      const content = JSON.parse(readFileSync(new URL(file, modulesDir), 'utf8')) as {
-        questions: QuestionData[];
-      };
-      return content.questions.map((question) => [question.id, question] as const);
-    }),
+  questionContent.map((question) => [question.id, question] as const),
 );
+
+/** Exam questions, the shortest on screen first: true/false without media, by prompt length. */
+export const examQuestionsShortestFirst: readonly string[] = questionContent
+  .filter((question) => question.exam !== false)
+  .map((question) => ({
+    id: question.id,
+    rank:
+      question.type === 'boolean' && !question.media && !question.situation
+        ? question.prompt.length
+        : Number.POSITIVE_INFINITY,
+  }))
+  .sort((a, b) => a.rank - b.rank)
+  .map((question) => question.id);
 
 export async function currentQuestionId(page: Page): Promise<string> {
   const id = await page.locator('[data-question-id]').first().getAttribute('data-question-id');

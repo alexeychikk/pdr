@@ -75,7 +75,7 @@ export function CheckStep({
         />
       ) : (
         question.type !== 'boolean' && (
-          <div className={styles.dock}>
+          <div className={styles.dock} data-dock>
             {onSkip && (
               <Button variant="ghost" size="lg" onClick={onSkip}>
                 Пропустити
@@ -96,7 +96,7 @@ export function CheckStep({
         )
       )}
       {!result && question.type === 'boolean' && onSkip && (
-        <div className={styles.dock}>
+        <div className={styles.dock} data-dock>
           <Button variant="ghost" size="lg" onClick={onSkip}>
             Пропустити
           </Button>

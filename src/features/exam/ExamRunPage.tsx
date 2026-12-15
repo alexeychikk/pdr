@@ -383,7 +383,7 @@ function ExamQuestion({
         revealed={revealed}
       />
       {feedback ?? (
-        <div className={styles.dock}>
+        <div className={styles.dock} data-dock>
           {locked ? (
             <Button variant="secondary" size="lg" block onClick={onNext}>
               До наступного без відповіді
