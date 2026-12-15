@@ -13,6 +13,10 @@
         {
           "type": "thesis",
           "text": "Уночі, в тумані чи під час зливи — їдьте так, щоб **встигнути зупинитися в межах видимості** дороги ([пункт 12.2](p:12.2)).",
+          "media": {
+            "commons": "07 Driving in fog - car in low visibility dangerous weather conditions.jpg",
+            "alt": "Густий туман на дорозі: зустрічну машину з увімкненими фарами видно лише за кілька десятків метрів."
+          },
           "refs": ["p:12.2", "term:temna-pora-doby", "term:nedostatnia-vydymist"]
         },
         {
