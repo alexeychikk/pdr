@@ -31,10 +31,18 @@ export interface Video {
   title: string;
 }
 
+export interface Note {
+  title: NoteTitle;
+  text: string;
+}
+
+export type NoteTitle = 'Примітка' | 'Примітки';
+
 export interface PointItem {
   label: string;
   text: string;
   images?: string[];
+  note?: Note;
 }
 
 export interface Point {
@@ -42,7 +50,7 @@ export interface Point {
   text: string;
   items?: PointItem[];
   tail?: string;
-  note?: string;
+  note?: Note;
   images?: string[];
   videos?: Video[];
 }
@@ -175,13 +183,13 @@ type Line =
   | { type: 'text'; text: string }
   | { type: 'bullet'; text: string }
   | { type: 'item'; label: string; text: string }
-  | { type: 'note'; text: string }
+  | { type: 'note'; title: NoteTitle; text: string }
   | { type: 'image'; url: string }
   | { type: 'imageText'; lines: TextLine[] }
   | { type: 'video'; youtubeId: string };
 
 const ITEM_LINE = /^([а-щьюяґєії])\)\s*(.*)$/u;
-const NOTE_LINE = /^\*\*Примітк[аи]\.?\*\*\.?\s*(.*)$/u;
+const NOTE_LINE = /^\*\*(Примітк[аи])\.?\*\*\.?\s*(.*)$/u;
 const IMAGE_LINE = /^!\[[^\]]*\]\((https?:[^)\s]+)\)$/;
 const VIDEO_LINE = /^#\(https:\/\/www\.youtube\.com\/embed\/([\w-]{11})[^)]*\)$/;
 const BULLET_LINE = /^[-–—•]\s+(.*)$/;
@@ -215,8 +223,13 @@ function convertLines(raw: string, pointId: string, targets: Targets, problems: 
     const note = NOTE_LINE.exec(text);
     const bullet = BULLET_LINE.exec(text);
     if (item?.[1] !== undefined) lines.push({ type: 'item', label: item[1], text: item[2] ?? '' });
-    else if (note) lines.push({ type: 'note', text: note[1] ?? '' });
-    else if (bullet?.[1] !== undefined) lines.push({ type: 'bullet', text: `– ${bullet[1]}` });
+    else if (note) {
+      lines.push({
+        type: 'note',
+        title: note[1] === 'Примітки' ? 'Примітки' : 'Примітка',
+        text: note[2] ?? '',
+      });
+    } else if (bullet?.[1] !== undefined) lines.push({ type: 'bullet', text: `– ${bullet[1]}` });
     else lines.push({ type: 'text', text });
   }
   return lines;
@@ -236,10 +249,23 @@ function joinLines(lines: { type: string; text: string }[]): string {
 
 type TextLine = Extract<Line, { type: 'text' | 'bullet' | 'item' | 'note' }>;
 
+interface NoteDraft {
+  title: NoteTitle;
+  lines: TextLine[];
+}
+
+interface ItemDraft {
+  label: string;
+  lines: TextLine[];
+  images: string[];
+  note?: NoteDraft;
+}
+
 /**
  * Lead paragraphs become `text`; `а)`, `б)` … lines start sub-items (with the paragraphs and images
- * up to the next sub-item); paragraphs after the last sub-item become `tail`; a «Примітка» heading
- * starts the `note`, which runs until the next sub-item.
+ * up to the next sub-item); paragraphs after the last sub-item become `tail`. A «Примітка» heading
+ * starts a note that runs until the next sub-item: between sub-items it is the note of the sub-item
+ * it follows, otherwise the `note` of the point.
  */
 function structurePoint(
   id: string,
@@ -248,13 +274,13 @@ function structurePoint(
   videoTitles: Record<string, string>,
 ): Point {
   const lead: TextLine[] = [];
-  const items: { label: string; lines: TextLine[]; images: string[] }[] = [];
-  const noteLines: TextLine[] = [];
+  const items: ItemDraft[] = [];
+  let pointNote: NoteDraft | undefined;
+  let openNote: NoteDraft | undefined;
   const pointImages: string[] = [];
   const videos: Video[] = [];
   const lastItemIndex = lines.findLastIndex((line) => line.type === 'item');
   const tail: TextLine[] = [];
-  let inNote = false;
   let imageCount = 0;
 
   const imagePath = (url: string) => {
@@ -267,9 +293,9 @@ function structurePoint(
 
   lines.forEach((line, index) => {
     const currentItem = items.at(-1);
-    const belongsToItem = currentItem && !inNote && (index < lastItemIndex || tail.length === 0);
+    const belongsToItem = currentItem && !openNote && (index < lastItemIndex || tail.length === 0);
     if (line.type === 'item') {
-      inNote = false;
+      openNote = undefined;
       items.push({ label: line.label, lines: [{ type: 'text', text: line.text }], images: [] });
       return;
     }
@@ -286,8 +312,8 @@ function structurePoint(
     if (line.type === 'imageText') {
       const target = belongsToItem
         ? currentItem.lines
-        : inNote
-          ? noteLines
+        : openNote
+          ? openNote.lines
           : !currentItem
             ? lead
             : tail;
@@ -295,11 +321,13 @@ function structurePoint(
       return;
     }
     if (line.type === 'note') {
-      inNote = true;
-      if (line.text) noteLines.push({ type: 'text', text: line.text });
+      const note: NoteDraft = { title: line.title, lines: [] };
+      openNote =
+        currentItem && index < lastItemIndex ? (currentItem.note ??= note) : (pointNote ??= note);
+      if (line.text) openNote.lines.push({ type: 'text', text: line.text });
       return;
     }
-    if (inNote) noteLines.push(line);
+    if (openNote) openNote.lines.push(line);
     else if (!currentItem) lead.push(line);
     else if (index > lastItemIndex) tail.push(line);
     else currentItem.lines.push(line);
@@ -312,17 +340,27 @@ function structurePoint(
   const text = joinLines(lead) || (videos.length && !items.length ? VIDEO_ONLY_TEXT : '');
   const point: Point = { id, text };
   if (items.length) {
-    point.items = items.map((item) => ({
-      label: item.label,
-      text: joinLines(item.lines),
-      ...(item.images.length ? { images: item.images } : {}),
-    }));
+    point.items = items.map((item) => {
+      const note = item.note && finishNote(item.note);
+      return {
+        label: item.label,
+        text: joinLines(item.lines),
+        ...(item.images.length ? { images: item.images } : {}),
+        ...(note ? { note } : {}),
+      };
+    });
   }
   if (tail.length) point.tail = joinLines(tail);
-  if (noteLines.length) point.note = joinLines(noteLines);
+  const note = pointNote && finishNote(pointNote);
+  if (note) point.note = note;
   if (pointImages.length) point.images = pointImages;
   if (videos.length) point.videos = videos;
   return point;
+}
+
+function finishNote(note: NoteDraft): Note | undefined {
+  const text = joinLines(note.lines);
+  return text ? { title: note.title, text } : undefined;
 }
 
 /** Text of a point the source publishes only as videos (section 35 «Медицина»). */

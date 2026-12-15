@@ -29,9 +29,11 @@ export function buildRefIndex(bundle: ContentBundle): RefIndex {
 export function pointTexts(point: RulePoint): string[] {
   return [
     point.text,
-    ...(point.items ?? []).map((item) => item.text),
+    ...(point.items ?? []).flatMap((item) =>
+      item.note === undefined ? [item.text] : [item.text, item.note.text],
+    ),
     ...(point.tail === undefined ? [] : [point.tail]),
-    ...(point.note === undefined ? [] : [point.note]),
+    ...(point.note === undefined ? [] : [point.note.text]),
   ];
 }
 
@@ -124,10 +126,11 @@ export function checkContent(bundle: ContentBundle): ContentIssue[] {
       checkText(file, where, point.text);
       for (const item of point.items ?? []) {
         checkText(file, `${where} ${item.label})`, item.text);
+        checkText(file, `${where} ${item.label})`, item.note?.text);
         for (const path of item.images ?? []) checkMediaPath(file, `${where} ${item.label})`, path);
       }
       checkText(file, where, point.tail);
-      checkText(file, where, point.note);
+      checkText(file, where, point.note?.text);
       for (const path of point.images ?? []) checkMediaPath(file, where, path);
     }
   }

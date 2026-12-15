@@ -5,12 +5,20 @@ import { richTextSchema } from './richText';
 /** Date a text was taken from its source, `YYYY-MM-DD`. */
 const retrievedAtSchema = z.iso.date();
 
+export const ruleNoteSchema = z.object({
+  /** Heading as printed in the rules. */
+  title: z.enum(['Примітка', 'Примітки']),
+  text: richTextSchema,
+});
+
 export const rulePointItemSchema = z.object({
   /** Sub-item label as printed in the rules: `а`, `б`, `1`. */
   label: z.string().min(1),
   text: richTextSchema,
   /** Illustrations of the sub-item (tables, plates), shown after its text. */
   images: z.array(mediaPathSchema).optional(),
+  /** Note printed right after the sub-item, before the next one. */
+  note: ruleNoteSchema.optional(),
 });
 
 export const videoSchema = z.object({
@@ -26,8 +34,8 @@ export const rulePointSchema = z.object({
   items: z.array(rulePointItemSchema).optional(),
   /** Paragraphs that follow the sub-items. */
   tail: richTextSchema.optional(),
-  /** «Примітка» / «Примітки» of the point. */
-  note: richTextSchema.optional(),
+  /** Note printed after the last sub-item (or after the text of a point without sub-items). */
+  note: ruleNoteSchema.optional(),
   /** Illustrations of the point, shown after its text. */
   images: z.array(mediaPathSchema).optional(),
   /** Videos the source publishes for the point (section 35). */

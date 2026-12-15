@@ -9,7 +9,7 @@ const point: RulePoint = {
   id: '9.99',
   text: 'Автобус рухається по дорозі. Інший автобус стоїть.',
   items: [{ label: 'а', text: 'Пішохід переходить дорогу, а автобус чекає.' }],
-  note: 'Пішохід завжди уважний.',
+  note: { title: 'Примітка', text: 'Пішохід завжди уважний.' },
 };
 
 function termTriggers(name: string) {
@@ -30,5 +30,31 @@ describe('RulePointView', () => {
     expect(termTriggers('автобус')).toHaveLength(0);
     expect(termTriggers('Пішохід')).toHaveLength(1);
     expect(screen.getByText('Пішохід завжди уважний.')).toBeInTheDocument();
+  });
+
+  it('shows the note of a sub-item before the next sub-item, under its own heading', () => {
+    render(
+      <MemoryRouter>
+        <RulePointView
+          point={{
+            id: '9.98',
+            text: 'Заборонено:',
+            items: [
+              {
+                label: 'а',
+                text: 'Перше.',
+                note: { title: 'Примітки', text: '1. До першого.\n\n2. Ще до першого.' },
+              },
+              { label: 'б', text: 'Друге.' },
+            ],
+          }}
+          highlighted={false}
+        />
+      </MemoryRouter>,
+    );
+
+    const [first, second] = screen.getAllByRole('listitem');
+    expect(first).toHaveTextContent('Примітки1. До першого.');
+    expect(second).not.toHaveTextContent('Примітк');
   });
 });

@@ -58,9 +58,12 @@ export function buildDocuments(sources: SearchSources): SearchDocument[] {
     for (const point of section.points) {
       const parts = [
         point.text,
-        ...(point.items ?? []).map((item) => `${item.label}) ${item.text}`),
+        ...(point.items ?? []).flatMap((item) => [
+          `${item.label}) ${item.text}`,
+          item.note?.text ?? '',
+        ]),
         point.tail ?? '',
-        point.note ?? '',
+        point.note?.text ?? '',
       ];
       documents.push({
         id: `p:${point.id}`,
