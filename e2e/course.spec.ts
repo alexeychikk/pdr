@@ -42,6 +42,9 @@ test('course map: modules in order, the next one waits for the previous, «Пр�
   await moduleCard(page, 1).getByRole('link', { name: 'Почати: Навіщо потрібні Правила' }).click();
   await completeLesson(page);
   await page.goto('/');
+  const celebration = page.getByRole('dialog', { name: 'Нове досягнення!' });
+  await celebration.getByRole('button', { name: 'Чудово' }).click();
+  await expect(celebration).toBeHidden();
   await expect(moduleCard(page, 1)).toContainText('Модуль 1 · В процесі');
   await expect(moduleCard(page, 1)).toContainText('1/10 уроків');
   await moduleCard(page, 1)
