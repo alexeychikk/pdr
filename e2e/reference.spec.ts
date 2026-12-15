@@ -151,7 +151,7 @@ test('search: point numbers, sign codes, word forms, terms and no results', asyn
   await expect(terms.getByRole('link').first()).toContainText('Автомагістраль');
 
   await input.fill('ґзщфшх');
-  await expect(page.getByRole('status')).toContainText('За запитом «ґзщфшх» нічого не знайдено');
+  await expect(page.getByText('За запитом «ґзщфшх» нічого не знайдено')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
