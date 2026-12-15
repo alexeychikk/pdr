@@ -1,9 +1,9 @@
-import { Link } from 'react-router';
 import { paths, refHref } from '../../app/paths';
 import { glossary } from '../../content/glossary';
 import { markings, mediaUrl, signs } from '../../content/load';
 import type { Ref } from '../../content/schema';
 import { useCatalogText } from '../../content/useCatalogText';
+import { ContentLink } from '../ContentLink/ContentLink';
 import { Popover } from '../Popover/Popover';
 import { RichText } from './RichText';
 import styles from './RichText.module.css';
@@ -17,13 +17,13 @@ export function GlossaryTermRef({ termId, label }: { termId: string; label: stri
       <p className={styles.popoverTitle}>{term.term}</p>
       <RichText text={term.definition} plainRefs />
       <p className={styles.popoverLinks}>
-        <Link to={paths.term(term.id)} className={styles.ref}>
+        <ContentLink to={paths.term(term.id)} className={styles.ref}>
           Глосарій
-        </Link>
+        </ContentLink>
         {' · '}
-        <Link to={refHref(term.ref as Ref)} className={styles.ref}>
+        <ContentLink to={refHref(term.ref as Ref)} className={styles.ref}>
           п.&nbsp;1.10 — Терміни
-        </Link>
+        </ContentLink>
       </p>
     </Popover>
   );
@@ -89,17 +89,17 @@ export function CatalogRef({
             {entry.rules.map((ref, index) => (
               <span key={ref}>
                 {index > 0 && ', '}
-                <Link to={refHref(ref)} className={styles.ref}>
+                <ContentLink to={refHref(ref)} className={styles.ref}>
                   п.&nbsp;{ref.slice(ref.indexOf(':') + 1)}
-                </Link>
+                </ContentLink>
               </span>
             ))}
           </p>
         )}
         <p className={styles.popoverLinks}>
-          <Link to={refHref(`${kind}:${entry.id}`)} className={styles.ref}>
+          <ContentLink to={refHref(`${kind}:${entry.id}`)} className={styles.ref}>
             Детальніше
-          </Link>
+          </ContentLink>
         </p>
       </div>
     </Popover>

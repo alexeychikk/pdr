@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 import { Link } from 'react-router';
 import { paths } from '../../app/paths';
+import { ExternalLink } from '../../components/ContentLink/ContentLink';
 import { Icon } from '../../components/Icon/Icon';
 import { RichText } from '../../components/RichText/RichText';
 import { planTermHighlights } from '../../components/RichText/termHighlights';
@@ -158,13 +159,9 @@ export const RulePointView = memo(function RulePointView({
           <ul className={styles.videos}>
             {point.videos.map((video) => (
               <li key={video.youtubeId}>
-                <a
-                  href={`https://www.youtube.com/watch?v=${video.youtubeId}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
+                <ExternalLink href={`https://www.youtube.com/watch?v=${video.youtubeId}`}>
                   Відео: {video.title}
-                </a>
+                </ExternalLink>
               </li>
             ))}
           </ul>
