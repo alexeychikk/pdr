@@ -56,7 +56,11 @@ export function createRoutes(): RouteObject[] {
             { path: 'signals', lazy: () => import('../features/trainers/SignalsPage') },
             { path: 'search', lazy: () => import('../features/search/SearchPage') },
             { path: 'review', lazy: () => import('../features/review/PracticePage') },
-            { path: 'review/session', lazy: () => import('../features/review/ReviewSessionPage') },
+            {
+              path: 'review/session',
+              handle: { newTabLinks: true } satisfies RouteHandle,
+              lazy: () => import('../features/review/ReviewSessionPage'),
+            },
             { path: 'trainers/:trainer', lazy: () => import('../features/trainers/TrainerPage') },
             { path: 'exam', lazy: () => import('../features/exam/ExamIntroPage') },
             {

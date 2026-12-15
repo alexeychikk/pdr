@@ -91,7 +91,7 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   are curated in `features/trainers/signals.ts` (a test keeps them complete for section 8).
 - Device preferences that are not learner progress (reader text size `pdr.readerTextSize`, last
   read point `pdr.lastReadPoint`, recent searches `pdr.recentSearches`, onboarding seen
-  `pdr.onboardingSeen`) go through
+  `pdr.onboardingSeen`, unfinished lessons `pdr.lessonRun.<lessonId>`) go through
   `src/app/deviceStorage.ts` (`useDeviceValue` / `writeDeviceValue`); they are not exported with
   the progress.
 - Module lock state and percentages are derived by `features/course/moduleStatus.ts`; never store
@@ -141,6 +141,18 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   answer from the content JSON by it). XP amounts live in `progress/xp.ts`.
 - Focus mode (lessons, tests, exam, mistakes session): give the route `handle: { focus: true }` in
   `routes.tsx`; `AppLayout` then hides the navigation and narrows the column.
+- Links: in-app links from content (rule points, signs, markings, terms — in text, explanations,
+  popovers, the rule dialog) go through `ContentLink` / `useContentLinkProps`
+  (`components/ContentLink/`); external links always use `ExternalLink` (new tab, icon, screen
+  reader note). On focus-mode routes and routes with `handle: { newTabLinks: true }` (review
+  session) `AppLayout` provides `NewTabLinksContext`, so content links open in a new tab and the
+  session keeps its place; session controls («Далі», «Назад», «Вийти») stay in the tab.
+- An unfinished lesson is saved per lesson in device storage (`pdr.lessonRun.<lessonId>`,
+  `features/lessons/lessonRunStorage.ts`) on every step and cleared on completion or «Почати
+  спочатку»; `lessonSession.ts` serializes it (`serializeLesson` / `restoreLesson`) and drops it
+  silently when the lesson's step sequence changed. The session keeps `position` (on screen) and
+  `furthest` (reached): «Назад» revisits steps, answered checks show revealed and cannot earn XP
+  again.
 - Motivation (ADR 0007) lives in `features/stats`: streak, daily goal, levels, exam readiness,
   weak topics and the dashboard's next step are pure functions of the progress (`streak.ts`,
   `level.ts`, `readiness.ts`, `topics.ts`, `nextStep.ts`); never store them. The home page `/`
