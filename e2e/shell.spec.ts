@@ -241,6 +241,29 @@ test.describe('settings', () => {
     expect(errors).toEqual([]);
   });
 
+  test('progress of a newer app version is kept and the page asks for a reload', async ({
+    page,
+  }) => {
+    const errors = collectErrors(page);
+    const newer = JSON.stringify({ schemaVersion: 999, bookmarks: ['p:2.1'] });
+    await page.addInitScript((value) => {
+      localStorage.setItem('pdr.progress', value);
+    }, newer);
+    await page.goto('/rules/2');
+    const banner = page.getByRole('alert').filter({ hasText: 'новішою версією' });
+    await expect(banner).toBeVisible();
+    await page.getByRole('button', { name: 'Закладка на п. 2.1', exact: true }).click();
+    await page.evaluate("window.dispatchEvent(new Event('pagehide'))");
+    const stored = await page.evaluate(() => [
+      localStorage.getItem('pdr.progress'),
+      Object.keys(localStorage).filter((key) => key.startsWith('pdr.progress.')),
+    ]);
+    expect(stored).toEqual([newer, []]);
+    await banner.getByRole('button', { name: 'Оновити сторінку' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'новішою версією' })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
   test('rejects files that are not a valid progress export', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('/rules/2');

@@ -97,6 +97,18 @@
   font-size: var(--font-size-sm);
 }
 
+.reloadBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.bannerText {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
 /* Bottom navigation (< 768 px) */
 .nav {
   position: fixed;

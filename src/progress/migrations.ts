@@ -12,6 +12,11 @@ export class ProgressFormatError extends Error {
   override name = 'ProgressFormatError';
 }
 
+/** The document was written by a newer version of the app; it is valid there, not corrupt. */
+export class ProgressVersionTooNewError extends ProgressFormatError {
+  override name = 'ProgressVersionTooNewError';
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -29,7 +34,7 @@ export function runMigrations(
     throw new ProgressFormatError('Progress has no valid schemaVersion');
   }
   if (version > targetVersion) {
-    throw new ProgressFormatError(`Progress version ${version} is newer than this app`);
+    throw new ProgressVersionTooNewError(`Progress version ${version} is newer than this app`);
   }
   while (version < targetVersion) {
     const migrate = migrations[version];

@@ -4,7 +4,9 @@ import {
   clearStoredProgress,
   isStorageAvailable,
   loadStoredProgress,
+  readStoredProgress,
   saveStoredProgress,
+  type StoredProgress,
 } from './storage';
 import * as updates from './updates';
 
@@ -16,6 +18,11 @@ export interface ProgressState {
   storageAvailable: boolean;
   /** Set when the stored document was unreadable and set aside under this key. */
   corruptBackupKey?: string;
+  /**
+   * Set when a newer version of the app (another tab) wrote the stored document: this page
+   * stops persisting so it never overwrites it, and should be reloaded.
+   */
+  newerVersionStored: boolean;
 
   /** Low-level escape hatch for features with their own pure transitions (SRS, exams…). */
   update: (recipe: (progress: Progress, now: Date) => Progress) => void;
@@ -45,21 +52,26 @@ function schedulePersist(): void {
 export function flushProgress(): void {
   clearTimeout(persistTimer);
   persistTimer = undefined;
-  const { progress } = useProgressStore.getState();
+  const { progress, newerVersionStored } = useProgressStore.getState();
+  if (newerVersionStored) return;
   const saved = saveStoredProgress(progress);
   if (saved !== useProgressStore.getState().storageAvailable) {
     useProgressStore.setState({ storageAvailable: saved });
   }
 }
 
-function initialState(): Pick<ProgressState, 'progress' | 'storageAvailable' | 'corruptBackupKey'> {
+function initialState(): Pick<
+  ProgressState,
+  'progress' | 'storageAvailable' | 'corruptBackupKey' | 'newerVersionStored'
+> {
   if (typeof window === 'undefined') {
-    return { progress: createEmptyProgress(), storageAvailable: false };
+    return { progress: createEmptyProgress(), storageAvailable: false, newerVersionStored: false };
   }
   const loaded = loadStoredProgress();
   return {
     progress: loaded.progress,
     storageAvailable: isStorageAvailable(),
+    newerVersionStored: loaded.newerVersionStored === true,
     ...(loaded.corruptBackupKey ? { corruptBackupKey: loaded.corruptBackupKey } : {}),
   };
 }
@@ -108,7 +120,7 @@ export const useProgressStore = create<ProgressState>()((set, get) => {
     },
     resetProgress: () => {
       clearTimeout(persistTimer);
-      clearStoredProgress();
+      if (!get().newerVersionStored) clearStoredProgress();
       set({ progress: createEmptyProgress() });
       flushProgress();
     },
@@ -117,6 +129,20 @@ export const useProgressStore = create<ProgressState>()((set, get) => {
     },
   };
 });
+
+/** State after another tab changed the stored document; never writes to storage. */
+function stateFromOtherTab(stored: StoredProgress): Partial<ProgressState> {
+  switch (stored.kind) {
+    case 'ok':
+      return { progress: stored.progress };
+    case 'missing':
+      return { progress: createEmptyProgress() };
+    case 'newer':
+      return { newerVersionStored: true };
+    case 'unreadable':
+      return {};
+  }
+}
 
 /** Selects a slice of the learner progress and re-renders only when it changes. */
 export function useProgress<T>(selector: (progress: Progress) => T): T {
@@ -134,6 +160,6 @@ if (typeof window !== 'undefined') {
     if (event.key !== PROGRESS_STORAGE_KEY) return;
     clearTimeout(persistTimer);
     persistTimer = undefined;
-    useProgressStore.setState({ progress: loadStoredProgress().progress });
+    useProgressStore.setState(stateFromOtherTab(readStoredProgress()));
   });
 }
