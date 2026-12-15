@@ -106,10 +106,11 @@ test('works offline after the first visit', async ({ page, context }) => {
   test.slow();
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Карта курсу' })).toBeVisible();
-  await expect(page.getByText('Застосунок доступний без інтернету')).toBeVisible({
-    timeout: 60_000,
-  });
-  await expect.poll(() => page.evaluate('Boolean(navigator.serviceWorker.controller)')).toBe(true);
+  await expect
+    .poll(() => page.evaluate('navigator.serviceWorker.controller?.state ?? null'), {
+      timeout: 60_000,
+    })
+    .toBe('activated');
 
   await context.setOffline(true);
   await page.goto('/rules/16#p16.11');
