@@ -7,6 +7,7 @@ import {
   renderPage,
   renderSitemap,
   staticPages,
+  withSitemapDirective,
 } from './static-pages';
 
 const root = join(import.meta.dirname, '..');
@@ -111,5 +112,16 @@ describe('renderSitemap', () => {
     expect(locs).toContain('https://example.github.io/pdr/rules/10');
     expect(locs).toContain('https://example.github.io/pdr/signs/2.1');
     expect(xml).toMatch(/^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset /);
+  });
+});
+
+describe('withSitemapDirective', () => {
+  it('points robots.txt at the sitemap under the site URL once', () => {
+    const robots = 'User-agent: *\nAllow: /\n';
+    const once = withSitemapDirective(robots, 'https://example.github.io/pdr');
+    expect(once).toBe(
+      'User-agent: *\nAllow: /\nSitemap: https://example.github.io/pdr/sitemap.xml\n',
+    );
+    expect(withSitemapDirective(once, 'https://example.github.io/pdr/')).toBe(once);
   });
 });

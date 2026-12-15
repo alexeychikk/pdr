@@ -29,6 +29,7 @@ self.addEventListener('install', (event) => {
 });
 self.addEventListener('activate', (event) => {
   void precache.activate(event);
+  event.waitUntil(self.clients.claim());
 });
 self.addEventListener('message', (event) => {
   if ((event.data as { type?: string } | null)?.type === 'SKIP_WAITING') void self.skipWaiting();

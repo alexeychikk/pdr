@@ -113,7 +113,7 @@ docs/decisions/            ADRs; docs/design-system.md — UI rules
   taps through. Tests alias `virtual:pwa-register/react` to `src/test/stubs/`; `e2e/pwa.spec.ts`
   publishes a "new deployment" into a copy of `dist/`.
 - `pnpm deploy:pages` also writes `sitemap.xml` (`SITE_URL`, derived from the remote or
-  `public/CNAME`) listing `/` and every static page.
+  `public/CNAME`) listing `/` and every static page, and adds its `Sitemap:` line to `robots.txt`.
 - Components and features never import JSON from `content/data` directly — use `content/load.ts`.
   Content is parsed at build time by `scripts/content-plugin.ts` (ADR 0008), so `load.ts` never
   imports the content schemas at runtime; import `parseRef` & co. from `content/schema/refs`, not

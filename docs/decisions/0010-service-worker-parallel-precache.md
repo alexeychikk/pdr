@@ -11,6 +11,9 @@ Status: accepted (2026-12-14); supersedes the `generateSW` part of ADR 0001
 - Only the install step is our own: it precaches the manifest entries with
   `PRECACHE_CONCURRENCY` requests in flight (`runConcurrently`), through the Workbox precache
   strategy, so cache keys, response checks and skipping already cached entries stay Workbox's.
+- On activation the worker claims open pages (`clients.claim()`), so the tab of the first visit
+  keeps working offline once «Застосунок доступний без інтернету» shows. Updates are unaffected:
+  a new worker only activates after `SKIP_WAITING`, and the page then reloads.
 - The worker has its own TypeScript project (`tsconfig.sw.json`, `WebWorker` lib); the app project
   excludes `src/sw/sw.ts`.
 

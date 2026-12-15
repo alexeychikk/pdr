@@ -140,3 +140,23 @@ test('the web app manifest makes the app installable under its base path', async
     expect((await request.get(new URL(icon.src, manifestUrl).href)).status(), icon.src).toBe(200);
   }
 });
+
+test('the first visit works offline without a reload once the app says so', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await waitForServiceWorker(page);
+  await expect(page.getByText('Застосунок доступний без інтернету')).toBeVisible();
+
+  await context.setOffline(true);
+  const nav = page.getByRole('navigation', { name: 'Основна навігація' });
+  await nav.getByRole('link', { name: 'Знаки' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Дорожні знаки' })).toBeVisible();
+  await nav.getByRole('link', { name: 'Іспит' }).click();
+  await expect(page.getByRole('button', { name: 'Почати іспит' })).toBeVisible();
+  await nav.getByRole('link', { name: 'Правила' }).click();
+  await page.getByRole('link', { name: /Обов.язки і права водіїв/ }).click();
+  await expect(page.getByRole('article', { name: '2.1', exact: true })).toBeVisible();
+  await context.setOffline(false);
+});
