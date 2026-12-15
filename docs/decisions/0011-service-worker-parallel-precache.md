@@ -7,7 +7,9 @@ Status: accepted (2026-12-14); supersedes the `generateSW` part of ADR 0001
 - `vite-plugin-pwa` builds `src/sw/sw.ts` with the `injectManifest` strategy instead of generating
   the worker. The worker keeps Workbox's precache cache, routes and cleanup (`PrecacheController`,
   `PrecacheRoute`, a `NavigationRoute` to `index.html`, `cleanupOutdatedCaches`) and the
-  `prompt` update flow (`SKIP_WAITING` message from `workbox-window`).
+  `prompt` update flow (`SKIP_WAITING` message from `workbox-window`). Runtime caches are
+  registered there too (Commons images, ADR 0010); `injectManifest` ignores `runtimeCaching` in
+  `vite.config.ts`.
 - Only the install step is our own: it precaches the manifest entries with
   `PRECACHE_CONCURRENCY` requests in flight (`runConcurrently`), through the Workbox precache
   strategy, so cache keys, response checks and skipping already cached entries stay Workbox's.
