@@ -20,11 +20,15 @@ fi
 export BASE_PATH="${BASE_PATH:-$default_base}"
 
 # The published URL, for sitemap.xml: the custom domain, or https://<owner>.github.io/<repo>/.
+# Without either (a remote that is not on github.com), no sitemap is written unless SITE_URL is set.
+default_site_url=""
 if [[ -f public/CNAME ]]; then
   default_site_url="https://$(tr -d '[:space:]' < public/CNAME)${BASE_PATH}"
 else
-  owner="$(git remote get-url origin | sed -E 's#^.*github\.com[:/]([^/]+)/.*$#\1#')"
-  default_site_url="https://${owner,,}.github.io${BASE_PATH}"
+  owner="$(git remote get-url origin | sed -nE 's#^(https?://|ssh://)?([^@/]+@)?github\.com[:/]([^/]+)/.*$#\3#p')"
+  if [[ -n "$owner" ]]; then
+    default_site_url="https://$(printf '%s' "$owner" | tr '[:upper:]' '[:lower:]').github.io${BASE_PATH}"
+  fi
 fi
 export SITE_URL="${SITE_URL:-$default_site_url}"
 source_rev="$(git rev-parse --short HEAD)"
